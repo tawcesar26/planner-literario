@@ -5,13 +5,16 @@ import { anoDe, decimal, hojeISO, mesDe, MESES, semAcento } from './util.js';
 export const concluidos = () => estado.livros.filter((l) => l.termino);
 export const lidos = () => concluidos().filter((l) => anoDe(l.termino) === ui.ano);
 // Do mais recente ao mais antigo: anos com livros ou meta, o atual e o que está na tela.
-export const anos = () => [...new Set([...estado.livros.map((l) => anoDe(l.termino || l.inicio)), ...Object.keys(estado.config.metas).map(Number), new Date().getFullYear(), ui.ano])].sort((a, b) => b - a);
+export const anos = () => [...new Set([...estado.livros.filter((l) => l.inicio).map((l) => anoDe(l.termino || l.inicio)), ...Object.keys(estado.config.metas).map(Number), new Date().getFullYear(), ui.ano])].sort((a, b) => b - a);
 // Ano sem meta própria usa a do ano anterior mais próximo.
 export const semMeta = (ano) => estado.config.semMeta.includes(Number(ano)); // marcado como ano que não teve meta
 export const metaDe = (ano) => { if (semMeta(ano)) return 0; const m = estado.config.metas, k = Object.keys(m).map(Number).filter((a) => a <= ano); return k.length ? m[Math.max(...k)] : 0; }; // 0 = nenhuma meta definida
 export const passadosEmBranco = () => anos().filter((a) => a < new Date().getFullYear() && !estado.config.metas[a] && !semMeta(a));
 export const porAno = () => { const m = contar(concluidos().map((l) => ({ ano: anoDe(l.termino) })), 'ano'); return m.sort((a, b) => b[0] - a[0]); };
-export const lendo = () => estado.livros.filter((l) => !l.termino).sort((a, b) => b.inicio.localeCompare(a.inicio));
+// Quero ler: sem data nenhuma. O id começa pela hora do cadastro, então a ordem dele é a de chegada; aqui, do mais novo ao mais antigo.
+export const chegada = (a, b) => (a.id < b.id ? -1 : 1);
+export const quero = () => estado.livros.filter((l) => !l.inicio).sort((a, b) => chegada(b, a));
+export const lendo = () => estado.livros.filter((l) => l.inicio && !l.termino).sort((a, b) => b.inicio.localeCompare(a.inicio));
 export const media = (ls) => {
   const n = ls.filter((l) => l.nota);
   return n.length ? decimal(n.reduce((s, l) => s + l.nota, 0) / n.length) : '–';
@@ -32,7 +35,7 @@ export function ritmoHoje(ano) {
 export const favoritosDe = (ls) => ls.filter((l) => l.favorito || l.nota === 5).sort((a, b) => (b.favorito || 0) - (a.favorito || 0) || b.termino.localeCompare(a.termino));
 // O que a administração vê desta conta: só contagens, sem nenhum título (ver resumos em firestore.rules).
 export function numeros() {
-  const ls = estado.livros, hoje = hojeISO(), notas = ls.filter((l) => l.nota), vistos = new Set(), quantos = (f) => ls.filter(f).length;
+  const ls = estado.livros.filter((l) => l.inicio), hoje = hojeISO(), notas = ls.filter((l) => l.nota), vistos = new Set(), quantos = (f) => ls.filter(f).length;
   return {
     livros: ls.length, lendo: lendo().length, media: notas.length ? notas.reduce((s, l) => s + l.nota, 0) / notas.length : 0, porAno: Object.fromEntries(porAno()),
     revisar: {

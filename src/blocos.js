@@ -1,13 +1,13 @@
 // Blocos da página inicial e os modelos prontos.
 import { corMes } from './aparencia.js';
-import { concluidos, contar, favoritosDe, lendo, lidos, media, metaDe, porAno, porMes, ritmoHoje, semMeta } from './calculos.js';
+import { concluidos, contar, favoritosDe, lendo, lidos, media, metaDe, porAno, porMes, quero, ritmoHoje, semMeta } from './calculos.js';
 import { estado, ui } from './dados/estado.js';
 import { Banco } from './dados/banco.js';
 import { barras, capa, colunas, fileira, indicador, vazio } from './pecas.js';
 import { anoDe, dataComAno, esc, hora, livros, mesDe, MESES, plural } from './util.js';
 
 export const MODELOS = {
-  companhia: ['Companhia', 'Mascote, leitura atual e meta', [['mascote', 'inteira'], ['lendo', 'meia'], ['meta', 'meia'], ['citacao', 'inteira']]],
+  companhia: ['Companhia', 'Mascote, leitura atual e meta', [['mascote', 'inteira'], ['lendo', 'meia'], ['meta', 'meia'], ['quero', 'inteira'], ['citacao', 'inteira']]],
   completo: ['Completo', 'Um pouco de tudo', [['pessoa', 'inteira'], ['mascote', 'meia'], ['citacao', 'meia'], ['lendo', 'meia'], ['meta', 'meia'], ['indicadores', 'inteira'], ['meses', 'meia'], ['generos', 'meia']]],
   leitor: ['Leitor', 'Relógio, leitura atual e capas', [['pessoa', 'inteira'], ['relogio', 'inteira'], ['lendo', 'meia'], ['citacao', 'meia'], ['recentes', 'inteira']]],
   aconchego: ['Aconchego', 'Mascote, citação e favoritos', [['pessoa', 'inteira'], ['mascote', 'inteira'], ['citacao', 'inteira'], ['lendo', 'meia'], ['calendario', 'meia'], ['favoritos', 'inteira']]],
@@ -16,9 +16,9 @@ export const MODELOS = {
 // O que o mascote tem a dizer, em ordem. Tocar nele passa para a próxima; a fala escrita em Personalizar vale sozinha.
 function falas() {
   if (estado.config.fala) return [estado.config.fala];
-  const [l, ...outros] = lendo(), meta = metaDe(ui.ano), falta = meta - lidos().length, parado = outros.findLast((x) => Date.now() - Date.parse(x.inicio) > 60 * 864e5);
+  const [l, ...outros] = lendo(), [proximo] = quero(), meta = metaDe(ui.ano), falta = meta - lidos().length, parado = outros.findLast((x) => Date.now() - Date.parse(x.inicio) > 60 * 864e5);
   return [
-    l ? `Como está a leitura de ${l.titulo}?` : 'Que tal começar um livro?',
+    l ? `Como está a leitura de ${l.titulo}?` : proximo ? `Que tal começar ${proximo.titulo}?` : 'Que tal começar um livro?',
     meta && (falta > 0 ? `Mais ${livros(falta)} e a meta de ${ui.ano} é sua.` : 'Você alcançou a meta do ano!'),
     parado && `${parado.titulo} espera desde ${MESES[mesDe(parado.inicio)].toLowerCase()} de ${anoDe(parado.inicio)}. Vamos voltar?`,
   ].filter(Boolean);
@@ -29,7 +29,7 @@ const diaDeHoje = () => Math.floor(Date.now() / 864e5 - new Date().getTimezoneOf
 function calendario() {
   const h = new Date(), a = h.getFullYear(), m = h.getMonth(), total = new Date(a, m + 1, 0).getDate();
   const iso = (d) => `${a}-${String(m + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`, hoje = iso(h.getDate());
-  const lido = (d) => d <= hoje && estado.livros.some((l) => l.inicio <= d && d <= (l.termino || hoje));
+  const lido = (d) => d <= hoje && estado.livros.some((l) => l.inicio && l.inicio <= d && d <= (l.termino || hoje));
   const lista = Array.from({ length: total }, (_, i) => i + 1), n = lista.filter((d) => lido(iso(d))).length;
   return `<h2>${MESES[m]}</h2><div class="calendario" style="${corMes(m)}" role="img" aria-label="${plural(n, 'dia', 'dias')} com leitura em ${MESES[m].toLowerCase()}">${['D', 'S', 'T', 'Q', 'Q', 'S', 'S'].map((x) => `<b>${x}</b>`).join('')}${lista.map((d) => `<span class="${lido(iso(d)) ? 'lido' : ''} ${iso(d) === hoje ? 'hoje' : ''}" ${d === 1 ? `style="grid-column:${new Date(a, m, 1).getDay() + 1}"` : ''}>${d}</span>`).join('')}</div><p class="suave">${plural(n, 'dia', 'dias')} com leitura em andamento</p>`;
 }
@@ -55,6 +55,10 @@ export const BLOCOS = {
     return l ? `<div class="cartao lendo"><div class="atual"><button class="abrir" type="button" data-acao="editar" data-id="${esc(l.id)}" aria-label="Editar ${esc(l.titulo)}">${capa(l)}</button><div class="sobre-livro"><span class="sobre">Lendo agora</span><strong>${esc(l.titulo)}</strong><span>${esc(l.autor)}</span><small>Início em ${dataComAno(l.inicio)}${l.formato ? ` · ${esc(l.formato)}` : ''}</small>${terminei(l)}</div></div>
       ${atual.length > 1 ? `<ul class="outros">${atual.slice(1).map((x) => `<li><button class="ligacao" type="button" data-acao="editar" data-id="${esc(x.id)}">${esc(x.titulo)}<small>desde ${dataComAno(x.inicio)}</small></button>${terminei(x)}</li>`).join('')}</ul>` : ''}</div>`
       : `<div class="atual sem cartao"><strong>Nenhuma leitura em andamento</strong><button class="botao" type="button" data-acao="novo">Começar um livro</button></div>`;
+  }],
+  quero: ['Quero ler', () => {
+    const ls = quero();
+    return `<div class="cartao"><div class="titulo-bloco"><h2>Quero ler</h2>${ls.length ? `<button class="ligacao" type="button" data-acao="verQuero">${ls.length === 1 ? 'Ver na estante' : `Ver os ${ls.length}`}</button>` : ''}</div>${ls.length ? fileira(ls.slice(0, 8)) : `${vazio('Guarde aqui os livros que você ainda vai ler.')}<button class="botao claro depois" type="button" data-acao="novo" data-id="quero">Adicionar livro</button>`}</div>`;
   }],
   meta: ['Meta do ano', () => {
     const n = lidos().length, meta = metaDe(ui.ano), falta = meta - n, ritmo = falta > 0 ? ritmoHoje(ui.ano) : 0;

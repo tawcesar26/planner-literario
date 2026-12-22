@@ -1,8 +1,8 @@
-// Estante: os livros lidos de um ano ou de um mês, os que estão sendo lidos, e a busca.
+// Estante: os livros lidos de um ano ou de um mês, os que estão sendo lidos, os que a pessoa quer ler, e a busca.
 import { corMes } from '../aparencia.js';
-import { anos, concluidos, lendo, media, porMes } from '../calculos.js';
+import { anos, chegada, concluidos, lendo, media, porMes, quero } from '../calculos.js';
 import { estado, ui } from '../dados/estado.js';
-import { capa, cartaoLivro, ICONES, notaTexto, segmentos } from '../pecas.js';
+import { botaoComecar, capa, ICONES, itemLivro, notaTexto, segmentos } from '../pecas.js';
 import { $, anoDe, dataComAno, dataCurta, esc, livros, mesDe, MESES, semAcento } from '../util.js';
 
 function periodo() {
@@ -18,32 +18,32 @@ function periodo() {
     ${seta('passo', 1, inteiro ? 'Próximo ano' : 'Próximo mês', depois && (inteiro || mes === 11))}</div>`;
 }
 
-// Sem escolha feita, abre nos lidos; quem ainda não terminou nenhum livro começa pelo que está lendo.
-const aba = () => ui.aba || (concluidos().length || !estado.livros.length ? 'lidos' : 'lendo');
+// Sem escolha feita, abre nos lidos; quem ainda não terminou nenhum livro começa pelo que está lendo ou quer ler.
+const aba = () => ui.aba || (concluidos().length || !estado.livros.length ? 'lidos' : lendo().length ? 'lendo' : 'quero');
 const filtrando = () => Object.values(ui.filtros).filter(Boolean).length;
 const passa = (l) => { const f = ui.filtros; return (!f.genero || l.genero === f.genero) && (!f.formato || l.formato === f.formato) && (!f.nota || l.nota >= Number(f.nota)) && (!f.favorito || l.favorito); };
 
-// Devolve título, resumo e livros da estante; a busca olha todos os anos e as duas abas.
+// Devolve título, resumo e livros da estante; a busca olha todos os anos e as três abas.
 function conteudoEstante() {
   const { ano, mes } = ui, termo = semAcento(ui.busca.trim()), lidos = aba() === 'lidos', ref = (l) => l.termino || l.inicio;
   const base = termo ? estado.livros.filter((l) => semAcento(`${l.titulo} ${l.autor} ${l.genero}`).includes(termo))
-    : lidos ? concluidos().filter((l) => anoDe(l.termino) === ano && (mes < 0 || mesDe(l.termino) === mes)) : lendo();
-  const sentido = ui.ordem === 'antigos' ? 1 : -1, lista = base.filter(passa).sort((a, b) => sentido * (ref(a).localeCompare(ref(b)) || a.inicio.localeCompare(b.inicio)));
+    : lidos ? concluidos().filter((l) => anoDe(l.termino) === ano && (mes < 0 || mesDe(l.termino) === mes)) : aba() === 'lendo' ? lendo() : quero();
+  const sentido = ui.ordem === 'antigos' ? 1 : -1, lista = base.filter(passa).sort((a, b) => !a.inicio - !b.inicio || sentido * (ref(a).localeCompare(ref(b)) || a.inicio.localeCompare(b.inicio) || chegada(a, b))); // sem data, por último
   // Faixas: os meses nos lidos, os anos na busca. Um Map guarda a ordem em que aparecem.
   const grupos = new Map();
-  lista.forEach((l) => { const k = termo ? anoDe(ref(l)) : lidos ? mesDe(l.termino) : ''; grupos.set(k, [...(grupos.get(k) || []), l]); });
+  lista.forEach((l) => { const k = termo ? anoDe(ref(l)) || 'Quero ler' : lidos ? mesDe(l.termino) : ''; grupos.set(k, [...(grupos.get(k) || []), l]); });
   const faixa = (k, n) => (k === '' ? '' : `<h2 class="marca-mes ${termo ? '' : 'colorida'}" ${termo ? '' : `style="${corMes(k)}"`}>${termo ? k : MESES[k]}<small>${livros(n)}</small></h2>`);
-  const linha = (l) => `<tr><td><button class="ligacao" type="button" data-acao="editar" data-id="${esc(l.id)}">${capa(l)}<span>${esc(l.titulo)}${l.favorito ? ' <span role="img" aria-label="Favorito">♥</span>' : ''}</span></button></td><td>${esc(l.autor)}</td><td>${esc(l.genero) || '–'}</td><td>${esc(l.formato) || '–'}</td><td>${l.termino ? dataCurta(l.termino) : `desde ${dataComAno(l.inicio)}`}</td><td>${l.nota ? `<span role="img" aria-label="Nota ${notaTexto(l.nota)} de 5">★ ${notaTexto(l.nota)}</span>` : '–'}</td></tr>`;
+  const linha = (l) => `<tr><td><button class="ligacao" type="button" data-acao="editar" data-id="${esc(l.id)}">${capa(l)}<span>${esc(l.titulo)}${l.favorito ? ' <span role="img" aria-label="Favorito">♥</span>' : ''}</span></button></td><td>${esc(l.autor)}</td><td>${esc(l.genero) || '–'}</td><td>${esc(l.formato) || '–'}</td><td>${l.termino ? dataCurta(l.termino) : l.inicio ? `desde ${dataComAno(l.inicio)}` : botaoComecar(l)}</td><td>${l.nota ? `<span role="img" aria-label="Nota ${notaTexto(l.nota)} de 5">★ ${notaTexto(l.nota)}</span>` : '–'}</td></tr>`;
   const tabela = (ls) => `<div class="cartao rolar"><table class="lista-livros"><thead><tr><th>Livro</th><th>Autor</th><th>Gênero</th><th>Formato</th><th>Data</th><th>Nota</th></tr></thead><tbody>${ls.map(linha).join('')}</tbody></table></div>`;
-  const corpo = () => `<div class="grupos">${[...grupos].map(([k, ls]) => `<section class="grupo">${faixa(k, ls.length)}${ui.modo === 'grade' ? `<div class="grade tamanho-${ui.tamanho}">${ls.map(cartaoLivro).join('')}</div>` : tabela(ls)}</section>`).join('')}</div>`;
+  const corpo = () => `<div class="grupos">${[...grupos].map(([k, ls]) => `<section class="grupo">${faixa(k, ls.length)}${ui.modo === 'grade' ? `<div class="grade tamanho-${ui.tamanho}">${ls.map(itemLivro).join('')}</div>` : tabela(ls)}</section>`).join('')}</div>`;
   const nada = () => {
     const [texto, acao, botao, classe] = termo ? [`Nada encontrado para “${esc(ui.busca.trim())}”`, 'limparBusca', 'Limpar busca', 'claro']
       : base.length ? ['Nenhum livro com esses filtros', 'limparFiltros', 'Limpar filtros', 'claro']
-        : [lidos ? `Nenhum livro lido em ${mes < 0 ? ano : `${MESES[mes].toLowerCase()} de ${ano}`}` : 'Nenhuma leitura em andamento', 'novo', 'Adicionar livro', ''];
+        : [lidos ? `Nenhum livro lido em ${mes < 0 ? ano : `${MESES[mes].toLowerCase()} de ${ano}`}` : aba() === 'lendo' ? 'Nenhuma leitura em andamento' : 'Sua lista está vazia', 'novo', 'Adicionar livro', ''];
     return `<div class="nada"><img src="${esc(estado.config.mascote)}" alt=""><h2>${texto}</h2><button class="botao ${classe}" type="button" data-acao="${acao}">${botao}</button></div>`;
   };
   const resumo = livros(lista.length) + (termo ? ' em todos os anos' : lista.some((l) => l.nota) ? ` · nota média ${media(lista)}` : '');
-  return { titulo: `${termo ? '<h1>Busca</h1>' : lidos ? periodo() : '<h1>Lendo agora</h1>'}<p class="suave">${resumo}</p>`, corpo: lista.length ? corpo() : nada() };
+  return { titulo: `${termo ? '<h1>Busca</h1>' : lidos ? periodo() : aba() === 'lendo' ? '<h1>Lendo agora</h1>' : '<h1>Quero ler</h1>'}<p class="suave">${resumo}</p>`, corpo: lista.length ? corpo() : nada() };
 }
 function filtros() {
   const f = ui.filtros, escolha = (campo, rotulo, itens, atual) => `<select data-filtro="${campo}" aria-label="${rotulo}">${itens.map(([v, t]) => `<option value="${esc(v)}" ${v === atual ? 'selected' : ''}>${esc(t)}</option>`).join('')}</select>`;
@@ -55,9 +55,9 @@ function filtros() {
     <button class="filtro" type="button" data-acao="favoritos" aria-pressed="${f.favorito}"><span aria-hidden="true">♥</span> Favoritos</button></div>`;
 }
 export function estante() {
-  const { titulo, corpo } = conteudoEstante(), n = lendo().length, ativos = filtrando();
+  const { titulo, corpo } = conteudoEstante(), n = lendo().length, q = quero().length, ativos = filtrando();
   return `<header class="cabeca da-estante ${ui.busca.trim() ? 'buscando' : ''}"><div id="estante-titulo" aria-live="polite">${titulo}</div>
-    ${segmentos('aba', 'Situação', [['lidos', 'Lidos'], ['lendo', `Lendo${n ? ` ${n}` : ''}`]], aba())}</header>
+    ${segmentos('aba', 'Situação', [['lidos', 'Lidos'], ['lendo', `Lendo${n ? ` ${n}` : ''}`], ['quero', `Quero ler${q ? ` ${q}` : ''}`]], aba())}</header>
   <div class="barra-estante"><label class="busca">${ICONES.lupa}<input type="search" id="busca" aria-label="Buscar por título, autor ou gênero" placeholder="Título, autor ou gênero" value="${esc(ui.busca)}" autocomplete="off"></label>
     <button class="filtro abre-filtros" type="button" data-acao="filtros" aria-expanded="${ui.filtrosAbertos}" aria-controls="filtros">Filtros${ativos ? ` ${ativos}` : ''}</button>${filtros()}
     ${ui.modo === 'grade' ? segmentos('tamanho', 'Tamanho das capas', [['P', ICONES.pequena, 'Capas pequenas'], ['M', ICONES.media, 'Capas médias'], ['G', ICONES.grande, 'Capas grandes']], ui.tamanho) : ''}

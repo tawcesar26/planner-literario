@@ -19,12 +19,14 @@ const imagem = async (v, transparente) => {
 };
 
 /** Livros prontos para gravar, imagens das capas e o que não deu para trazer. */
-async function prepararLivros(origem, capas = {}) {
+async function prepararLivros(origem, capas = {}, comQuero = false) {
   const p = { livros: new Map(), capas: {}, fora: [], ajustes: null, avisos: { datas: 0, capas: 0 } };
   for (const l of origem) {
     const titulo = texto(l.titulo, 500), termino = DATA.test(l.termino) ? l.termino : '';
     let inicio = DATA.test(l.inicio) ? l.inicio : termino;
-    if (!titulo || !inicio) { p.fora.push(titulo || 'Livro sem título'); continue; }
+    // Numa cópia do Bookie, datas vazias querem dizer Quero ler. Na planilha, são um erro de preenchimento.
+    const quer = comQuero && l.inicio === '' && l.termino === '';
+    if (!titulo || (!inicio && !quer)) { p.fora.push(titulo || 'Livro sem título'); continue; }
     if (termino && inicio > termino) { inicio = termino; p.avisos.datas++; }
     // O ID continua o mesmo: importar de novo atualiza o livro, em vez de repetir.
     const id = /^[A-Za-z0-9][\w-]{0,99}$/.test(l.id ?? '') && !p.livros.has(l.id) ? l.id : `i${await resumir(JSON.stringify([l.id, titulo, l.autor, inicio, termino]))}`;
@@ -38,7 +40,7 @@ async function prepararLivros(origem, capas = {}) {
     const excluido = Date.parse(l.excluidoEm);
     p.livros.set(id, {
       titulo, autor: texto(l.autor, 500), inicio, termino, genero: texto(l.genero, 100), formato: texto(l.formato, 100),
-      nota: Math.min(5, Math.max(0, Math.round(Number(l.nota) * 2) / 2 || 0)), favorito: !!l.favorito, capa, excluidoEm: Number.isNaN(excluido) ? null : Timestamp.fromMillis(excluido),
+      nota: quer ? 0 : Math.min(5, Math.max(0, Math.round(Number(l.nota) * 2) / 2 || 0)), favorito: !!l.favorito, capa, excluidoEm: Number.isNaN(excluido) ? null : Timestamp.fromMillis(excluido),
     });
   }
   return p;
@@ -75,7 +77,7 @@ export async function daPlanilha(d) {
 export async function daCopia(t) {
   let d; try { d = JSON.parse(t); } catch { d = null; }
   if (d?.site !== 'Bookie' || d.versao !== 1 || !Array.isArray(d.livros)) throw new Error('Este arquivo não é uma cópia do Bookie.');
-  const p = await prepararLivros(d.livros, d.capas || {}), padrao = Banco.padrao(), a = d.ajustes;
+  const p = await prepararLivros(d.livros, d.capas || {}, true), padrao = Banco.padrao(), a = d.ajustes;
   if (a) {
     const doTipo = (parte) => Object.fromEntries(Object.entries(padrao[parte]).map(([k, v]) => [k, typeof a[parte]?.[k] === typeof v && Array.isArray(a[parte][k]) === Array.isArray(v) ? a[parte][k] : v]));
     p.ajustes = { aparencia: doTipo('aparencia'), metas: doTipo('metas'), listas: doTipo('listas'), citacoes: citacoes(doTipo('citacoes').itens) };

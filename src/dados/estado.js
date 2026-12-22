@@ -10,7 +10,7 @@ export const estado = {
     fonte: 'classica', cantos: 'redondos', fala: '',
     mascotes: [['Bookie', 'img/icone.png', 'img/abertura.webp'], ['Leitora', 'img/mascote.png', 'img/mascote-inteira.png'], ['Gato', 'img/gato.svg'], ['Coruja', 'img/coruja.svg'], ['Fantasma', 'img/fantasma.svg']],
     // Blocos da página inicial, na ordem em que aparecem: [bloco, largura].
-    home: [['mascote', 'inteira'], ['lendo', 'meia'], ['meta', 'meia'], ['citacao', 'inteira']],
+    home: [['mascote', 'inteira'], ['lendo', 'meia'], ['meta', 'meia'], ['quero', 'inteira'], ['citacao', 'inteira']],
   },
   citacoes: [],
   livros: [],

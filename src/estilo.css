@@ -131,13 +131,18 @@ span.capa::before { content:""; position:absolute; inset:7%; border:1px solid cu
 .livro strong { font-size:15px; font-weight:600; line-height:1.3; }
 .livro strong, .livro .suave { max-width:100%; overflow-wrap:break-word; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }
 .livro .etiqueta, .livro .estrelas { margin-top:4px; }
+.na-fila { display:flex; flex-direction:column; align-items:stretch; justify-content:space-between; gap:10px; min-width:0; }
+.na-fila .botao { padding-inline:10px; }
+.tamanho-P .na-fila .botao { display:none; }
+.titulo-bloco { display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom:12px; }
+.titulo-bloco h2 { margin:0; }
 .marca-mes { display:flex; align-items:center; justify-content:space-between; gap:8px; min-height:28px; font:600 16px/1.3 var(--titulo); }
 .marca-mes.colorida { background:color-mix(in srgb, var(--mes) 26%, var(--papel)); color:var(--tinta); }
 .marca-mes.colorida small { color:inherit; }
 .marca-mes small { font:500 12px/1 Inter, system-ui, sans-serif; }
 .marca-mes.colorida { min-height:34px; padding:4px 10px; border-radius:6px; border-bottom:4px solid var(--mes); }
 .fileira { display:flex; gap:18px; overflow-x:auto; padding:6px 4px 4px; margin:-6px -4px -4px; }
-.fileira .livro { width:112px; flex:none; }
+.fileira > * { width:112px; flex:none; }
 .abertura { position:fixed; inset:0; z-index:20; display:grid; align-content:center; justify-items:center; gap:10px; padding:24px; background:var(--fundo); text-align:center; transition:opacity .35s, visibility .35s; }
 .abertura.fora { opacity:0; visibility:hidden; }
 .abertura.fora * { animation:none !important; }
@@ -541,7 +546,7 @@ dialog:has(.janela-pe.fixo) { scroll-padding-bottom:110px; }
   .cabeca:has(~ .editar-fim) :is([data-acao="editarHome"], .controles:not(:has(.ano))) { display:none; }
   .da-estante { gap:10px; }
   .da-estante .alternar { order:-1; width:100%; }
-  .da-estante .alternar button { flex:1; justify-content:center; }
+  .da-estante .alternar button { flex:1 1 auto; justify-content:center; white-space:nowrap; }
   .filtros.abertos { display:grid; grid-template-columns:repeat(2, minmax(0,1fr)); gap:8px; }
   .filtros .filtro { grid-column:1/-1; }
   .filtros :is(select, button) { width:100%; max-width:none; text-align:center; }

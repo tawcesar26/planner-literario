@@ -60,8 +60,9 @@ service cloud.firestore {
       return campos(['titulo', 'autor', 'inicio', 'termino', 'genero', 'formato', 'nota', 'favorito', 'capa', 'atualizadoEm', 'excluidoEm'])
         && texto(novo().titulo, 500) && novo().titulo.size() > 0
         && texto(novo().autor, 500) && texto(novo().genero, 100) && texto(novo().formato, 100)
-        && data(novo().inicio)
-        && (novo().termino == '' || (data(novo().termino) && novo().termino >= novo().inicio))
+        // Sem nenhuma data nem nota, o livro está em Quero ler.
+        && ((novo().inicio == '' && novo().termino == '' && novo().nota == 0)
+          || (data(novo().inicio) && (novo().termino == '' || (data(novo().termino) && novo().termino >= novo().inicio))))
         && novo().nota is number && novo().nota >= 0 && novo().nota <= 5 && math.floor(novo().nota * 2) == novo().nota * 2
         && novo().favorito is bool
         // Vazio, link de uma capa ou 'enviada:' com o id da imagem em capas.

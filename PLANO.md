@@ -16,21 +16,22 @@ Site pessoal para registrar e acompanhar livros lidos, inspirado na planilha "PL
 | Tela | Endereço | O que mostra |
 |---|---|---|
 | Início | `#/painel` | Página montada com blocos escolhidos por quem usa |
-| Estante | `#/estante` | Abas Lidos e Lendo. Lidos mostra o ano todo (abre assim) ou um mês, do mais recente ao mais antigo; setas e um menu único trocam mês e ano. Filtros, ordem, capas em três tamanhos ou lista (a escolha fica no aparelho). Busca por título, autor ou gênero em todos os anos |
+| Estante | `#/estante` | Abas Lidos, Lendo e Quero ler. Lidos mostra o ano todo (abre assim) ou um mês, do mais recente ao mais antigo; setas e um menu único trocam mês e ano. Filtros, ordem, capas em três tamanhos ou lista (a escolha fica no aparelho). Busca por título, autor ou gênero em todos os anos |
 | Estatísticas | `#/estatisticas` | Um ano ou todos: ritmo ou livros por ano, notas, formatos, autores e favoritos |
 | Personalizar | `#/personalizar` | Três seções: Página inicial, Mascote e citações, Aparência. Abre pelo menu da conta, abaixo de Metas e listas |
 | Entrar | `#/entrar` | Usuário e senha; primeiro acesso pelo convite. É a única tela para quem não entrou |
 | Administração | `#/admin` | Visão geral, Usuários, Atividade e Dados; só para administradores |
-| Novo livro / Editar | janela sobre a tela atual | Formulário do livro; "Estou lendo" esconde término e nota, "Já li" mostra |
+| Novo livro / Editar | janela sobre a tela atual | Formulário do livro; "Quero ler" esconde as datas e a nota, "Estou lendo" esconde término e nota, "Já li" mostra tudo |
 
 ## Página inicial em blocos
 
 Inspirada na ideia do KOReader: cada pessoa escolhe o que aparece.
 
-- **Blocos:** seu nome (quem está na conta, com o mascote e o nome do planner), relógio, mascote, citação, lendo agora, meta do ano, resumo do ano, livros por mês, por gênero, calendário, últimos lidos, favoritos e todos os anos.
+- **Blocos:** seu nome (quem está na conta, com o mascote e o nome do planner), relógio, mascote, citação, lendo agora, quero ler, meta do ano, resumo do ano, livros por mês, por gênero, calendário, últimos lidos, favoritos e todos os anos.
 - **Editar página:** mostrar, ocultar, arrastar (ou usar as setas) para mudar a ordem e escolher largura meia ou inteira. No celular, todos ocupam a largura inteira.
 - **Modelos prontos:** Companhia (o ponto de partida de quem nunca salvou a página), Completo, Leitor, Aconchego e Números. Aplicar um modelo substitui a arrumação atual.
 - **Terminei:** no bloco Lendo agora, registra término e nota sem abrir o formulário completo.
+- **Começar:** no bloco Quero ler e na Estante, passa o livro para Lendo com a data de hoje.
 - **Mascote:** galeria com imagens próprias; a fala é automática, e muda ao tocar nele, ou escrita pela pessoa.
 - **Citações:** coleção própria; uma por dia, com botão para trocar.
 - **Calendário:** marca os dias entre o início e o término de cada livro, não os dias em que a leitura de fato aconteceu.
@@ -49,6 +50,7 @@ Inspirada na ideia do KOReader: cada pessoa escolhe o que aparece.
 - Cada ano tem a própria meta. Sem meta definida, vale a do ano anterior mais próximo; se não houver nenhuma, a página inicial mostra só o total. Um ano pode ser marcado como “Sem meta” (guardado em `semMeta`, na aba `Config`): ele não herda meta de outro ano.
 - O livro conta no mês e no ano da **data de término**.
 - Sem data de término, ele está em leitura: aparece na aba Lendo, com a data de início, e não entra nos totais.
+- Sem data nenhuma, ele está em Quero ler: não tem nota e não entra em nenhum total nem nos números da administração.
 - Nota de 0,5 a 5, com meia estrela, opcional. Livro sem nota não entra na média.
 - Gênero e formato são opcionais: a planilha original só passou a prevê-los em 2027.
 - Cada mês tem uma cor, que começa com a da planilha original e pode ser trocada em Personalizar.
@@ -56,7 +58,7 @@ Inspirada na ideia do KOReader: cada pessoa escolhe o que aparece.
 
 ## Dados de um livro
 
-`id`, `titulo`, `autor`, `inicio` (AAAA-MM-DD), `termino` (AAAA-MM-DD ou vazio), `genero`, `formato`, `nota` (0,5 a 5, de meia em meia, ou vazio), `favorito`, `capa` (imagem ou vazio)
+`id`, `titulo`, `autor`, `inicio` (AAAA-MM-DD, ou vazio em Quero ler), `termino` (AAAA-MM-DD ou vazio), `genero`, `formato`, `nota` (0,5 a 5, de meia em meia, ou vazio), `favorito`, `capa` (imagem ou vazio)
 
 ## Tecnologia
 
@@ -128,4 +130,4 @@ Entrada e conta em `js/conta.js`, administração em `js/admin.js`, permissões 
 3. **Planilha atual** (pronta): 331 livros de 2020 a 2026 passados para `Planner Literário - nova.xlsx`, com as correções listadas na aba `Ajustes`. Já está no Google Drive.
 4. **Usuários e administração**: prontos e em uso desde 21/12/2026, com as contas `emilia` e `admin`.
 5. **Publicação** (pronta): https://tawcesar26.github.io/planner-literario/, publicado a cada envio para a branch `main`. Ao mudar CSS ou JS, aumentar o `?v=` no `index.html`, para o navegador não usar arquivos antigos.
-6. **Depois, se fizer falta**: busca automática de capas, lista "quero ler".
+6. **Depois, se fizer falta**: busca automática de capas.

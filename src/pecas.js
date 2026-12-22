@@ -24,7 +24,10 @@ export const capa = (l) => (enderecoDaCapa(l.capa) ? `<img class="capa" src="${e
 document.addEventListener('error', (e) => { if (e.target.matches?.('img.capa')) e.target.outerHTML = capa({ titulo: e.target.dataset.titulo || '' }); }, true);
 export const notaTexto = (n) => n.toLocaleString('pt-BR');
 export const estrelas = (n) => (n ? `<span class="estrelas" style="--parte:${n * 20}%" role="img" aria-label="Nota ${notaTexto(n)} de 5">★★★★★</span>` : '<span class="suave">Sem nota</span>');
-export const cartaoLivro = (l) => `<button class="livro" type="button" data-acao="editar" data-id="${esc(l.id)}" title="${esc(l.titulo)}">${capa(l)}${l.favorito ? '<span class="coracao" role="img" aria-label="Favorito">♥</span>' : ''}<strong>${esc(l.titulo)}</strong><span class="suave">${esc(l.autor)}</span>${l.termino ? estrelas(l.nota) : `<span class="etiqueta">Desde ${dataComAno(l.inicio)}</span>`}</button>`;
+export const cartaoLivro = (l) => `<button class="livro" type="button" data-acao="editar" data-id="${esc(l.id)}" title="${esc(l.titulo)}">${capa(l)}${l.favorito ? '<span class="coracao" role="img" aria-label="Favorito">♥</span>' : ''}<strong>${esc(l.titulo)}</strong><span class="suave">${esc(l.autor)}</span>${l.termino ? estrelas(l.nota) : l.inicio ? `<span class="etiqueta">Desde ${dataComAno(l.inicio)}</span>` : ''}</button>`;
+export const botaoComecar = (l) => `<button class="botao claro" type="button" data-acao="comecar" data-id="${esc(l.id)}" aria-label="Começar ${esc(l.titulo)}">Começar</button>`;
+// Quem está em Quero ler ganha o botão Começar embaixo da capa.
+export const itemLivro = (l) => (l.inicio ? cartaoLivro(l) : `<div class="na-fila">${cartaoLivro(l)}${botaoComecar(l)}</div>`);
 export const indicador = (rotulo, valor, extra = '') => `<div class="indicador"><span>${rotulo}</span><strong>${esc(valor)}</strong>${extra ? `<small>${esc(extra)}</small>` : ''}</div>`;
 export const vazio = (t) => `<p class="suave">${t}</p>`;
 export const barras = (itens, aviso = 'Ainda não há informação para mostrar.') => {
@@ -36,5 +39,5 @@ export const colunas = () => {
   const v = porMes(), max = Math.max(...v, 1);
   return `<ol class="colunas">${v.map((n, i) => `<li style="${corMes(i)}" data-dica="${MESES[i]}: ${livros(n)}"><span class="valor">${n || ''}</span><i style="height:${(n / max) * 150}px"></i><span class="rotulo" aria-label="${MESES[i]}: ${livros(n)}"><b>${MESES[i][0]}</b>${MESES[i].slice(1, 3)}</span></li>`).join('')}</ol>`;
 };
-export const fileira = (ls, aviso) => (ls.length ? `<div class="fileira">${ls.map((l) => cartaoLivro(l)).join('')}</div>` : vazio(aviso));
+export const fileira = (ls, aviso) => (ls.length ? `<div class="fileira">${ls.map(itemLivro).join('')}</div>` : vazio(aviso));
 export const seletorAno = (todos) => `<select class="ano" data-ano aria-label="Ano">${todos ? `<option value="0" ${ui.todos ? 'selected' : ''}>Todos os anos</option>` : ''}${anos().map((a) => `<option ${a === ui.ano && !(todos && ui.todos) ? 'selected' : ''}>${a}</option>`).join('')}</select>`;

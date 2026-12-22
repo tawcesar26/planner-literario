@@ -28,12 +28,16 @@ export const lerImagem = (arq, lado, transparente, pronto) => {
 // O navegador deixa digitar anos como 20244 ou 0202, e o banco recusa.
 const dataCerta = (d) => /^[12]\d{3}-\d{2}-\d{2}$/.test(d), ANO_ERRADO = 'Confira o ano: ele precisa ter 4 dígitos.';
 const previa = () => { $('#previa').innerHTML = capa({ capa: ui.capa, titulo: form.titulo.value, autor: form.autor.value }); };
-const situar = () => { const lido = form.situacao.value === 'lido'; $('#campo-termino').hidden = !lido; $('#campo-nota').hidden = !lido; form.inicio.parentElement.classList.toggle('largo', !lido); };
+const situar = () => { const s = form.situacao.value, lido = s === 'lido'; $('#campo-termino').hidden = !lido; $('#campo-nota').hidden = !lido; form.inicio.parentElement.hidden = s === 'quero'; form.inicio.parentElement.classList.toggle('largo', !lido); };
 // Cada estrela tem duas metades clicáveis, para notas como 4,5.
 const campoNota = (atual) => Array.from({ length: 11 }, (_, i) => i / 2).map((n) => {
   const r = n ? `${notaTexto(n)} ${n > 1 ? 'estrelas' : 'estrela'}` : 'Sem nota';
   return `<label class="${!n ? 'sem-nota' : n % 1 ? 'esq' : 'dir'}" title="${r}"><input type="radio" name="nota" value="${n}" aria-label="${r}" ${n === atual ? 'checked' : ''}><span aria-hidden="true">${n ? '★' : r}</span></label>`;
 }).join('');
+export function comecar(id) {
+  const l = estado.livros.find((x) => x.id === id);
+  l.inicio = hojeISO(); Banco.salvarLivro(l); desenhar(); avisar(`${l.titulo} foi para Lendo. Boa leitura!`);
+}
 export const fim = $('#terminar'), formFim = $('#form-terminar');
 export function terminar(id) {
   const l = estado.livros.find((x) => x.id === id);
@@ -55,7 +59,7 @@ const preenchido = () => JSON.stringify([[...new FormData(form)].filter(([k]) =>
 const podeFechar = () => preenchido() === aoAbrir || confirm('Fechar sem salvar? O que você preencheu será perdido.');
 export const fechar = () => { if (janela.open && podeFechar()) janela.close(); };
 janela.addEventListener('cancel', (e) => { if (e.target === janela && !podeFechar()) e.preventDefault(); });
-export function abrir(id) {
+export function abrir(id, situacao) {
   const l = estado.livros.find((x) => x.id === id);
   ui.editando = l ? id : null; ui.capa = l?.capa || '';
   form.reset(); $('#erro').textContent = '';
@@ -68,7 +72,8 @@ export function abrir(id) {
   form.favorito.checked = !!l?.favorito;
   $('#janela-titulo').textContent = l ? 'Editar livro' : 'Novo livro';
   $('#excluir').hidden = !l;
-  form.situacao.value = l?.termino ? 'lido' : 'lendo';
+  // Um livro novo começa na lista que está aberta na estante.
+  form.situacao.value = l ? (l.termino ? 'lido' : l.inicio ? 'lendo' : 'quero') : situacao || (rota() === 'estante' && ui.aba === 'quero' ? 'quero' : 'lendo');
   if (!l) form.inicio.value = hojeISO();
   // Num livro que já existe, a busca troca só a capa: título e autor ficam como a pessoa escreveu.
   $('#achar-rotulo').textContent = l ? 'Buscar capa' : 'Buscar livro'; form.achar.value = l ? `${l.titulo} ${l.autor}`.trim() : '';
@@ -102,14 +107,15 @@ export function usarAchado(l) {
   form.titulo.focus({ preventScroll: true }); janela.scrollTop = 0;
 }
 form.achar.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); if (!$('[data-acao="achar"]').disabled) achar(); } });
-form.addEventListener('input', (e) => { if (['titulo', 'autor'].includes(e.target.name)) previa(); if (e.target.name === 'situacao') { situar(); if (!form.termino.value) form.termino.value = hojeISO(); } });
+form.addEventListener('input', (e) => { if (['titulo', 'autor'].includes(e.target.name)) previa(); if (e.target.name === 'situacao') { situar(); ['inicio', 'termino'].forEach((k) => { if (!form[k].value) form[k].value = hojeISO(); }); } });
 form.arquivo.addEventListener('change', (e) => lerImagem(e.target.files[0], 300, false, (d) => { ui.capa = d; previa(); }));
 form.addEventListener('submit', (e) => {
   e.preventDefault();
   const v = Object.fromEntries(['titulo', 'autor', 'inicio', 'termino', 'genero', 'formato'].map((k) => [k, form[k].value.trim()]));
-  const lido = form.situacao.value === 'lido';
+  const lido = form.situacao.value === 'lido', quer = form.situacao.value === 'quero';
   if (!lido) v.termino = '';
-  const falha = !v.titulo ? ['titulo', 'Escreva o nome do livro.'] : !v.inicio ? ['inicio', 'Informe a data de início.'] : !dataCerta(v.inicio) ? ['inicio', ANO_ERRADO]
+  if (quer) v.inicio = '';
+  const falha = !v.titulo ? ['titulo', 'Escreva o nome do livro.'] : quer ? null : !v.inicio ? ['inicio', 'Informe a data de início.'] : !dataCerta(v.inicio) ? ['inicio', ANO_ERRADO]
     : lido && !v.termino ? ['termino', 'Informe a data de término.'] : lido && !dataCerta(v.termino) ? ['termino', ANO_ERRADO] : lido && v.termino < v.inicio ? ['termino', 'O término não pode ser antes do início.'] : null;
   if (falha) { $('#erro').textContent = falha[1]; form[falha[0]].focus(); return; }
   const l = { ...estado.livros.find((x) => x.id === ui.editando), ...v, nota: v.termino ? Number(form.nota.value) : 0, favorito: form.favorito.checked, capa: ui.capa, id: ui.editando || `n${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}` };
@@ -118,7 +124,7 @@ form.addEventListener('submit', (e) => {
   const novo = !ui.editando, d = l.termino || l.inicio;
   janela.close();
   // A estante abre onde o livro novo está.
-  avisar(novo ? `${l.titulo} está na estante.` : 'Livro salvo.');
-  if (novo) { ui.busca = ''; ui.filtros = semFiltros(); ui.aba = lido ? 'lidos' : 'lendo'; if (ui.mes >= 0) ui.mes = mesDe(d); ui.ano = anoDe(d); if (rota() !== 'estante') { location.hash = '#/estante'; return; } }
+  avisar(novo ? `${l.titulo} está ${quer ? 'em Quero ler' : 'na estante'}.` : 'Livro salvo.');
+  if (novo) { ui.busca = ''; ui.filtros = semFiltros(); ui.aba = lido ? 'lidos' : form.situacao.value; if (d) { if (ui.mes >= 0) ui.mes = mesDe(d); ui.ano = anoDe(d); } if (rota() !== 'estante') { location.hash = '#/estante'; return; } }
   desenhar();
 });
