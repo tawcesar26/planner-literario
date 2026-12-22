@@ -2,7 +2,7 @@
 import { corMes } from '../aparencia.js';
 import { anos, chegada, concluidos, lendo, media, porMes, porPrazo, quero } from '../calculos.js';
 import { estado, ui } from '../dados/estado.js';
-import { botaoComecar, capa, ICONES, itemLivro, notaTexto, segmentos } from '../pecas.js';
+import { botaoComecar, capa, ICONES, itemLivro, notaTexto, parteLida, segmentos } from '../pecas.js';
 import { $, anoDe, dataComAno, dataCurta, esc, livros, mesDe, MESES, semAcento } from '../util.js';
 
 function periodo() {
@@ -33,7 +33,7 @@ function conteudoEstante() {
   const comPrazo = !termo && aba() === 'quero' && lista.some((l) => l.quando), grupos = new Map();
   lista.forEach((l) => { const k = termo ? anoDe(ref(l)) || 'Quero ler' : lidos ? mesDe(l.termino) : comPrazo ? (l.quando ? `Para ${esc(l.quando)}` : 'Sem previsão') : ''; grupos.set(k, [...(grupos.get(k) || []), l]); });
   const faixa = (k, n) => (k === '' ? '' : `<h2 class="marca-mes ${lidos && !termo ? 'colorida' : ''}" ${lidos && !termo ? `style="${corMes(k)}"` : ''}>${lidos && !termo ? MESES[k] : k}<small>${livros(n)}</small></h2>`);
-  const linha = (l) => `<tr><td><button class="ligacao" type="button" data-acao="livro" data-id="${esc(l.id)}">${capa(l)}<span>${esc(l.titulo)}${l.favorito ? ' <span role="img" aria-label="Favorito">♥</span>' : ''}</span></button></td><td>${esc(l.autor)}</td><td>${esc(l.genero) || '–'}</td><td>${esc(l.formato) || '–'}</td>${l.inicio ? `<td>${l.termino ? dataCurta(l.termino) : `desde ${dataComAno(l.inicio)}`}</td><td>${l.nota ? `<span role="img" aria-label="Nota ${notaTexto(l.nota)} de 5">★ ${notaTexto(l.nota)}</span>` : '–'}</td>` : `<td>${termo && l.quando ? `<span class="suave">para ${esc(l.quando)}</span>` : ''}${botaoComecar(l)}</td>`}</tr>`;
+  const linha = (l) => `<tr><td><button class="ligacao" type="button" data-acao="livro" data-id="${esc(l.id)}">${capa(l)}<span>${esc(l.titulo)}${l.favorito ? ' <span role="img" aria-label="Favorito">♥</span>' : ''}</span></button></td><td>${esc(l.autor)}</td><td>${esc(l.genero) || '–'}</td><td>${esc(l.formato) || '–'}</td>${l.inicio ? `<td>${l.termino ? dataCurta(l.termino) : `desde ${dataComAno(l.inicio)}${l.pagina && l.paginas ? ` · ${parteLida(l)}%` : ''}`}</td><td>${l.nota ? `<span role="img" aria-label="Nota ${notaTexto(l.nota)} de 5">★ ${notaTexto(l.nota)}</span>` : '–'}</td>` : `<td>${termo && l.quando ? `<span class="suave">para ${esc(l.quando)}</span>` : ''}${botaoComecar(l)}</td>`}</tr>`;
   // Em Quero ler não há data nem nota: a última coluna é o botão, e o ano já está na faixa.
   const tabela = (ls) => `<div class="cartao rolar"><table class="lista-livros ${ls[0].inicio ? '' : 'na-lista'}"><thead><tr><th>Livro</th><th>Autor</th><th>Gênero</th><th>Formato</th>${ls[0].inicio ? '<th>Data</th><th>Nota</th>' : '<th><span class="oculto">Começar</span></th>'}</tr></thead><tbody>${ls.map(linha).join('')}</tbody></table></div>`;
   const corpo = () => `<div class="grupos">${[...grupos].map(([k, ls]) => `<section class="grupo">${faixa(k, ls.length)}${ui.modo === 'grade' ? `<div class="grade tamanho-${ui.tamanho}">${ls.map(itemLivro).join('')}</div>` : tabela(ls)}</section>`).join('')}</div>`;

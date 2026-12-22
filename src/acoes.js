@@ -7,7 +7,7 @@ import { estado, guardarVisao, semFiltros, ui } from './dados/estado.js';
 import { Banco } from './dados/banco.js';
 import { abrir, achar, comecar, escolha, escolher, fechar, fim, lerImagem, terminar, usarAchado } from './formulario.js';
 import { cabecalho, desenhar, rota } from './navegacao.js';
-import { abrirLivro, anotar, apagarLeitura, favoritar, guardarAnotacao, mudarMeta, mudarProgresso, passo, reler, voltar, voltarLeitura } from './telas/livro.js';
+import { abrirLivro, anotar, apagarLeitura, favoritar, guardarAnotacao, medir, mudarMeta, mudarProgresso, passo, reler, voltar, voltarLeitura } from './telas/livro.js';
 import { buscar } from './telas/estante.js';
 import { Admin } from './telas/admin.js';
 import { Importar } from './telas/importar.js';
@@ -19,7 +19,7 @@ function mover(id, passo) {
 }
 const ACOES = {
   achar, usarAchado: (d) => usarAchado(ui.achados[d.id]),
-  novo: (d) => abrir(null, d.id), editar: (d) => abrir(d.id), livro: (d) => abrirLivro(d.id), voltar, andar: (d) => passo(Number(d.id)), favoritar: (d) => favoritar(d.id), reler: (d) => reler(d.id), voltarLeitura: (d) => voltarLeitura(Number(d.id)), apagarLeitura: (d) => apagarLeitura(Number(d.id)), fechar: () => { fechar(); fim.close(); escolha.close(); }, terminei: (d) => terminar(d.id), comecar: (d) => { comecar(d.id); tela.focus({ preventScroll: true }); },
+  novo: (d) => abrir(null, d.id), editar: (d) => abrir(d.id), livro: (d) => abrirLivro(d.id), voltar, andar: (d) => passo(Number(d.id)), medir: (d) => medir(d.id), favoritar: (d) => favoritar(d.id), reler: (d) => reler(d.id), voltarLeitura: (d) => voltarLeitura(Number(d.id)), apagarLeitura: (d) => apagarLeitura(Number(d.id)), fechar: () => { fechar(); fim.close(); escolha.close(); }, terminei: (d) => terminar(d.id), comecar: (d) => { comecar(d.id); tela.focus({ preventScroll: true }); },
   escolherPlano: (d) => escolher(Number(d.id)),
   verQuero: () => { ui.busca = ''; ui.filtros = semFiltros(); ui.aba = 'quero'; location.hash = '#/estante'; },
   excluir: () => { if (confirm('Excluir este livro?')) { estado.livros = estado.livros.filter((l) => l.id !== ui.editando); Banco.excluirLivro(ui.editando); janela.close(); if (rota() === 'livro') voltar(); else desenhar(); avisar('Livro excluído. Dá para recuperar em Conta.'); } },

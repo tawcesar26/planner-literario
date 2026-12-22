@@ -1,9 +1,9 @@
 // Página de um livro: capa, dados, progresso e anotações.
 import { anosDaMeta } from '../calculos.js';
-import { estado, ui } from '../dados/estado.js';
+import { estado, guardarVisao, ui } from '../dados/estado.js';
 import { Banco } from '../dados/banco.js';
 import { desenhar } from '../navegacao.js';
-import { barraLeitura, capa, estrelas, ICONES, notaTexto } from '../pecas.js';
+import { barraLeitura, capa, estrelas, ICONES, notaTexto, parteLida } from '../pecas.js';
 import { $, anoDe, avisar, dataComAno, dias, esc, guardarLeitura, hojeISO, interrompida, plural, tela } from '../util.js';
 
 const achar = (id) => estado.livros.find((l) => l.id === id);
@@ -14,13 +14,15 @@ export const voltar = () => { location.hash = ui.volta?.hash || '#/estante'; };
 const dado = (rotulo, valor) => (valor ? `<div><dt>${rotulo}</dt><dd>${valor}</dd></div>` : '');
 const paginas = (n) => plural(n.toLocaleString('pt-BR'), 'página', 'páginas');
 const meta = (l) => `<div><dt><label for="meta-livro">${l.inicio ? 'Livro da meta de' : 'Quando quer ler'}</label></dt><dd><select class="ano" id="meta-livro" data-livro="${esc(l.id)}">${anosDaMeta(!l.inicio, l.quando, anoDe(l.termino))}</select></dd></div>`;
+// A porcentagem é só um jeito de digitar: o que fica guardado é sempre a página.
 function progresso(l) {
   const campo = (k, rotulo) => `<input type="number" inputmode="numeric" min="${k === 'pagina' ? 0 : 1}" max="20000" data-progresso="${k}" aria-label="${rotulo}" value="${l[k] || (k === 'pagina' ? 0 : '')}" ${k === 'paginas' ? 'placeholder="total"' : ''}>`;
-  const passo = (n, rotulo) => `<button class="botao claro" type="button" data-acao="andar" data-id="${n}" aria-label="${rotulo}">${n < 0 ? '−' : '+'}10</button>`;
-  return `<section class="cartao"><h2>Progresso</h2>
-    <div class="onde"><span>Página</span>${campo('pagina', 'Página em que você está')}<span>de</span>${campo('paginas', 'Total de páginas')}<span class="passos-pagina">${passo(-10, 'Voltar 10 páginas')}${passo(10, 'Avançar 10 páginas')}</span></div>
-    ${l.paginas ? barraLeitura(l) : '<p class="dica">Preencha o total de páginas para ver quanto falta.</p>'}
-    <dl class="dados">${dado('Início', dataComAno(l.inicio))}${dado('Lendo há', plural(Math.max(1, dias({ inicio: l.inicio, termino: hojeISO() })), 'dia', 'dias'))}${dado('Faltam', l.paginas && l.pagina ? paginas(l.paginas - l.pagina) : '')}${meta(l)}</dl></section>`;
+  const passo = (n, rotulo) => `<button class="botao claro" type="button" data-acao="andar" data-id="${n}" aria-label="${rotulo}">${n < 0 ? '−' : '+'}${Math.abs(n)}</button>`, pct = ui.porcento;
+  const forma = (id, nome, rotulo, ativa) => `<button type="button" data-acao="medir" data-id="${id}" aria-label="${rotulo}" aria-pressed="${ativa}">${nome}</button>`;
+  return `<section class="cartao"><div class="titulo-bloco"><h2>Progresso</h2><div class="alternar" role="group" aria-label="Digitar o progresso em">${forma('pagina', 'Página', 'Digitar a página', !pct)}${forma('porcento', '%', 'Digitar a porcentagem', pct)}</div></div>
+    <div class="onde">${pct ? `<input type="number" inputmode="numeric" min="0" max="100" data-progresso="porcento" aria-label="Porcentagem lida" value="${parteLida(l)}" ${l.paginas ? '' : 'disabled'}><span>% de</span>` : `<span>Página</span>${campo('pagina', 'Página em que você está')}<span>de</span>`}${campo('paginas', 'Total de páginas')}<span class="passos-pagina">${pct ? l.paginas ? `${passo(-5, 'Voltar 5%')}${passo(5, 'Avançar 5%')}` : '' : `${passo(-10, 'Voltar 10 páginas')}${passo(10, 'Avançar 10 páginas')}`}</span></div>
+    ${l.paginas ? barraLeitura(l) : `<p class="dica">${pct ? 'Preencha o total de páginas para usar a porcentagem.' : 'Preencha o total de páginas para ver quanto falta.'}</p>`}
+    <dl class="dados">${dado('Início', dataComAno(l.inicio))}${dado('Lendo há', plural(Math.max(1, dias({ inicio: l.inicio, termino: hojeISO() })), 'dia', 'dias'))}${dado('Página', pct && l.paginas && l.pagina)}${dado('Faltam', l.paginas && l.pagina ? paginas(l.paginas - l.pagina) : '')}${meta(l)}</dl></section>`;
 }
 function historico(l) {
   if (!l.leituras?.length) return '';
@@ -51,10 +53,13 @@ export function andar(id, muda) {
 }
 export const mudarProgresso = (campo) => {
   const l = livroAberto(), n = Math.round(Number(campo.value));
-  if (!campo.checkValidity() || !Number.isFinite(n)) { avisar('Confira o número de páginas.'); return desenhar(); }
+  const pct = campo.dataset.progresso === 'porcento';
+  if (!campo.checkValidity() || !Number.isFinite(n) || campo.value === '') { avisar(pct ? 'Use um número de 0 a 100.' : 'Confira o número de páginas.'); return desenhar(); }
+  if (pct) return andar(l?.id, { pagina: Math.round((n * l.paginas) / 100) });
   andar(l?.id, { [campo.dataset.progresso]: n });
 };
-export const passo = (n) => { const l = livroAberto(); if (l) andar(l.id, { pagina: Math.min(20000, Math.max(0, (l.pagina || 0) + n)) }); };
+export const medir = (forma) => { ui.porcento = forma === 'porcento'; guardarVisao(); desenhar(); $(`[data-acao="medir"][data-id="${forma}"]`)?.focus({ preventScroll: true }); };
+export const passo = (n) => { const l = livroAberto(); if (l && ui.porcento) n = Math.sign(n) * Math.max(1, Math.round((Math.abs(n) * l.paginas) / 100)); if (l) andar(l.id, { pagina: Math.min(20000, Math.max(0, (l.pagina || 0) + n)) }); };
 const gravar = (l) => { Banco.salvarLivro(l); desenhar(); tela.focus({ preventScroll: true }); };
 export function reler(id) {
   const l = achar(id); guardarLeitura(l);

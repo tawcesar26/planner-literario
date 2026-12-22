@@ -3,7 +3,7 @@ import { corMes } from './aparencia.js';
 import { anoPlano, anos, concluidos, contar, favoritosDe, leituras, lendo, lidos, media, metaDe, planejados, porAno, porMes, porPrazo, quero, ritmoHoje, semMeta } from './calculos.js';
 import { estado, ui } from './dados/estado.js';
 import { Banco } from './dados/banco.js';
-import { barraLeitura, barras, capa, cartaoLivro, colunas, fileira, indicador, itemLivro, vazio } from './pecas.js';
+import { barraLeitura, barras, capa, cartaoLivro, colunas, fileira, indicador, itemLivro, parteLida, vazio } from './pecas.js';
 import { anoDe, dataComAno, esc, hora, livros, mesDe, MESES, plural } from './util.js';
 
 export const MODELOS = {
@@ -54,7 +54,7 @@ export const BLOCOS = {
     const atual = lendo(), l = atual[0];
     const terminei = (x) => `<button class="botao claro" type="button" data-acao="terminei" data-id="${esc(x.id)}" aria-label="Terminei ${esc(x.titulo)}">Terminei</button>`;
     return l ? `<div class="cartao lendo"><div class="atual"><button class="abrir" type="button" data-acao="livro" data-id="${esc(l.id)}" aria-label="Abrir ${esc(l.titulo)}">${capa(l)}</button><div class="sobre-livro"><span class="sobre">Lendo agora</span><strong>${esc(l.titulo)}</strong><span>${esc(l.autor)}</span><small>Início em ${dataComAno(l.inicio)}${l.formato ? ` · ${esc(l.formato)}` : ''}</small>${l.paginas ? `<small>Página ${l.pagina || 0} de ${l.paginas}</small>${barraLeitura(l)}` : ''}<div class="linha">${terminei(l)}<button class="ligacao" type="button" data-acao="livro" data-id="${esc(l.id)}" aria-label="Atualizar a página de ${esc(l.titulo)}">Atualizar</button></div></div></div>
-      ${atual.length > 1 ? `<ul class="outros">${atual.slice(1).map((x) => `<li><button class="ligacao" type="button" data-acao="livro" data-id="${esc(x.id)}">${esc(x.titulo)}<small>desde ${dataComAno(x.inicio)}${x.paginas ? ` · página ${x.pagina || 0} de ${x.paginas}` : ''}</small></button>${terminei(x)}</li>`).join('')}</ul>` : ''}</div>`
+      ${atual.length > 1 ? `<ul class="outros">${atual.slice(1).map((x) => `<li><button class="ligacao" type="button" data-acao="livro" data-id="${esc(x.id)}">${esc(x.titulo)}<small>desde ${dataComAno(x.inicio)}${x.paginas ? ` · página ${x.pagina || 0} de ${x.paginas} (${parteLida(x)}%)` : ''}</small></button>${terminei(x)}</li>`).join('')}</ul>` : ''}</div>`
       : `<div class="atual sem cartao"><strong>Nenhuma leitura em andamento</strong><button class="botao" type="button" data-acao="novo">Começar um livro</button></div>`;
   }],
   plano: ['Livros da meta', () => {
