@@ -11,6 +11,12 @@ export const anos = () => [...new Set([...leituras().map((l) => anoDe(l.termino 
 // Ano sem meta própria usa a do ano anterior mais próximo.
 export const semMeta = (ano) => estado.config.semMeta.includes(Number(ano)); // marcado como ano que não teve meta
 export const metaDe = (ano) => { if (semMeta(ano)) return 0; const m = estado.config.metas, k = Object.keys(m).map(Number).filter((a) => a <= ano); return k.length ? m[Math.max(...k)] : 0; }; // 0 = nenhuma meta definida
+// O número definido cresce quando os lidos do ano mais os escolhidos que faltam ler passam dele. O que a pessoa digitou não muda, e anos passados ficam como estavam.
+export const metaTotal = (ano) => {
+  const m = metaDe(ano); if (!m || ano < new Date().getFullYear()) return m;
+  const faltam = estado.livros.filter((l) => !l.termino && l.quando === String(ano)).length;
+  return faltam ? Math.max(m, concluidos().filter((l) => anoDe(l.termino) === ano).length + faltam) : m;
+};
 export const passadosEmBranco = () => anos().filter((a) => a < new Date().getFullYear() && !estado.config.metas[a] && !semMeta(a));
 export const porAno = () => { const m = contar(concluidos().map((l) => ({ ano: anoDe(l.termino) })), 'ano'); return m.sort((a, b) => b[0] - a[0]); };
 // Quero ler: sem data nenhuma. O id começa pela hora do cadastro, então a ordem dele é a de chegada; aqui, do mais novo ao mais antigo.
@@ -36,7 +42,7 @@ export const porMes = () => MESES.map((_, i) => lidos().filter((l) => mesDe(l.te
 export function ritmoHoje(ano) {
   const h = new Date(); if (ano !== h.getFullYear()) return 0;
   const inicio = Date.UTC(ano, 0, 1), dia = (Date.UTC(ano, h.getMonth(), h.getDate()) - inicio) / 864e5 + 1;
-  return Math.round((metaDe(ano) * dia) / ((Date.UTC(ano + 1, 0, 1) - inicio) / 864e5));
+  return Math.round((metaTotal(ano) * dia) / ((Date.UTC(ano + 1, 0, 1) - inicio) / 864e5));
 }
 // Os marcados como favoritos vêm primeiro; depois, os 5 estrelas mais recentes.
 export const favoritosDe = (ls) => ls.filter((l) => l.favorito || l.nota === 5).sort((a, b) => (b.favorito || 0) - (a.favorito || 0) || b.termino.localeCompare(a.termino));

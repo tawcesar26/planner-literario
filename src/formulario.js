@@ -166,6 +166,7 @@ form.addEventListener('submit', (e) => {
   if (guardou) { guardarLeitura(antes); antes.pagina = 0; }
   // Voltar com a mesma data de início é a mesma leitura, não uma nova.
   if (v.inicio && v.inicio === interrompida(antes)?.inicio) retomar(antes);
+  if (v.quando && v.quando !== antes.quando) ui.anoPlano = Number(v.quando);
   const l = { ...antes, ...v, nota: v.termino ? Number(form.nota.value) : 0, favorito: form.favorito.checked, capa: ui.capa, id: ui.editando || `n${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}` };
   if (ui.editando) estado.livros = estado.livros.map((x) => (x.id === l.id ? l : x)); else estado.livros.push(l);
   Banco.salvarLivro(l);

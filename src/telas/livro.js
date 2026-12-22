@@ -75,7 +75,8 @@ export function apagarLeitura(i) {
 // Só muda o ano da meta: a situação, as datas e a página continuam iguais.
 export function mudarMeta(campo) {
   const l = achar(campo.dataset.livro); if (!l) return;
-  l.quando = campo.value; Banco.salvarLivro(l); desenhar(); $('#meta-livro')?.focus({ preventScroll: true });
+  l.quando = campo.value; if (l.quando) ui.anoPlano = Number(l.quando); // o quadro abre no ano em que a pessoa acabou de mexer
+  Banco.salvarLivro(l); desenhar(); $('#meta-livro')?.focus({ preventScroll: true });
   avisar(l.quando ? `${l.titulo} está na meta de ${l.quando}.` : `${l.titulo} saiu da meta.`);
 }
 export const favoritar = (id) => { const l = achar(id); l.favorito = !l.favorito; Banco.salvarLivro(l); desenhar(); };
