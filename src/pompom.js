@@ -128,7 +128,7 @@ export async function dizer(fala, toque) {
   if (toque) await agir('pular');
   await Promise.all([agir(ato), ato === 'rir' || calmo.matches || !raiz ? null : falar(Math.min(1800, 500 + fala.length * 16))]);
 }
-// Parado, ele faz uma coisa diferente a cada poucos segundos, sem repetir até passar por todas.
+// Parado, ele faz uma coisa diferente a cada poucos segundos, sem repetir até passar por todas. A cena do baú é a preferida: volta a cada três.
 export const emAto = () => ocupado && raiz?.isConnected;
 let fila = [], proximo = Date.now() + 2500;
 export function vidaPropria() {
@@ -136,6 +136,6 @@ export function vidaPropria() {
   if (Date.now() < proximo) return;
   const v = document.querySelector('.companhia .vivo'), r = v?.getBoundingClientRect();
   if (!v || v.closest('[inert]') || r.bottom < 0 || r.top > innerHeight) return;
-  if (!fila.length) fila = NOMES.filter((n) => n !== 'pular').sort(() => Math.random() - 0.5);
+  if (!fila.length) fila = NOMES.filter((n) => !['pular', 'procurar'].includes(n)).sort(() => Math.random() - 0.5).flatMap((n, i) => (i % 3 === 2 ? ['procurar', n] : [n]));
   agir(fila.pop()); proximo = Date.now() + 2500;
 }
