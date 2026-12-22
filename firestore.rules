@@ -1,0 +1,129 @@
+rules_version = '2';
+
+// Quem pode ler e gravar cada coisa no Bookie. Não existe servidor: esta é a única proteção dos dados.
+// Tudo o que não está liberado aqui é recusado. Ao mudar algo, rode: npm run testar:regras
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    /* ---------- quem pede ---------- */
+
+    // Só conta Google. Os e-mails são a chave de acessos e resumos, sempre em minúsculas.
+    function entrou() {
+      return request.auth != null
+        && request.auth.token.email_verified == true
+        && request.auth.token.firebase.sign_in_provider == 'google.com';
+    }
+    function meuEmail() { return request.auth.token.email.lower(); }
+    function meuAcesso() { return get(/databases/$(database)/documents/acessos/$(meuEmail())).data; }
+    // Sem cadastro em acessos, a consulta falha e o pedido é recusado.
+    function ativo() { return entrou() && meuAcesso().situacao == 'ativo'; }
+    function admin() { return ativo() && meuAcesso().papel == 'admin'; }
+    function dono(uid) { return ativo() && request.auth.uid == uid && meuAcesso().temPlanner == true; }
+
+    /* ---------- conferência dos dados ---------- */
+
+    function novo() { return request.resource.data; }
+    function campos(lista) { return novo().keys().hasOnly(lista) && novo().keys().hasAll(lista); }
+    function texto(v, max) { return v is string && v.size() <= max; }
+    function agora(v) { return v == request.time; }
+    // AAAA-MM-DD, com ano de 4 dígitos. Nesse formato, comparar os textos é comparar as datas.
+    function data(v) { return v is string && v.matches('^[12][0-9]{3}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])$'); }
+    function imagem(v) { return texto(v, 60000) && v.matches('^data:image/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$'); }
+
+    /* ---------- acessos: quem pode entrar ---------- */
+
+    function acessoValido(email) {
+      return campos(['nome', 'papel', 'temPlanner', 'situacao', 'criadoEm'])
+        && email == email.lower() && email.matches('^[^@ ]+@[^@ ]+[.][^@ ]+$')
+        && texto(novo().nome, 60) && novo().nome.size() > 0
+        && novo().papel in ['leitor', 'admin']
+        && novo().temPlanner is bool
+        // Um leitor sem planner não teria o que abrir.
+        && (novo().papel == 'admin' || novo().temPlanner == true)
+        && novo().situacao in ['ativo', 'suspenso'];
+    }
+
+    match /acessos/{email} {
+      // Cada um vê o próprio cadastro, mesmo suspenso, para o site explicar o que houve.
+      allow get: if entrou() && email == meuEmail();
+      allow read: if admin();
+      allow create: if admin() && acessoValido(email) && agora(novo().criadoEm);
+      // O administrador não tira o próprio acesso: assim, sempre sobra alguém para administrar.
+      allow update: if admin() && acessoValido(email) && novo().criadoEm == resource.data.criadoEm
+        && (email != meuEmail() || novo().diff(resource.data).affectedKeys().hasOnly(['nome', 'temPlanner']));
+      allow delete: if admin() && email != meuEmail();
+    }
+
+    /* ---------- dados de cada pessoa: nem o administrador lê ---------- */
+
+    function livroValido() {
+      return campos(['titulo', 'autor', 'inicio', 'termino', 'genero', 'formato', 'nota', 'favorito', 'capa', 'atualizadoEm', 'excluidoEm'])
+        && texto(novo().titulo, 500) && novo().titulo.size() > 0
+        && texto(novo().autor, 500) && texto(novo().genero, 100) && texto(novo().formato, 100)
+        && data(novo().inicio)
+        && (novo().termino == '' || (data(novo().termino) && novo().termino >= novo().inicio))
+        && novo().nota is number && novo().nota >= 0 && novo().nota <= 5 && math.floor(novo().nota * 2) == novo().nota * 2
+        && novo().favorito is bool
+        // Vazio, link de uma capa ou 'enviada:' com o id da imagem em capas.
+        && texto(novo().capa, 1000) && novo().capa.matches('^(https://.+|enviada:[A-Za-z0-9]{1,40})?$')
+        && agora(novo().atualizadoEm)
+        // Nulo, ou a data em que foi para a lixeira.
+        && (novo().excluidoEm == null || novo().excluidoEm is timestamp);
+    }
+
+    // As listas são gravadas inteiras; os limites só evitam um documento grande demais.
+    function ajusteValido(parte) {
+      return agora(novo().atualizadoEm) && (
+        (parte == 'aparencia'
+          && campos(['nome', 'mascote', 'mascoteImagem', 'fala', 'tema', 'cores', 'fonte', 'cantos', 'coresMeses', 'home', 'atualizadoEm'])
+          && texto(novo().nome, 40) && texto(novo().mascote, 40) && texto(novo().fala, 90)
+          && (novo().mascoteImagem == '' || imagem(novo().mascoteImagem))
+          && texto(novo().tema, 30) && texto(novo().fonte, 30) && texto(novo().cantos, 30)
+          && novo().cores is map && novo().cores.size() <= 20
+          && novo().coresMeses is list && novo().coresMeses.size() == 12
+          && novo().home is list && novo().home.size() <= 40)
+        || (parte == 'metas'
+          && campos(['anos', 'semMeta', 'atualizadoEm'])
+          && novo().anos is map && novo().anos.size() <= 200
+          && novo().semMeta is list && novo().semMeta.size() <= 200)
+        || (parte == 'listas'
+          && campos(['generos', 'formatos', 'atualizadoEm'])
+          && novo().generos is list && novo().generos.size() >= 1 && novo().generos.size() <= 200
+          && novo().formatos is list && novo().formatos.size() >= 1 && novo().formatos.size() <= 200)
+        || (parte == 'citacoes'
+          && campos(['itens', 'atualizadoEm'])
+          && novo().itens is list && novo().itens.size() <= 1000)
+      );
+    }
+
+    match /usuarios/{uid} {
+      match /livros/{livro} {
+        allow read, delete: if dono(uid);
+        allow create, update: if dono(uid) && livroValido();
+      }
+      match /capas/{imagem} {
+        allow read, delete: if dono(uid);
+        allow create, update: if dono(uid) && campos(['imagem', 'atualizadoEm']) && imagem(novo().imagem) && agora(novo().atualizadoEm);
+      }
+      match /ajustes/{parte} {
+        allow read, delete: if dono(uid);
+        allow create, update: if dono(uid) && ajusteValido(parte);
+      }
+    }
+
+    /* ---------- resumos: só números, para a administração ---------- */
+
+    match /resumos/{email} {
+      allow get: if ativo() && email == meuEmail();
+      allow read, delete: if admin();
+      allow create, update: if ativo() && email == meuEmail()
+        && campos(['livros', 'lendo', 'media', 'porAno', 'revisar', 'ultimoAcesso'])
+        && novo().livros is int && novo().livros >= 0
+        && novo().lendo is int && novo().lendo >= 0
+        && novo().media is number && novo().media >= 0 && novo().media <= 5
+        && novo().porAno is map && novo().porAno.size() <= 200
+        && novo().revisar is map && novo().revisar.size() <= 20
+        && agora(novo().ultimoAcesso);
+    }
+  }
+}

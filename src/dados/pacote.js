@@ -1,0 +1,118 @@
+// Prepara livros vindos de fora (planilha ou cópia exportada) para o formato do banco, grava e confere.
+import { collection, doc, getDocsFromServer, serverTimestamp, setDoc, Timestamp, writeBatch } from 'firebase/firestore';
+import { CANTOS, CORES, corValida, FONTES, TEMAS } from '../aparencia.js';
+import { BLOCOS } from '../blocos.js';
+import { reduzir } from '../formulario.js';
+import { Banco } from './banco.js';
+import { capaEnviada, idDaCapa } from './capas.js';
+import { auth, db } from './firebase.js';
+
+const DATA = /^[12]\d{3}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/, IMAGEM = /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/;
+const texto = (v, max) => String(v ?? '').trim().slice(0, max);
+const resumir = async (t) => [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(t)))].slice(0, 16).map((x) => x.toString(16).padStart(2, '0')).join('');
+// Imagem em outro formato ou grande demais é refeita; se não abrir, fica de fora.
+const imagem = async (v, transparente) => {
+  if (!/^data:image\//.test(v || '')) return '';
+  if (!IMAGEM.test(v) || v.length > 60000) return reduzir(v, transparente ? 400 : 300, transparente).catch(() => '');
+  const i = new Image(); i.src = v;
+  return i.decode().then(() => v, () => '');
+};
+
+/** Livros prontos para gravar, imagens das capas e o que não deu para trazer. */
+async function prepararLivros(origem, capas = {}) {
+  const p = { livros: new Map(), capas: {}, fora: [], ajustes: null, avisos: { datas: 0, capas: 0 } };
+  for (const l of origem) {
+    const titulo = texto(l.titulo, 500), termino = DATA.test(l.termino) ? l.termino : '';
+    let inicio = DATA.test(l.inicio) ? l.inicio : termino;
+    if (!titulo || !inicio) { p.fora.push(titulo || 'Livro sem título'); continue; }
+    if (termino && inicio > termino) { inicio = termino; p.avisos.datas++; }
+    // O ID continua o mesmo: importar de novo atualiza o livro, em vez de repetir.
+    const id = /^[A-Za-z0-9][\w-]{0,99}$/.test(l.id ?? '') && !p.livros.has(l.id) ? l.id : `i${await resumir(JSON.stringify([l.id, titulo, l.autor, inicio, termino]))}`;
+    let capa = '';
+    const enviada = idDaCapa(l.capa), bruta = enviada ? capas[enviada] : String(l.capa || '');
+    if (/^https:\/\/./.test(bruta) && bruta.length <= 1000) capa = bruta;
+    else if (bruta || enviada) {
+      const dados = await imagem(bruta);
+      if (dados) { const c = await resumir(id + dados); p.capas[c] = dados; capa = capaEnviada(c); } else p.avisos.capas++;
+    }
+    const excluido = Date.parse(l.excluidoEm);
+    p.livros.set(id, {
+      titulo, autor: texto(l.autor, 500), inicio, termino, genero: texto(l.genero, 100), formato: texto(l.formato, 100),
+      nota: Math.min(5, Math.max(0, Math.round(Number(l.nota) * 2) / 2 || 0)), favorito: !!l.favorito, capa, excluidoEm: Number.isNaN(excluido) ? null : Timestamp.fromMillis(excluido),
+    });
+  }
+  return p;
+}
+const opcoes = (lista, padrao) => { const l = [...new Set(lista.map((x) => texto(x, 100)).filter(Boolean))].slice(0, 200); return l.length ? l : padrao; };
+const citacoes = (lista) => ({ itens: lista.map((c) => ({ texto: texto(c.texto, 2000), fonte: texto(c.fonte, 500) })).filter((c) => c.texto).slice(0, 1000) });
+const anosValidos = (metas) => Object.fromEntries(Object.entries(metas).map(([a, n]) => [a, Math.round(Number(n))]).filter(([a, n]) => /^\d{4}$/.test(a) && n > 0));
+
+/** O que veio da planilha: configurações em texto, do jeito que o script guarda. */
+export async function daPlanilha(d) {
+  const p = await prepararLivros(d.livros), g = d.config || {}, padrao = Banco.padrao(), tem = (lista, v, k) => (Object.hasOwn(lista, v) ? v : padrao.aparencia[k]);
+  const propria = await imagem(g.mascoteImagem, true), cores = String(g.coresMeses ?? '').split(','), anos = anosValidos(d.metas);
+  let home = padrao.aparencia.home;
+  try {
+    const h = JSON.parse(g.home), vistos = new Set();
+    // Páginas arrumadas antes de o card com o nome existir passam a mostrá-lo; quem o ocultou tem a marca 'oculta'.
+    if (!h.some(([b]) => b === 'pessoa')) h.unshift(['pessoa', 'inteira']);
+    home = h.filter(([b, w]) => Object.hasOwn(BLOCOS, b) && ['meia', 'inteira'].includes(w) && !vistos.has(b) && vistos.add(b)).map(([bloco, largura]) => ({ bloco, largura }));
+  } catch { /* nunca arrumou a página */ }
+  p.ajustes = {
+    aparencia: {
+      nome: texto(g.nome, 40) || padrao.aparencia.nome, mascote: ['Gato', 'Coruja', 'Fantasma'].includes(g.mascote) || (g.mascote === 'Meu mascote' && propria) ? g.mascote : 'Leitora', // a inicial do site antigo
+      mascoteImagem: propria, fala: texto(g.fala, 90), tema: tem(TEMAS, g.tema, 'tema'), fonte: tem(FONTES, g.fonte, 'fonte'), cantos: tem(CANTOS, g.cantos, 'cantos'),
+      cores: Object.fromEntries(String(g.cores ?? '').split(',').map((x) => x.trim().split(':')).filter(([k, v]) => Object.hasOwn(CORES, k) && corValida(v))),
+      coresMeses: cores.length === 12 ? cores.map((c) => (corValida(c) ? c : '')) : padrao.aparencia.coresMeses, home,
+    },
+    metas: { anos, semMeta: [...new Set(String(g.semMeta ?? '').split(',').map(Number))].filter((a) => a > 999 && a < 10000 && !anos[a]).sort() },
+    listas: { generos: opcoes(d.listas.generos, padrao.listas.generos), formatos: opcoes(d.listas.formatos, padrao.listas.formatos) },
+    citacoes: citacoes(d.citacoes),
+  };
+  return p;
+}
+/** Uma cópia feita em Exportar meus dados. */
+export async function daCopia(t) {
+  let d; try { d = JSON.parse(t); } catch { d = null; }
+  if (d?.site !== 'Bookie' || d.versao !== 1 || !Array.isArray(d.livros)) throw new Error('Este arquivo não é uma cópia do Bookie.');
+  const p = await prepararLivros(d.livros, d.capas || {}), padrao = Banco.padrao(), a = d.ajustes;
+  if (a) {
+    const doTipo = (parte) => Object.fromEntries(Object.entries(padrao[parte]).map(([k, v]) => [k, typeof a[parte]?.[k] === typeof v && Array.isArray(a[parte][k]) === Array.isArray(v) ? a[parte][k] : v]));
+    p.ajustes = { aparencia: doTipo('aparencia'), metas: doTipo('metas'), listas: doTipo('listas'), citacoes: citacoes(doTipo('citacoes').itens) };
+    p.ajustes.aparencia.mascoteImagem = await imagem(p.ajustes.aparencia.mascoteImagem, true);
+  }
+  return p;
+}
+
+/* ---------- gravação ---------- */
+const minha = (...caminho) => ['usuarios', auth.currentUser.uid, ...caminho];
+/** Livros que já estão no planner e não vieram no pacote. */
+export const sobrando = (p) => [...Banco.guardados().values()].filter((l) => !l.excluidoEm && !p.livros.has(l.id));
+export async function gravar(p, { ajustes, tirar }, andou) {
+  const agora = serverTimestamp, grupos = [];
+  for (const [id, l] of p.livros) {
+    const nova = idDaCapa(l.capa), antiga = idDaCapa(Banco.guardados().get(id)?.capa), g = [];
+    if (nova) g.push((b) => b.set(doc(db, ...minha('capas', nova)), { imagem: p.capas[nova], atualizadoEm: agora() }));
+    if (antiga && antiga !== nova) g.push((b) => b.delete(doc(db, ...minha('capas', antiga))));
+    g.push((b) => b.set(doc(db, ...minha('livros', id)), { ...l, atualizadoEm: agora() }));
+    grupos.push(g);
+  }
+  if (tirar) sobrando(p).forEach((l) => grupos.push([(b) => b.update(doc(db, ...minha('livros', l.id)), { excluidoEm: agora(), atualizadoEm: agora() })]));
+  // Lotes pequenos: se a conexão cair no meio, o que já foi continua lá, e importar de novo completa.
+  for (let i = 0; i < grupos.length; i += 20) {
+    const lote = writeBatch(db);
+    grupos.slice(i, i + 20).flat().forEach((f) => f(lote));
+    await lote.commit(); andou(Math.min(i + 20, grupos.length), grupos.length);
+  }
+  if (ajustes && p.ajustes) await Promise.all(Object.entries(p.ajustes).map(([k, v]) => setDoc(doc(db, ...minha('ajustes', k)), { ...v, atualizadoEm: agora() })));
+}
+const ordenar = (v) => (v instanceof Timestamp ? v.toMillis() : Array.isArray(v) ? v.map(ordenar) : v && typeof v === 'object' ? Object.fromEntries(Object.keys(v).sort().map((k) => [k, ordenar(v[k])])) : v);
+const igual = (a, b) => JSON.stringify(ordenar(a)) === JSON.stringify(ordenar(b));
+/** Lê tudo de volta do servidor e devolve o nome do que não ficou igual. */
+export async function conferir(p, { ajustes }) {
+  const [livros, capas, partes] = await Promise.all(['livros', 'capas', 'ajustes'].map(async (c) => new Map((await getDocsFromServer(collection(db, ...minha(c)))).docs.map((d) => { const { atualizadoEm, ...dados } = d.data(); return [d.id, dados]; }))));
+  return [
+    ...[...p.livros].filter(([id, l]) => !igual(l, livros.get(id)) || (idDaCapa(l.capa) && capas.get(idDaCapa(l.capa))?.imagem !== p.capas[idDaCapa(l.capa)])).map(([, l]) => l.titulo),
+    ...(ajustes && p.ajustes ? Object.keys(p.ajustes).filter((k) => !igual(p.ajustes[k], partes.get(k))).map((k) => `Ajustes: ${k}`) : []),
+  ];
+}

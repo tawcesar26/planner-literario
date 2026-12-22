@@ -1,0 +1,239 @@
+// Conta e dados no Firestore. Quem confere as permissões são as regras (firestore.rules), não este arquivo.
+import { GoogleAuthProvider, onAuthStateChanged, signInWithPopup, signOut } from 'firebase/auth';
+import { collection, doc, getDocsFromServer, onSnapshot, serverTimestamp, setDoc, updateDoc, writeBatch } from 'firebase/firestore';
+import { CANTOS, CORES, corValida, FONTES, TEMAS } from '../aparencia.js';
+import { BLOCOS } from '../blocos.js';
+import { numeros } from '../calculos.js';
+import { desenhar, redesenhar } from '../navegacao.js';
+import { $, avisar } from '../util.js';
+import { capaEnviada, guardarCapa, idDaCapa, refDaCapa } from './capas.js';
+import { estado } from './estado.js';
+import { auth, db } from './firebase.js';
+
+export const Banco = (() => {
+  const SITUACOES = {
+    salvo: 'Salvo', pendente: 'Alterações não salvas', salvando: 'Salvando…', atualizando: 'Atualizando…',
+    internet: 'Sem internet', recusado: 'Não foi possível salvar',
+  };
+  // abrindo, fora (sem conta), negado (conta sem acesso), semContato (nada para mostrar) ou pronto.
+  let fase = 'abrindo', motivo = '', negado = '', conta = null, saindo = false, recusado = false;
+  // Última versão recebida: livros por id, com os da lixeira, e as partes de ajustes que já existem no banco.
+  let brutos = new Map(), noBanco = {}, ultima = null, pararDados = [];
+  const recebido = { livros: null, ajustes: null }; // metadados do último aviso de cada coleção
+  const PADRAO = partes();
+
+  const meu = (...caminho) => doc(db, 'usuarios', conta.uid, ...caminho);
+  const igual = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+
+  /* ---------- ajustes: estado do site <-> banco ---------- */
+  function partes() {
+    const c = estado.config, proprio = c.mascotes.find((m) => m[0] === 'Meu mascote');
+    return {
+      aparencia: {
+        nome: c.nome, mascote: c.mascotes.find((m) => m[1] === c.mascote)[0], mascoteImagem: proprio ? proprio[1] : '', fala: c.fala, tema: c.tema,
+        cores: Object.fromEntries(Object.keys(CORES).filter((k) => c.cores[k]).map((k) => [k, c.cores[k]])), fonte: c.fonte, cantos: c.cantos,
+        coresMeses: [...c.coresMeses], home: c.home.map(([bloco, largura]) => ({ bloco, largura })),
+      },
+      metas: { anos: { ...c.metas }, semMeta: [...c.semMeta].sort() },
+      listas: { generos: [...c.generos], formatos: [...c.formatos] },
+      citacoes: { itens: estado.citacoes.map(({ texto, fonte }) => ({ texto, fonte })) },
+    };
+  }
+  // Uma versão futura pode gravar temas ou blocos que esta não conhece: esses ficam de fora.
+  function aplicar(p) {
+    const { aparencia: a, metas, listas, citacoes } = structuredClone(p), c = estado.config, vistos = new Set();
+    c.nome = a.nome || PADRAO.aparencia.nome; c.fala = a.fala;
+    c.tema = Object.hasOwn(TEMAS, a.tema) ? a.tema : PADRAO.aparencia.tema;
+    c.fonte = Object.hasOwn(FONTES, a.fonte) ? a.fonte : PADRAO.aparencia.fonte;
+    c.cantos = Object.hasOwn(CANTOS, a.cantos) ? a.cantos : PADRAO.aparencia.cantos;
+    c.cores = Object.fromEntries(Object.entries(a.cores).filter(([k, v]) => Object.hasOwn(CORES, k) && corValida(v)));
+    c.coresMeses = a.coresMeses.map((x) => (corValida(x) ? x : ''));
+    c.home = a.home.filter(({ bloco, largura }) => Object.hasOwn(BLOCOS, bloco) && ['meia', 'inteira'].includes(largura) && !vistos.has(bloco) && vistos.add(bloco)).map(({ bloco, largura }) => [bloco, largura]);
+    c.mascotes = c.mascotes.filter((m) => m[0] !== 'Meu mascote');
+    if (a.mascoteImagem) c.mascotes.push(['Meu mascote', a.mascoteImagem]);
+    c.mascote = (c.mascotes.find((m) => m[0] === a.mascote) || c.mascotes[0])[1];
+    c.metas = metas.anos; c.semMeta = metas.semMeta.filter((x) => !c.metas[x]);
+    c.generos = listas.generos; c.formatos = listas.formatos; estado.citacoes = citacoes.itens;
+  }
+  const juntar = (base, mudancas) => Object.fromEntries(Object.keys(base).map((k) => [k, { ...base[k], ...mudancas?.[k] }]));
+  /** Só os campos mudados e não salvos, para um aparelho não desfazer o que outro fez; null se não houver. */
+  function rascunho() {
+    if (!ultima) return null;
+    const agora = partes(), d = {};
+    for (const k in agora) for (const f in agora[k]) if (!igual(agora[k][f], ultima[k][f])) (d[k] ??= {})[f] = agora[k][f];
+    return Object.keys(d).length ? d : null;
+  }
+
+  /* ---------- entrada ---------- */
+  function mudarFase(nova, porque = '') { fase = nova; motivo = porque; desenhar(); }
+  function abrir() {
+    desenhar();
+    onAuthStateChanged(auth, (u) => {
+      if (saindo) return;
+      if (!u) return conta ? location.reload() : mudarFase('fora'); // saiu em outra aba
+      ouvirAcesso(u);
+    });
+  }
+  const entrar = () => {
+    const google = new GoogleAuthProvider();
+    google.setCustomParameters({ prompt: 'select_account' });
+    return signInWithPopup(auth, google);
+  };
+  // O cadastro é acompanhado ao vivo: suspender ou liberar alguém vale na hora.
+  function ouvirAcesso(u) {
+    const email = u.email.toLowerCase();
+    if (fase !== 'abrindo') mudarFase('abrindo');
+    onSnapshot(doc(db, 'acessos', email), { includeMetadataChanges: true }, (s) => {
+      // Uma mudança ainda não confirmada não vale: as regras do servidor não a conhecem.
+      if (saindo || s.metadata.hasPendingWrites) return;
+      if (!s.exists()) return s.metadata.fromCache ? mudarFase('semContato') : negar('naoLiberado', email);
+      const { nome, papel, temPlanner, situacao } = s.data();
+      if (situacao !== 'ativo') return negar('suspenso', email);
+      const nova = { uid: u.uid, email, nome, papel, temPlanner };
+      if (igual(nova, conta) && fase !== 'semContato') return;
+      const ouvindo = conta?.temPlanner;
+      conta = nova;
+      if (!temPlanner) { pararDeOuvir(); mudarFase('pronto'); anotar(); } else if (!ouvindo) ouvirDados(); else redesenhar();
+    }, (e) => (saindo ? null : e.code === 'permission-denied' ? negar('regras', email) : mudarFase('semContato')));
+  }
+  function negar(porque, email) { pararDeOuvir(); conta = null; anotado = ''; negado = email; document.querySelectorAll('dialog[open]').forEach((d) => d.close()); mudarFase('negado', porque); }
+
+  /* ---------- leitura ---------- */
+  function pararDeOuvir() { pararDados.forEach((f) => f()); pararDados = []; recebido.livros = recebido.ajustes = null; ultima = null; brutos = new Map(); noBanco = {}; }
+  function ouvirDados() {
+    pararDeOuvir();
+    if (fase !== 'abrindo') mudarFase('abrindo');
+    pararDados = Object.entries({ livros: receberLivros, ajustes: receberAjustes }).map(([parte, receber]) => onSnapshot(collection(db, 'usuarios', conta.uid, parte), { includeMetadataChanges: true }, (s) => {
+      const primeira = !recebido[parte], antes = retrato();
+      recebido[parte] = s.metadata;
+      if (primeira || s.docChanges().length) receber(s);
+      // A confirmação de uma gravação também chega aqui, mas não muda nada na tela.
+      mostrar(primeira || antes !== retrato());
+    }, (e) => { console.error(e); if (fase === 'abrindo') mudarFase('semContato'); }));
+  }
+  function receberLivros(s) {
+    // "estimate": sem isso, um livro excluído voltaria à estante até a data chegar do servidor.
+    brutos = new Map(s.docs.map((d) => [d.id, { ...d.data({ serverTimestamps: 'estimate' }), id: d.id }]));
+    estado.livros = [...brutos.values()].filter((l) => !l.excluidoEm).map(({ atualizadoEm, excluidoEm, ...l }) => l);
+  }
+  // Traz as novidades sem perder o que ainda não foi salvo na tela.
+  function receberAjustes(s) {
+    const r = rascunho();
+    noBanco = Object.fromEntries(s.docs.map((d) => { const { atualizadoEm, ...dados } = d.data(); return [d.id, dados]; }));
+    aplicar(juntar(PADRAO, noBanco)); ultima = partes();
+    if (r) aplicar(juntar(ultima, r));
+  }
+  const retrato = () => JSON.stringify([estado.livros, partes(), lixeira().map((l) => l.id)]);
+  const lixeira = () => [...brutos.values()].filter((l) => l.excluidoEm).sort((a, b) => b.excluidoEm.toMillis() - a.excluidoEm.toMillis());
+  const chegou = () => recebido.livros && recebido.ajustes;
+  const sincronizado = () => chegou() && !recebido.livros.fromCache && !recebido.ajustes.fromCache;
+  // A página só abre com os dados do servidor. Sem internet, o Firestore avisa com uma lista vazia, que não é o planner.
+  function mostrar(mudou) {
+    if (!chegou()) return;
+    if (fase === 'pronto') { if (mudou) { redesenhar(); anotar(); } else situar(); return; }
+    if (sincronizado()) { mudarFase('pronto'); anotar(); } else if (fase !== 'semContato' && !navigator.onLine) mudarFase('semContato');
+  }
+
+  /* ---------- gravação ---------- */
+  const agora = serverTimestamp;
+  // Se a conexão cair, o envio continua tentando enquanto a página estiver aberta. Se as regras recusarem, o Firestore desfaz a mudança.
+  function enviar(lote, aviso) {
+    if (aviso) avisar(navigator.onLine ? aviso : 'Sem internet. Deixe a página aberta até a conexão voltar.');
+    lote.commit().then(() => { recusado = false; }, (e) => { console.error(e); recusado = true; avisar('O banco não aceitou essa mudança, e ela foi desfeita.'); }).finally(situar);
+  }
+  function salvarLivro(l) {
+    const lote = writeBatch(db), antiga = idDaCapa(brutos.get(l.id)?.capa);
+    if (l.capa.startsWith('data:')) {
+      const id = doc(collection(db, 'capas')).id;
+      guardarCapa(id, l.capa); lote.set(refDaCapa(id), { imagem: l.capa, atualizadoEm: agora() }); l.capa = capaEnviada(id);
+    }
+    if (antiga && antiga !== idDaCapa(l.capa)) lote.delete(refDaCapa(antiga));
+    const { titulo, autor, inicio, termino, genero, formato, nota, capa } = l;
+    lote.set(meu('livros', l.id), { titulo, autor, inicio, termino, genero, formato, nota, favorito: !!l.favorito, capa, atualizadoEm: agora(), excluidoEm: null });
+    enviar(lote);
+  }
+  const marcarExcluido = (id, quando) => enviar(writeBatch(db).update(meu('livros', id), { excluidoEm: quando, atualizadoEm: agora() }));
+  function apagarLivro(id) {
+    const lote = writeBatch(db).delete(meu('livros', id)), imagem = idDaCapa(brutos.get(id)?.capa);
+    if (imagem) lote.delete(refDaCapa(imagem));
+    enviar(lote);
+  }
+  // Personalizar, metas e listas só vão para o banco pelo botão Salvar.
+  function salvar() {
+    const r = rascunho();
+    if (r) {
+      const lote = writeBatch(db), tudo = partes();
+      // Na primeira vez a parte vai inteira; depois, só o que mudou.
+      Object.keys(r).forEach((k) => (noBanco[k] ? lote.set(meu('ajustes', k), { ...r[k], atualizadoEm: agora() }, { mergeFields: [...Object.keys(r[k]), 'atualizadoEm'] }) : lote.set(meu('ajustes', k), { ...tudo[k], atualizadoEm: agora() })));
+      ultima = tudo; enviar(lote, 'Alterações salvas.');
+    }
+    observar();
+  }
+  function descartar() {
+    if (!rascunho() || !confirm('Descartar as alterações que não foram salvas?')) return observar();
+    aplicar(ultima); desenhar(); avisar('Alterações descartadas.');
+  }
+
+  // Números e último acesso para a administração: na abertura e quando os livros mudam. Se falhar, a pessoa não precisa saber.
+  let anotado = '', relogioAnotar;
+  function anotar() {
+    clearTimeout(relogioAnotar);
+    relogioAnotar = setTimeout(() => {
+      if (fase !== 'pronto' || saindo) return;
+      const n = numeros(), texto = JSON.stringify(n);
+      if (texto === anotado) return;
+      anotado = texto; setDoc(doc(db, 'resumos', conta.email), { ...n, ultimoAcesso: agora() }).catch((e) => { anotado = ''; console.error(e); });
+    }, 1500);
+  }
+  async function exportar() {
+    const dia = (t) => t?.toDate?.().toISOString() ?? null, capas = await getDocsFromServer(collection(db, 'usuarios', conta.uid, 'capas'));
+    return {
+      site: 'Bookie', versao: 1, exportadoEm: new Date().toISOString(),
+      livros: [...brutos.values()].map((l) => ({ ...l, atualizadoEm: dia(l.atualizadoEm), excluidoEm: dia(l.excluidoEm) })),
+      capas: Object.fromEntries(capas.docs.map((d) => [d.id, d.data().imagem])), ajustes: ultima,
+    };
+  }
+
+  /* ---------- situação ---------- */
+  function situacao() {
+    if (!navigator.onLine) return 'internet';
+    if (rascunho()) return 'pendente';
+    if (recusado) return 'recusado';
+    if (recebido.livros?.hasPendingWrites || recebido.ajustes?.hasPendingWrites) return 'salvando';
+    return sincronizado() ? 'salvo' : 'atualizando';
+  }
+  function situar() {
+    const s = situacao(), b = $('#situacao');
+    // Com tudo salvo, não há o que dizer; mudanças pendentes já têm a barra de salvar.
+    b.hidden = !conta?.temPlanner || !['salvando', 'internet', 'recusado'].includes(s); b.dataset.estado = ['internet', 'recusado'].includes(s) ? 'erro' : s;
+    b.innerHTML = `<i></i><span>${SITUACOES[s]}</span>`; b.setAttribute('aria-label', `Dados: ${SITUACOES[s]}`);
+    const quadro = $('#quadro-dados'); if (quadro) quadro.innerHTML = resumo();
+  }
+  function observar() { $('#barra-salvar').hidden = !rascunho(); situar(); }
+  const falta = () => recebido.livros?.hasPendingWrites || recebido.ajustes?.hasPendingWrites;
+  const resumo = () => `<p class="situacao-linha"><strong>${SITUACOES[situacao()]}</strong></p>${falta() && !navigator.onLine ? '<p class="suave">Há mudanças esperando a internet voltar. Não feche a página.</p>' : ''}`;
+
+  /* ---------- saída ---------- */
+  async function sair() {
+    if (conta && !confirm(rascunho() || falta() ? 'Há mudanças que ainda não foram salvas no banco e serão perdidas. Sair mesmo assim?' : 'Sair neste aparelho? Seus dados continuam guardados.')) return;
+    saindo = true; pararDeOuvir();
+    await signOut(auth);
+    // replaceState não redesenha a tela, o que gravaria de novo as cores de quem saiu.
+    localStorage.removeItem('bookie-aparencia'); history.replaceState(null, '', '#/entrar'); location.reload();
+  }
+
+  addEventListener('online', () => situar());
+  addEventListener('offline', () => situar());
+  // Mostra a barra já ao digitar, antes de sair do campo.
+  document.addEventListener('input', (e) => { if (ultima && e.target.matches('[data-meta], [data-config], [data-mes], [data-cor]')) $('#barra-salvar').hidden = false; });
+  addEventListener('beforeunload', (e) => { if (rascunho() || falta()) e.preventDefault(); });
+
+  return {
+    abrir, entrar, sair, fase: () => fase, motivo: () => motivo, negado: () => negado, conta: () => conta, resumo, salvou: (parte) => !!noBanco[parte], guardados: () => brutos, padrao: () => structuredClone(PADRAO), temRascunho: () => !!rascunho(),
+    ativarPlanner: () => updateDoc(doc(db, 'acessos', conta.email), { temPlanner: true }),
+    salvarLivro, apagarLivro, excluirLivro: (id) => marcarExcluido(id, agora()), restaurarLivro: (id) => marcarExcluido(id, null),
+    lixeira,
+    // observar roda a cada mudança de tela e mostra a barra se houver algo por salvar.
+    observar, salvar, descartar, exportar,
+  };
+})();
