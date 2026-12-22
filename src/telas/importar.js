@@ -1,9 +1,9 @@
 // Trazer livros da versão antiga (planilha) ou de uma cópia exportada: ler, mostrar para conferir, gravar e comparar.
 import { lerPlanilha } from '../dados/antigo.js';
 import { Banco } from '../dados/banco.js';
-import { conferir, daCopia, daPlanilha, gravar, sobrando } from '../dados/pacote.js';
+import { comCapas, conferir, daCopia, daPlanilha, gravar, sobrando } from '../dados/pacote.js';
 import { desenhar, rota } from '../navegacao.js';
-import { barras, cabeca, indicador } from '../pecas.js';
+import { barras, cabeca, capa, indicador } from '../pecas.js';
 import { $, anoDe, esc, livros, plural } from '../util.js';
 
 export const Importar = (() => {
@@ -18,6 +18,14 @@ export const Importar = (() => {
           <p class="erro largo" id="erro-importar" role="alert"></p><div class="largo"><button class="botao">Buscar meus livros</button></div></form></section>
       <section class="cartao convite"><div><h2>De uma cópia</h2><p class="suave">Um arquivo baixado em Conta, no botão Exportar meus dados.</p></div><label class="botao claro">Escolher arquivo<input type="file" id="arquivo-copia" accept=".json,application/json" class="oculto"></label></section>`,
     conferir: () => {
+      if (pacote.soCapas) {
+        const { vazias, trocas, parecidas, sem } = pacote.soCapas, titulo = (l) => `${esc(l.titulo)}${l.autor ? ` <span class="suave">${esc(l.autor)}</span>` : ''}`;
+        return `<section class="cartao"><h2>Colocar capas</h2><p>${vazias.length ? `${livros(vazias.length)} sem capa ${vazias.length === 1 ? 'recebe' : 'recebem'} a do arquivo.` : 'Nenhum livro sem capa tem o mesmo título no arquivo.'} Datas, notas, anotações e todo o resto continuam iguais.</p>
+          ${trocas.length ? `<label class="marcar"><input type="checkbox" id="trocar-capas">Trocar também ${trocas.length === 1 ? 'a capa do livro que já tem uma' : `as capas de ${trocas.length} livros que já têm uma`}</label>` : ''}</section>
+        ${parecidas.length ? `<section class="cartao"><h2>Confira ${parecidas.length === 1 ? 'este' : `estes ${parecidas.length}`}</h2><p class="suave">O título ou o autor não é idêntico. Desmarque os que estiverem errados.</p><ul class="capas-conferir">${parecidas.map((x, i) => `<li><label><input type="checkbox" data-parecida="${i}"${x.marcada ? ' checked' : ''}>${capa({ titulo: x.livro.titulo, capa: x.capa })}<span><strong>${esc(x.livro.titulo)}</strong><span class="suave">No arquivo: ${esc(x.nome)}</span></span></label></li>`).join('')}</ul></section>` : ''}
+        ${sem.length ? `<section class="cartao"><h2>${sem.length === 1 ? 'Um livro continua' : `${sem.length} livros continuam`} sem capa</h2><p class="suave">Não ${sem.length === 1 ? 'está' : 'estão'} no arquivo. Dá para buscar a capa em Editar, na página do livro.</p><ul>${sem.map((l) => `<li>${titulo(l)}</li>`).join('')}</ul></section>` : ''}
+        <div><p class="erro" id="erro-importar" role="alert"></p><div class="linha"><button class="botao" type="button" data-acao="importar" data-faz="gravar">Colocar capas</button><button class="botao claro" type="button" data-acao="importar" data-faz="voltar">Cancelar</button></div></div>`;
+      }
       if (pacote.completar) {
         const ls = ativos(), com = (k) => ls.filter((l) => l[k]).length;
         return `<section class="cartao"><h2>Completar ${livros(ls.length)}</h2><p>Este arquivo só preenche o que está vazio: o total de páginas e as anotações. Datas, notas, capas e o que você já escreveu continuam iguais.</p>
@@ -68,6 +76,11 @@ export const Importar = (() => {
     else if (faz === 'gravar') {
       if (Banco.temRascunho()) return erro('Há alterações não salvas. Salve ou descarte antes, na barra de baixo.');
       if (!navigator.onLine) return erro('Você está sem internet.');
+      if (pacote.soCapas) {
+        const { vazias, trocas, parecidas } = pacote.soCapas, escolhidos = [...vazias, ...($('#trocar-capas')?.checked ? trocas : []), ...parecidas.filter((_, i) => $(`[data-parecida="${i}"]`)?.checked)];
+        if (!escolhidos.length) return erro('Marque pelo menos um livro.');
+        comCapas(pacote, escolhidos);
+      }
       escolha = { ajustes: !!$('#com-ajustes')?.checked, tirar: !!$('#tirar-extras')?.checked }; gravarTudo();
     }
   }

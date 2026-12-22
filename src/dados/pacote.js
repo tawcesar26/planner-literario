@@ -7,6 +7,7 @@ import { Banco } from './banco.js';
 import { opcionais } from '../util.js';
 import { capaEnviada, idDaCapa } from './capas.js';
 import { auth, db } from './firebase.js';
+import { casarCapas } from './so-capas.js';
 
 const DATA = /^[12]\d{3}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/, IMAGEM = /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/;
 const texto = (v, max) => String(v ?? '').trim().slice(0, max);
@@ -82,6 +83,12 @@ export async function daPlanilha(d) {
 export async function daCopia(t) {
   let d; try { d = JSON.parse(t); } catch { d = null; }
   if (d?.site !== 'Bookie' || d.versao !== 1 || !Array.isArray(d.livros)) throw new Error('Este arquivo não é uma cópia do Bookie.');
+  if (d.soCapas) {
+    const c = casarCapas([...Banco.guardados().values()].filter((l) => !l.excluidoEm), d.livros), vazia = (x) => !x.livro.capa, nova = (x) => x.livro.capa !== x.capa;
+    const p = { completar: true, livros: new Map(), capas: {}, fora: [], ajustes: null, soCapas: { vazias: c.certas.filter(vazia), trocas: c.certas.filter((x) => !vazia(x) && nova(x)), parecidas: c.parecidas.filter(vazia), sem: c.sem.filter((l) => !l.capa) } };
+    if (!p.soCapas.vazias.length && !p.soCapas.trocas.length && !p.soCapas.parecidas.length) throw new Error('Nenhuma capa deste arquivo serve para os livros desta conta, ou elas já estão no lugar.');
+    return p;
+  }
   const p = await prepararLivros(d.livros, d.capas || {}, true);
   // Um arquivo para completar não cria nem troca nada: só preenche o que está vazio nos livros que já existem.
   // Livro que ficou sem data nenhuma recebe de volta, no histórico, a leitura que o arquivo traz.
@@ -103,6 +110,9 @@ export async function daCopia(t) {
   }
   return p;
 }
+
+/** Põe no pacote os livros escolhidos, iguais ao que estão no banco, só com a capa nova. */
+export const comCapas = (p, escolhidos) => { p.livros = new Map(escolhidos.flatMap(({ livro, capa }) => { const { id, atualizadoEm, ...l } = Banco.guardados().get(livro.id) || {}; return l.titulo && !l.excluidoEm ? [[livro.id, { ...l, capa }]] : []; })); };
 
 /* ---------- gravação ---------- */
 const minha = (...caminho) => ['usuarios', auth.currentUser.uid, ...caminho];
