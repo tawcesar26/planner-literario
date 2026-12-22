@@ -185,10 +185,10 @@ const Planilha = (() => {
     if (!confirm(n ? 'Há mudanças que ainda não foram salvas na planilha e serão perdidas. Sair mesmo assim?' : 'Sair neste aparelho? Seus livros continuam na planilha.')) return;
     avisar('Saindo…');
     if (conexao.acesso) await chamar({ acao: 'sair' }).catch(() => {});
-    localStorage.removeItem(GUARDADO); fila = []; ultima = null; await limpar();
+    localStorage.removeItem(GUARDADO); localStorage.removeItem('bookie-aparencia'); fila = []; ultima = null; await limpar();
     location.hash = '#/entrar'; location.reload();
   }
-  // Mostra primeiro a cópia guardada e depois busca as novidades.
+  // Prepara a cópia guardada; a página só aparece depois das novidades (ver a abertura em app.js).
   async function abrir() {
     if (!conexao || conexao.papel === 'admin') return;
     const [copia, pendentes] = await Promise.all([buscarCopia('copia'), buscarCopia('fila')]);

@@ -331,13 +331,18 @@ function cabecalho() {
   document.documentElement.dataset.fonte = c.fonte; document.documentElement.dataset.cantos = c.cantos;
   document.body.dataset.rota = rota();
   Planilha.observar();
+  if (Planilha.conta() && !ui.abrindo && !ui.carregando && $('#barra-salvar').hidden) localStorage.setItem('bookie-aparencia', JSON.stringify({ tema: c.tema, fonte: c.fonte, estilo: document.documentElement.style.cssText }));
   document.title = `${ROTAS[rota()][1]} · Bookie`;
 }
 function desenhar() {
   const foco = tela.contains(document.activeElement) ? document.activeElement.dataset : null;
   const rolagem = $('.abas')?.scrollLeft;
   cabecalho();
-  tela.innerHTML = ui.carregando && !['personalizar', 'entrar'].includes(rota()) ? '<div class="nada" role="status"><h2>Buscando suas leituras…</h2><button class="botao claro" type="button" data-acao="irPlanilha">Ver conexão</button></div>' : ROTAS[rota()][0]();
+  // Enquanto os dados da planilha não chegam, só a abertura aparece: nada de mostrar dados antigos e trocar depois.
+  const semDados = ui.carregando && !['personalizar', 'entrar'].includes(rota()), falhou = $('#situacao').dataset.estado === 'erro';
+  const espera = ui.abrindo || (semDados && !falhou);
+  $('#abertura').classList.toggle('fora', !espera); $('.topo').inert = espera;
+  tela.innerHTML = espera ? '' : semDados ? '<div class="nada" role="alert"><h2>Não consegui buscar suas leituras</h2><div class="linha"><button class="botao" type="button" data-acao="tentar">Tentar de novo</button><button class="botao claro" type="button" data-acao="irPlanilha">Ver conexão</button></div></div>' : ROTAS[rota()][0]();
   document.querySelectorAll('.menu a').forEach((a) => (a.hash === `#/${rota()}` ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current')));
   if (rolagem) $('.abas') && ($('.abas').scrollLeft = rolagem);
   // A aba aberta fica sempre inteira à vista, mesmo quando as abas não cabem na tela.
@@ -494,6 +499,7 @@ const ACOES = {
   adm: (d) => Admin.acao(d), conta: (d) => Conta.acao(d),
   salvarTudo: () => Planilha.salvar(), descartarTudo: () => Planilha.descartar(),
   atualizar: () => Planilha.atualizar(),
+  tentar: () => { Planilha.atualizar(); desenhar(); }, abrirCopia: () => mostrarPagina(),
   semMetaPassados: () => { estado.config.semMeta.push(...passadosEmBranco()); desenhar(); },
   irMetas: () => { ui.secao = 'planner'; location.hash = '#/personalizar'; },
   irEditar: () => { ui.editarHome = true; location.hash = '#/painel'; },
@@ -592,5 +598,17 @@ document.addEventListener('pointermove', (e) => {
   flutuante.textContent = alvo.dataset.dica;
   flutuante.style.left = `${Math.max(8, Math.min(e.clientX + 12, innerWidth - flutuante.offsetWidth - 8))}px`; flutuante.style.top = `${e.clientY - 40}px`;
 });
-Planilha.abrir().then(() => { desenhar(); Planilha.atualizar(); });
+// Abertura: espera a planilha. Sem resposta, mostra a cópia deste aparelho; se demorar, a pessoa pode abrir a cópia.
+function mostrarPagina() { if (!ui.abrindo) return; ui.abrindo = false; $('#demora').hidden = true; desenhar(); }
+Planilha.abrir().then(async () => {
+  const conta = Planilha.conta();
+  if (!conta || conta.papel === 'admin') return desenhar();
+  ui.abrindo = true; desenhar();
+  const relogio = setTimeout(() => { $('#demora').hidden = ui.carregando; }, 8000);
+  await Planilha.atualizar().catch(() => {});
+  clearTimeout(relogio);
+  const naCopia = ui.abrindo && !ui.carregando && $('#situacao').dataset.estado === 'erro';
+  mostrarPagina();
+  if (naCopia) avisar(`${$('#situacao').textContent}: estes são os dados salvos neste aparelho.`);
+});
 setInterval(() => { const h = $('#hora'); if (h) h.textContent = hora(); }, 10000);
