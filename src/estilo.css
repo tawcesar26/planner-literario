@@ -341,10 +341,27 @@ tbody td { border-top:1px solid var(--borda); }
 .companhia button { flex:none; border-radius:14px; }
 .companhia img { display:block; width:76px; aspect-ratio:1; object-fit:cover; border-radius:50%; flex:none; background:var(--faixa); }
 .companhia img.inteiro { width:96px; aspect-ratio:auto; object-fit:contain; border-radius:0; background:none; }
-.companhia .vivo { display:block; width:128px; height:auto; overflow:visible; flex:none; }
-.companhia .vivo.pulou { animation:pular .5s ease-out; }
+.companhia .vivo { display:block; width:148px; height:auto; overflow:visible; flex:none; }
+.vivo .respira { transform-origin:340px 492px; animation:respirar 3.2s ease-in-out infinite; }
+.vivo .chama { transform-origin:163px 284px; }
+.vivo [data-b="tudo"] { transform-origin:340px 492px; }
+.vivo [data-b="lua"] { transform-origin:200px 150px; animation:balancar 7s ease-in-out infinite alternate; }
+.vivo [data-b="cabeca"] { transform-origin:388px 275px; }
+.vivo [data-b="orelhaE"] { transform-origin:312px 88px; }
+.vivo [data-b="orelhaD"] { transform-origin:452px 88px; }
+.vivo [data-b="peE"] { transform-origin:278px 488px; }
+.vivo [data-b="peD"] { transform-origin:515px 487px; }
+.vivo [data-b="boca"] { transform-origin:393px 238px; }
+.vivo [data-b="sono"] { transform-origin:490px 40px; }
+.vivo :is([data-b="boca"], [data-b="felizes"], [data-b="sono"], [data-b="morcego"], [data-b="fumaca"], [data-b^="coracao"], .folha) { opacity:0; }
+.vivo [data-b="felizes"] { animation:none; }
+.vivo [data-b="sono"] path { fill:none; stroke:var(--suave); stroke-width:9; stroke-linecap:round; stroke-linejoin:round; }
+.vivo [data-b="fumaca"] path { fill:none; stroke:var(--suave); stroke-width:7; stroke-linecap:round; }
+.vivo .coracaozinho { fill:#ff7d8c; stroke:#2e0d12; stroke-width:4; }
+.vivo .asas { animation:voar .22s ease-in-out infinite alternate; }
+@keyframes balancar { from { transform:rotate(-2deg); } to { transform:rotate(2deg); } }
+@keyframes voar { from { transform:scaleY(1.1); } to { transform:scaleY(.25); } }
 .companhia p.falou { animation:falar .3s ease-out; }
-@keyframes pular { 35% { transform:translateY(-9px) rotate(-2deg); } 70% { transform:translateY(0) scale(1.03, .97); } }
 @keyframes falar { from { opacity:0; transform:translateX(-6px) scale(.97); } }
 .companhia p { position:relative; background:var(--faixa); border-radius:14px; padding:12px 18px; font-weight:500; min-width:0; overflow-wrap:anywhere; }
 .companhia p::before { content:""; position:absolute; left:-9px; top:calc(50% - 9px); border:solid transparent; border-width:9px 10px 9px 0; border-right-color:var(--faixa); }
@@ -665,7 +682,7 @@ dialog:has(.janela-pe.fixo) { scroll-padding-bottom:110px; }
   .colunas .rotulo { font-size:0; }
   .colunas .rotulo b { font-size:12px; }
   .relogio, .companhia { gap:18px; }
-  .companhia .vivo { width:112px; }
+  .companhia .vivo { width:120px; }
   .companhia:has(.vivo) { min-height:150px; }
   .atual .capa { width:88px; }
   .cores-meses { grid-template-columns:repeat(3, minmax(0,1fr)); }

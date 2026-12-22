@@ -8,7 +8,7 @@ export const estado = {
     // Uma cor por mês, de janeiro a dezembro; vazio usa a cor do tema.
     coresMeses: ['#67c1ff', '#ff9999', '#ce3266', '#4cd483', '#d271f5', '#92d050', '#ffc000', '#f188dc', '#ff0000', '#99ccff', '#cccc00', '#339966'],
     fonte: 'classica', cantos: 'redondos', fala: '',
-    mascotes: [['Bookie', 'img/icone.png', 'img/abertura.webp'], ['Leitora', 'img/mascote.png', 'img/mascote-inteira.png'], ['Gato', 'img/gato.svg'], ['Coruja', 'img/coruja.svg'], ['Fantasma', 'img/fantasma.svg']],
+    mascotes: [['Conde Pompom', 'img/icone.png', 'img/abertura.webp'], ['Leitora', 'img/mascote.png', 'img/mascote-inteira.png'], ['Gato', 'img/gato.svg'], ['Coruja', 'img/coruja.svg'], ['Fantasma', 'img/fantasma.svg']],
     // Blocos da página inicial, na ordem em que aparecem: [bloco, largura].
     home: [['mascote', 'inteira'], ['lendo', 'meia'], ['meta', 'meia'], ['plano', 'inteira'], ['quero', 'inteira'], ['citacao', 'inteira']],
   },

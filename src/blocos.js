@@ -1,9 +1,10 @@
 // Blocos da página inicial e os modelos prontos.
+import { pompom } from './pompom.js';
 import { corMes } from './aparencia.js';
 import { anoPlano, anos, concluidos, contar, favoritosDe, leituras, lendo, lidos, media, metaDe, planejados, porAno, porMes, porPrazo, quero, ritmoHoje, semMeta } from './calculos.js';
 import { estado, ui } from './dados/estado.js';
 import { Banco } from './dados/banco.js';
-import { ehBookie, falaAtual, temOutras } from './falas.js';
+import { ehPompom, falaAtual, temOutras } from './falas.js';
 import { barraLeitura, barras, capa, cartaoLivro, colunas, fileira, indicador, itemLivro, parteLida, vazio } from './pecas.js';
 import { anoDe, dataComAno, esc, hora, livros, mesDe, MESES, plural } from './util.js';
 
@@ -24,8 +25,6 @@ function calendario() {
   const lista = Array.from({ length: total }, (_, i) => i + 1), n = lista.filter((d) => lido(iso(d))).length;
   return `<h2>${MESES[m]}</h2><div class="calendario" style="${corMes(m)}" role="img" aria-label="${plural(n, 'dia', 'dias')} com leitura em ${MESES[m].toLowerCase()}">${['D', 'S', 'T', 'Q', 'Q', 'S', 'S'].map((x) => `<b>${x}</b>`).join('')}${lista.map((d) => `<span class="${lido(iso(d)) ? 'lido' : ''} ${iso(d) === hoje ? 'hoje' : ''}" ${d === 1 ? `style="grid-column:${new Date(a, m, 1).getDay() + 1}"` : ''}>${d}</span>`).join('')}</div><p class="suave">${plural(n, 'dia', 'dias')} com leitura em andamento</p>`;
 }
-// O Bookie animado é o mesmo desenho da tela de abertura (index.html).
-const vivo = (noBotao) => `<svg class="vivo" viewBox="50 14 622 500" ${noBotao ? 'aria-hidden="true"' : 'role="img" aria-label="Mascote"'}>${document.querySelector('#abertura svg').innerHTML.replace(/ onload="[^"]*"/, '')}</svg>`;
 export const BLOCOS = {
   pessoa: ['Seu nome', () => `<div class="cartao pessoa"><img src="${esc(estado.config.mascote)}" alt=""><div><h2>Olá, ${esc(Banco.conta().nome)}!</h2><p class="suave">${esc(estado.config.nome)}</p></div></div>`],
   relogio: ['Relógio', () => {
@@ -34,7 +33,7 @@ export const BLOCOS = {
   }],
   mascote: ['Mascote', () => {
     const [, src, inteiro] = estado.config.mascotes.find((m) => m[1] === estado.config.mascote), conversa = temOutras();
-    const img = ehBookie() ? vivo(conversa) : `<img ${inteiro ? 'class="inteiro"' : ''} src="${esc(inteiro || src)}" alt="Mascote">`;
+    const img = ehPompom() ? pompom(conversa ? 'aria-hidden="true"' : 'role="img" aria-label="Conde Pompom"') : `<img ${inteiro ? 'class="inteiro"' : ''} src="${esc(inteiro || src)}" alt="Mascote">`;
     return `<div class="cartao companhia">${conversa ? `<button type="button" data-acao="conversar" aria-label="Ouvir outra fala do mascote">${img}</button>` : img}<p role="status">${esc(falaAtual())}</p></div>`;
   }],
   citacao: ['Citação', () => {

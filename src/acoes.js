@@ -1,7 +1,8 @@
 // O que acontece ao tocar, digitar e enviar. Cada data-acao da página é uma função de ACOES.
 import { aplicarCores, avisoCores, CORES_MESES } from './aparencia.js';
 import { MODELOS } from './blocos.js';
-import { ehBookie, falaAtual, outraFala } from './falas.js';
+import { dizer, vidaPropria } from './pompom.js';
+import { ehPompom, falaAtual, outraFala } from './falas.js';
 import { passadosEmBranco } from './calculos.js';
 import { Conta } from './conta.js';
 import { estado, guardarVisao, semFiltros, ui } from './dados/estado.js';
@@ -18,19 +19,20 @@ function mover(id, passo) {
   const h = estado.config.home, i = h.findIndex(([b]) => b === id);
   [h[i], h[i + passo]] = [h[i + passo], h[i]]; desenhar();
 }
-// Troca só o texto. O leitor de tela anuncia a fala pedida, mas não as que o Bookie troca sozinho.
+// Troca só o texto. O leitor de tela anuncia a fala pedida, mas não as que o Conde Pompom troca sozinho.
 function falar(pedida) {
-  const balao = tela.querySelector('.companhia p'), vivo = tela.querySelector('.companhia .vivo'); if (!balao) return;
+  const balao = tela.querySelector('.companhia p'); if (!balao) return;
   // Uma fala mais curta não encolhe o quadro: o resto da página fica parado.
   const quadro = balao.closest('.companhia'); quadro.style.minHeight = `${quadro.offsetHeight}px`;
   outraFala(); balao.setAttribute('aria-live', pedida ? 'polite' : 'off'); balao.textContent = falaAtual();
-  [[balao, 'falou'], [pedida && vivo, 'pulou']].forEach(([e, c]) => { if (e) { e.classList.remove(c); void e.getBoundingClientRect(); e.classList.add(c); } });
+  balao.classList.remove('falou'); void balao.offsetWidth; balao.classList.add('falou');
+  if (ehPompom()) dizer(balao.textContent, pedida);
   proxima = Date.now() + INTERVALO;
 }
 const INTERVALO = 15000, calmo = matchMedia('(prefers-reduced-motion: reduce)');
 let proxima = Date.now() + INTERVALO;
 // Espera quem está com o cursor ou o foco nele, com outra aba aberta, ou arrumando a página.
-setInterval(() => { if (Date.now() > proxima && ehBookie() && !estado.config.fala && !ui.editarHome && !document.hidden && !calmo.matches && !document.querySelector('dialog[open]') && !tela.querySelector('.companhia:is(:hover, :focus-within)')) falar(false); }, 1000);
+setInterval(() => { if (ehPompom()) vidaPropria(); if (Date.now() > proxima && ehPompom() && !estado.config.fala && !ui.editarHome && !document.hidden && !calmo.matches && !document.querySelector('dialog[open]') && !tela.querySelector('.companhia:is(:hover, :focus-within)')) falar(false); }, 1000);
 const ACOES = {
   achar, usarAchado: (d) => usarAchado(ui.achados[d.id]),
   novo: (d) => abrir(null, d.id), editar: (d) => abrir(d.id), livro: (d) => abrirLivro(d.id), voltar, andar: (d) => passo(Number(d.id)), medir: (d) => medir(d.id), buscarTotal: (_, b) => buscarTotal(b), favoritar: (d) => favoritar(d.id), reler: (d) => reler(d.id), voltarLeitura: (d) => voltarLeitura(Number(d.id)), apagarLeitura: (d) => apagarLeitura(Number(d.id)), fechar: () => { fechar(); fim.close(); escolha.close(); }, terminei: (d) => terminar(d.id), comecar: (d) => { comecar(d.id); tela.focus({ preventScroll: true }); },
