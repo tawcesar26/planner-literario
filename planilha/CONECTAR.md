@@ -30,13 +30,14 @@ Cada convite vale uma vez, por 7 dias. Não envie para quem não é dono da cont
 2. Na engrenagem, escolha **App da Web**.
 3. Em **Executar como**, deixe **Eu**. Em **Quem pode acessar**, escolha **Qualquer pessoa**.
 4. Clique em **Implantar** e copie o **URL do app da Web**, que termina em `/exec`.
+5. Cole esse endereço em `ENDERECO`, no começo de `js/dados.js`, e publique o site.
 
 "Qualquer pessoa" permite que o site chame o script sem login do Google. Sem usuário e senha, o script não mostra nem altera nada.
 
 ## 5. Criar as senhas
 
 1. No site, abra a tela **Entrar** e clique em **Tenho um convite**.
-2. Cole o código da `emilia` e o endereço do script, e crie a senha.
+2. Cole o código da `emilia` e crie a senha.
 3. Para o `admin`, repita em **outro navegador**: cada navegador guarda uma conta por vez.
 
 ## Atualizar (quem já usa a chave antiga)
@@ -48,11 +49,11 @@ Seus livros não saem do lugar. A chave antiga continua valendo até a `emilia` 
 3. Escolha a função **configurar**, clique em **Executar** e guarde os dois convites que aparecem no **Registro de execução**.
 4. Vá em **Implantar > Gerenciar implantações**, clique no lápis, em **Versão** escolha **Nova versão** e clique em **Implantar**. O endereço continua o mesmo.
 5. No navegador em que o site já funciona, abra **Personalizar > Conta > Usar convite**, cole o código da `emilia` e crie a senha.
-6. Em **outro navegador**, abra o site, clique em **Entrar > Tenho um convite**, cole o código do `admin` e o endereço do script, e crie a senha dele.
+6. Em **outro navegador**, abra o site, clique em **Entrar > Tenho um convite**, cole o código do `admin` e crie a senha dele.
 
 ## No dia a dia
 
-- **Outro aparelho:** em **Personalizar > Conta**, copie o link, abra no outro aparelho e entre com usuário e senha.
+- **Outro aparelho:** abra o site e entre com usuário e senha.
 - **Novo usuário:** o administrador cria em **Usuários > Novo usuário** e envia o link do convite.
 - **Esqueceu a senha:** o administrador gera um convite novo. Se foi o próprio administrador, execute a função **novoConviteAdmin** no Apps Script.
 - **Editar direto na planilha:** pode. Só não renomeie as abas nem os títulos das colunas, e não mude a coluna Usuário da aba `Usuarios`.

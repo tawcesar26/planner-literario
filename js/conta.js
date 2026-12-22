@@ -3,10 +3,11 @@ const Conta = (() => {
   const ERROS = {
     senha: 'Usuário ou senha incorretos.', bloqueado: 'Muitas tentativas. Espere 15 minutos e tente de novo.', convite: 'Este convite já foi usado ou venceu. Peça outro ao administrador.',
     suspenso: 'Esta conta está suspensa. Fale com o administrador.', chave: 'O script da planilha ainda é o antigo. Cole a versão nova e implante de novo.', acesso: 'Seu acesso terminou. Entre de novo.',
-    internet: 'Você está sem internet.', contato: 'Não consegui falar com a planilha. Confira o endereço e tente de novo.',
+    internet: 'Você está sem internet.', contato: 'Não consegui falar com a planilha. Tente de novo em instantes.',
   };
   const texto = (e) => (typeof e === 'string' ? e : ERROS[e?.tipo] || (e?.detalhe ? `A planilha respondeu: ${e.detalhe}` : 'Não deu certo. Tente de novo.'));
-  const v = { modo: 'entrar', url: '', convite: '', quem: null };
+  const v = { modo: 'entrar', convite: '', quem: null };
+  const SCRIPT = { url: ENDERECO };
   const aparelho = () => (matchMedia('(pointer: coarse)').matches && Math.min(screen.width, screen.height) < 600 ? 'Celular' : 'Computador');
 
   /* ---------- senha ---------- */
@@ -23,17 +24,13 @@ const Conta = (() => {
     if (f.senha.value !== f.repete.value) throw 'As senhas não são iguais.';
   };
 
-  /* ---------- endereço e links ---------- */
-  function endereco(t) {
-    t = t.trim();
-    if (!/^https:\/\/script\.google\.com\/(a\/[\w.-]+\/)?macros\/[\w./-]+\/exec$/.test(t)) throw 'O endereço precisa começar com https://script.google.com e terminar com /exec.';
-    return t;
-  }
-  const link = (convite) => `${location.origin}${location.pathname}#/entrar/${btoa(JSON.stringify({ u: Planilha.conta().url, ...(convite && { c: convite }) })).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '')}`;
+  /* ---------- links ---------- */
+  const site = () => location.origin + location.pathname;
+  const link = (convite) => `${site()}#/entrar/${btoa(JSON.stringify({ c: convite })).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '')}`;
+  // Só o código do convite é lido do link. O endereço do script é sempre o do site, para um link falso não receber senhas.
   function abrirLink(t) {
     let d; try { d = JSON.parse(atob(t.replace(/-/g, '+').replace(/_/g, '/'))); } catch { throw 'Este link está incompleto. Copie de novo.'; }
-    v.url = endereco(String(d.u || '')); v.quem = null;
-    if (d.c) { v.convite = String(d.c); v.modo = 'convite'; } else v.modo = 'entrar';
+    v.quem = null; v.convite = String(d.c || ''); v.modo = v.convite ? 'convite' : 'entrar';
   }
   // O convite sai da barra de endereço assim que é lido, para não ficar no histórico.
   function lerDaBarra() {
@@ -43,18 +40,16 @@ const Conta = (() => {
     try { abrirLink(t); if (v.convite) verConvite().catch((e) => mostrarErro(texto(e))); } catch (e) { setTimeout(() => mostrarErro(texto(e))); }
   }
   const mostrarErro = (t) => { const e = $('#erro-entrar'); if (e) e.textContent = t; };
-  const url = () => v.url || Planilha.conta()?.url || localStorage.getItem('planner-endereco') || '';
 
   /* ---------- telas ---------- */
-  const campoEndereco = () => (url() ? '' : '<label>Endereço do script<input name="endereco" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="https://script.google.com/…/exec"></label>');
   const novas = '<label>Senha nova<input type="password" name="senha" autocomplete="new-password"></label><label>Repita a senha<input type="password" name="repete" autocomplete="new-password"></label>';
   function entrada() {
     const atual = Planilha.conta(), convite = v.modo === 'convite';
     const titulo = !convite ? 'Entrar' : v.quem ? `Olá, ${esc(v.quem.nome)}!` : 'Usar convite';
     const sub = !convite ? 'Seus livros, em qualquer aparelho.' : v.quem ? `Seu usuário é <strong>${esc(v.quem.usuario)}</strong>. Crie uma senha com pelo menos 10 caracteres.` : 'Com o convite, você cria a sua senha.';
-    const campos = !convite ? `${campoEndereco()}<label>Usuário<input name="usuario" autocomplete="username" autocapitalize="off" spellcheck="false" value="${esc(atual?.usuario || '')}"></label><label>Senha<input type="password" name="senha" autocomplete="current-password"></label>`
+    const campos = !convite ? `<label>Usuário<input name="usuario" autocomplete="username" autocapitalize="off" spellcheck="false" value="${esc(atual?.usuario || '')}"></label><label>Senha<input type="password" name="senha" autocomplete="current-password"></label>`
       : v.quem ? `<input name="usuario" autocomplete="username" value="${esc(v.quem.usuario)}" hidden>${novas}`
-        : `<label>Link ou código do convite<input name="convite" autocomplete="off" autocapitalize="off" spellcheck="false" value="${esc(v.convite)}"></label>${campoEndereco()}`;
+        : `<label>Link ou código do convite<input name="convite" autocomplete="off" autocapitalize="off" spellcheck="false" value="${esc(v.convite)}"></label>`;
     return `<section class="cartao entrada"><img src="img/mascote-inteira.png" alt=""><h1>${titulo}</h1><p class="suave">${sub}</p>
       ${atual?.usuario ? `<p class="faixa-previa">Este aparelho está na conta de <strong>${esc(atual.nome)}</strong>.</p>` : ''}
       <form id="form-entrar" class="campos uma" novalidate>${campos}<p class="erro" id="erro-entrar" role="alert"></p><button class="botao">${!convite ? 'Entrar' : v.quem ? 'Salvar senha e entrar' : 'Continuar'}</button></form>
@@ -66,7 +61,7 @@ const Conta = (() => {
     if (!c.usuario) return `${Planilha.quadro('Planilha conectada')}
       <section class="cartao convite"><div><h2>Crie a sua senha</h2><p class="suave">Este aparelho ainda usa a chave antiga. Com o convite, você passa a entrar com usuário e senha.</p></div><button class="botao claro" type="button" data-acao="conta" data-faz="usarConvite">Usar convite</button></section>`;
     return `${Planilha.quadro(esc(c.nome), `Usuário: ${esc(c.usuario)}`)}
-      <section class="cartao convite"><div><h2>Usar em outro aparelho</h2><p class="suave">Abra este link no outro aparelho e entre com seu usuário e senha. O link sozinho não dá acesso aos livros.</p></div><button class="botao claro" type="button" data-acao="conta" data-faz="copiarLink">Copiar link</button></section>
+      <section class="cartao convite"><div><h2>Usar em outro aparelho</h2><p class="suave">Abra o site no outro aparelho e entre com seu usuário e senha.</p></div><button class="botao claro" type="button" data-acao="conta" data-faz="copiarLink">Copiar link</button></section>
       <section class="cartao"><details><summary>Trocar senha</summary>${formSenha()}</details></section>`;
   };
   const formSenha = () => `<form id="form-senha" class="campos uma depois" novalidate><input name="usuario" autocomplete="username" value="${esc(Planilha.conta()?.usuario || '')}" hidden>
@@ -74,24 +69,23 @@ const Conta = (() => {
 
   /* ---------- envio ---------- */
   async function verConvite() {
-    v.quem = await Planilha.pedir({ acao: 'convite', convite: v.convite }, { url: url() });
+    v.quem = await Planilha.pedir({ acao: 'convite', convite: v.convite }, SCRIPT);
     desenhar(); $('#form-entrar')?.senha.focus();
   }
   async function concluir(r) {
-    const c = { url: url(), acesso: r.acesso, usuario: r.usuario, nome: r.nome, papel: r.papel };
+    const c = { ...SCRIPT, acesso: r.acesso, usuario: r.usuario, nome: r.nome, papel: r.papel };
     if (!await Planilha.assumir(c, r.principal)) { Planilha.pedir({ acao: 'sair' }, c).catch(() => {}); return desenhar(); }
-    Object.assign(v, { modo: 'entrar', url: '', convite: '', quem: null });
+    Object.assign(v, { modo: 'entrar', convite: '', quem: null });
     const destino = r.papel === 'admin' ? '#/admin' : '#/painel';
     // Se o endereço já era esse, ele não muda e a tela precisa ser desenhada aqui.
     if (location.hash === destino) desenhar(); else location.hash = destino;
   }
   async function entrar(f) {
-    if (f.endereco) v.url = endereco(f.endereco.value);
     if (v.modo === 'entrar') {
       const usuario = f.usuario.value.trim().toLowerCase(), senha = f.senha.value;
       if (!usuario || !senha) throw 'Informe usuário e senha.';
-      const c = { url: url() }, { sal } = await Planilha.pedir({ acao: 'sal', usuario }, c);
-      return concluir(await Planilha.pedir({ acao: 'entrar', usuario, prova: await provar(senha, sal), aparelho: aparelho() }, c));
+      const { sal } = await Planilha.pedir({ acao: 'sal', usuario }, SCRIPT);
+      return concluir(await Planilha.pedir({ acao: 'entrar', usuario, prova: await provar(senha, sal), aparelho: aparelho() }, SCRIPT));
     }
     if (!v.quem) {
       const t = f.convite.value.trim(), noLink = /#\/entrar\/([\w-]+)$/.exec(t)?.[1];
@@ -101,7 +95,7 @@ const Conta = (() => {
     }
     conferirNova(f, v.quem.usuario);
     const sal = salNovo();
-    return concluir(await Planilha.pedir({ acao: 'criarSenha', convite: v.convite, sal, prova: await provar(f.senha.value, sal), aparelho: aparelho() }, { url: url() }));
+    return concluir(await Planilha.pedir({ acao: 'criarSenha', convite: v.convite, sal, prova: await provar(f.senha.value, sal), aparelho: aparelho() }, SCRIPT));
   }
   async function trocar(f) {
     const usuario = Planilha.conta().usuario;
@@ -123,7 +117,7 @@ const Conta = (() => {
   function acao({ faz }) {
     if (faz === 'modoEntrar' || faz === 'modoConvite') { v.modo = faz === 'modoEntrar' ? 'entrar' : 'convite'; v.quem = null; desenhar(); }
     else if (faz === 'usarConvite') { v.modo = 'convite'; v.quem = null; location.hash = '#/entrar'; }
-    else if (faz === 'copiarLink') copiar(link(), location.hostname === 'localhost' ? 'Copiado. Este link só abre neste computador até o site ser publicado.' : 'Link copiado.');
+    else if (faz === 'copiarLink') copiar(site(), location.hostname === 'localhost' ? 'Copiado. Este link só abre neste computador até o site ser publicado.' : 'Link copiado.');
     else if (faz === 'sair') Planilha.desconectar();
   }
   lerDaBarra(); addEventListener('hashchange', lerDaBarra);

@@ -76,6 +76,7 @@ HTML, CSS e JavaScript puros, sem etapa de build: o que está na pasta é o que 
 - Aba `Listas`, com as opções de gênero e formato. Aba `Ajustes`, com o que foi corrigido na transferência; o site não usa.
 - Os livros reais nunca vão para o repositório: o site só os recebe depois de entrar em uma conta.
 - O script exige entrar com usuário e senha. O acesso fica no navegador de cada aparelho e **nunca entra no repositório**, que pode ser público.
+- O endereço do script fica no site (`ENDERECO`, em `js/dados.js`) e é público; sozinho, não dá acesso a nada.
 - Capas e mascote são reduzidos antes de salvar, porque uma célula aceita até 50 mil caracteres.
 - O navegador guarda uma cópia para abrir rápido e consultar sem internet. O que for mudado sem conexão espera no aparelho e vai para a planilha quando a conexão voltar.
 - Nada é salvo sozinho. Livros são gravados pelo botão da própria janela (Salvar livro, Concluir, Excluir); Personalizar, metas, listas e página inicial esperam em uma barra com Salvar e Descartar. Fechar o site sem salvar perde essas alterações, e o navegador avisa antes.

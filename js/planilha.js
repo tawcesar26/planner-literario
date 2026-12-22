@@ -1,4 +1,4 @@
-// Ligação com a planilha do Google Drive. O endereço e o acesso ficam só neste navegador.
+// Ligação com a planilha do Google Drive. O acesso de cada conta fica só neste navegador.
 const Planilha = (() => {
   const GUARDADO = 'planner-conexao';
   const SITUACOES = {
@@ -181,8 +181,6 @@ const Planilha = (() => {
     const n = fila.length + (rascunho() ? 1 : 0);
     if (!confirm(n ? 'Há mudanças que ainda não foram salvas na planilha e serão perdidas. Sair mesmo assim?' : 'Sair neste aparelho? Seus livros continuam na planilha.')) return;
     if (conexao.acesso) await chamar({ acao: 'sair' }).catch(() => {});
-    // Lembra só o endereço do script, que sozinho não dá acesso, para entrar de novo sem digitar.
-    localStorage.setItem('planner-endereco', conexao.url);
     localStorage.removeItem(GUARDADO); fila = []; ultima = null; await limpar();
     location.hash = '#/entrar'; location.reload();
   }

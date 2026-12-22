@@ -1,3 +1,6 @@
+// Endereço do script da planilha. É público e não dá acesso a nada: quem protege os dados é a conta de cada pessoa.
+const ENDERECO = 'https://script.google.com/macros/s/AKfycbyt213FrYoNP7D20xYpOxcNYGbwMAohLr0Kb6CQilzI3CrW6OcAtV__dYmpVKGy7GYKQA/exec';
+
 // Ponto de partida de cada conta: os livros e as escolhas chegam da planilha depois de entrar.
 const estado = {
   config: {
