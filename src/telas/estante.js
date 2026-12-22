@@ -33,8 +33,9 @@ function conteudoEstante() {
   const comPrazo = !termo && aba() === 'quero' && lista.some((l) => l.quando), grupos = new Map();
   lista.forEach((l) => { const k = termo ? anoDe(ref(l)) || 'Quero ler' : lidos ? mesDe(l.termino) : comPrazo ? (l.quando ? `Para ${esc(l.quando)}` : 'Sem previsão') : ''; grupos.set(k, [...(grupos.get(k) || []), l]); });
   const faixa = (k, n) => (k === '' ? '' : `<h2 class="marca-mes ${lidos && !termo ? 'colorida' : ''}" ${lidos && !termo ? `style="${corMes(k)}"` : ''}>${lidos && !termo ? MESES[k] : k}<small>${livros(n)}</small></h2>`);
-  const linha = (l) => `<tr><td><button class="ligacao" type="button" data-acao="editar" data-id="${esc(l.id)}">${capa(l)}<span>${esc(l.titulo)}${l.favorito ? ' <span role="img" aria-label="Favorito">♥</span>' : ''}</span></button></td><td>${esc(l.autor)}</td><td>${esc(l.genero) || '–'}</td><td>${esc(l.formato) || '–'}</td><td>${l.termino ? dataCurta(l.termino) : l.inicio ? `desde ${dataComAno(l.inicio)}` : `${l.quando ? `<span class="quando">para ${esc(l.quando)}</span> ` : ''}${botaoComecar(l)}`}</td><td>${l.nota ? `<span role="img" aria-label="Nota ${notaTexto(l.nota)} de 5">★ ${notaTexto(l.nota)}</span>` : '–'}</td></tr>`;
-  const tabela = (ls) => `<div class="cartao rolar"><table class="lista-livros"><thead><tr><th>Livro</th><th>Autor</th><th>Gênero</th><th>Formato</th><th>Data</th><th>Nota</th></tr></thead><tbody>${ls.map(linha).join('')}</tbody></table></div>`;
+  const linha = (l) => `<tr><td><button class="ligacao" type="button" data-acao="editar" data-id="${esc(l.id)}">${capa(l)}<span>${esc(l.titulo)}${l.favorito ? ' <span role="img" aria-label="Favorito">♥</span>' : ''}</span></button></td><td>${esc(l.autor)}</td><td>${esc(l.genero) || '–'}</td><td>${esc(l.formato) || '–'}</td>${l.inicio ? `<td>${l.termino ? dataCurta(l.termino) : `desde ${dataComAno(l.inicio)}`}</td><td>${l.nota ? `<span role="img" aria-label="Nota ${notaTexto(l.nota)} de 5">★ ${notaTexto(l.nota)}</span>` : '–'}</td>` : `<td>${termo && l.quando ? `<span class="suave">para ${esc(l.quando)}</span>` : ''}${botaoComecar(l)}</td>`}</tr>`;
+  // Em Quero ler não há data nem nota: a última coluna é o botão, e o ano já está na faixa.
+  const tabela = (ls) => `<div class="cartao rolar"><table class="lista-livros ${ls[0].inicio ? '' : 'na-lista'}"><thead><tr><th>Livro</th><th>Autor</th><th>Gênero</th><th>Formato</th>${ls[0].inicio ? '<th>Data</th><th>Nota</th>' : '<th><span class="oculto">Começar</span></th>'}</tr></thead><tbody>${ls.map(linha).join('')}</tbody></table></div>`;
   const corpo = () => `<div class="grupos">${[...grupos].map(([k, ls]) => `<section class="grupo">${faixa(k, ls.length)}${ui.modo === 'grade' ? `<div class="grade tamanho-${ui.tamanho}">${ls.map(itemLivro).join('')}</div>` : tabela(ls)}</section>`).join('')}</div>`;
   const nada = () => {
     const [texto, acao, botao, classe] = termo ? [`Nada encontrado para “${esc(ui.busca.trim())}”`, 'limparBusca', 'Limpar busca', 'claro']
@@ -51,7 +52,7 @@ function filtros() {
   const usados = (campo, lista) => [...new Set([...lista, ...estado.livros.map((l) => l[campo]).filter(Boolean)])].map((x) => [x, x]);
   return `<div class="filtros ${ui.filtrosAbertos ? 'abertos' : ''}" id="filtros">
     ${escolha('genero', 'Gênero', [['', 'Gênero'], ...usados('genero', estado.config.generos)], f.genero)}${escolha('formato', 'Formato', [['', 'Formato'], ...usados('formato', estado.config.formatos)], f.formato)}
-    ${escolha('nota', 'Nota', [['', 'Nota'], ['5', '5 estrelas'], ['4', '4 ou mais'], ['3', '3 ou mais']], f.nota)}${escolha('ordem', 'Ordem', [['recentes', 'Mais recentes'], ['antigos', 'Mais antigos']], ui.ordem)}
+    ${aba() === 'quero' ? '' : escolha('nota', 'Nota', [['', 'Nota'], ['5', '5 estrelas'], ['4', '4 ou mais'], ['3', '3 ou mais']], f.nota)}${escolha('ordem', 'Ordem', [['recentes', 'Mais recentes'], ['antigos', 'Mais antigos']], ui.ordem)}
     <button class="filtro" type="button" data-acao="favoritos" aria-pressed="${f.favorito}"><span aria-hidden="true">♥</span> Favoritos</button></div>`;
 }
 export function estante() {

@@ -121,7 +121,7 @@ let falhas = 0;
         await naLista('Desejado um', true); await naLista('Desejado dois', false); await espera(['Desejado dois', 'Desejado um']); await status(p, 'Salvo');
         const f = (await lista(`usuarios/${u}/livros`)).map((d) => d.fields).find((x) => x.titulo.stringValue === 'Desejado um'); assert.equal(f.inicio.stringValue, ''); assert.equal(f.termino.stringValue, '');
         await p.fill('#busca', 'desejado'); await espera(['Desejado dois', 'Desejado um']); await ve(p, 'Quero ler', '.marca-mes'); await p.fill('#busca', '');
-        await ac(p, 'modo', 'tabela'); await p.waitForSelector('.lista-livros [data-acao=comecar]'); await ac(p, 'modo', 'grade'); await ac(p, 'tamanho', 'M');
+        await ac(p, 'modo', 'tabela'); await p.waitForSelector('.na-lista [data-acao=comecar]'); assert.equal(await p.locator('[data-filtro=nota]').count(), 0); await p.setViewportSize({ width: 390, height: 800 }); await p.click('[aria-label="Começar Desejado dois"]', { trial: true }); await p.setViewportSize({ width: 1280, height: 900 }); await ac(p, 'modo', 'grade'); await ac(p, 'tamanho', 'M');
         await p.click('[aria-label="Começar Desejado um"]'); await ve(p, 'foi para Lendo', '#aviso'); await espera(['Desejado dois']); await ac(p, 'aba', 'lendo'); await ve(p, 'Desejado um');
         await ir(p, '#/estatisticas'); await ve(p, '2 livros concluídos'); });
       await teste('livros da meta: quando quer ler, escolher vários, e o lido continua no quadro', async () => {

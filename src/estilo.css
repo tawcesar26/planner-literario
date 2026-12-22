@@ -139,7 +139,10 @@ span.capa::before { content:""; position:absolute; inset:7%; border:1px solid cu
 .feito { justify-content:flex-start; }
 .feito .etiqueta { align-self:flex-start; }
 .feito .capa { opacity:.6; }
-.lista-livros .quando { margin-right:8px; white-space:nowrap; }
+.na-lista th:nth-child(5) { width:20%; }
+.na-lista td:last-child { text-align:right; }
+.na-lista td:last-child .suave { margin-right:12px; font-weight:400; }
+.na-lista .botao { min-height:36px; padding:4px 16px; }
 .escolhas { display:grid; margin-top:12px; }
 .escolhas label { display:grid; grid-template-columns:20px 40px minmax(0,1fr); gap:12px; align-items:center; padding:8px 0; border-top:1px solid var(--borda); cursor:pointer; }
 .escolhas input { width:20px; height:20px; margin:0; accent-color:var(--cor); }
@@ -614,6 +617,10 @@ dialog:has(.janela-pe.fixo) { scroll-padding-bottom:110px; }
   .lista-livros td:nth-child(2) { order:3; }
   .lista-livros td:nth-child(5) { order:4; }
   .lista-livros td:is(:nth-child(2), :nth-child(5)) { color:var(--suave); font-size:13px; }
+  .lista-livros.na-lista td:last-child { grid-column:2; grid-row:1/3; order:0; align-self:center; }
+  .na-lista td:last-child .suave { display:block; margin:0 0 4px; }
+  /* A linha inteira abre o livro; o botão fica por cima dela. */
+  .na-lista .botao { position:relative; z-index:1; min-height:44px; }
   .lista-livros .ligacao { position:static; min-height:0; color:var(--tinta); }
   .lista-livros .ligacao::after { inset:0; }
   .lista-livros .capa { position:absolute; left:0; top:8px; }
