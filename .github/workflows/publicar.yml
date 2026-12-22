@@ -1,0 +1,38 @@
+# Monta e publica o site no Firebase a cada mudança na main.
+# As regras do banco (firestore.rules) não entram aqui: a chave só alcança o site. Para elas, use npm run publicar.
+name: Publicar o site
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: publicar
+jobs:
+  publicar:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - name: Publicar no Firebase
+        env:
+          CHAVE: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_PLANNER_LITERARIO_EE59E }}
+        run: |
+          if [ -z "$CHAVE" ]; then
+            echo "::warning::Nada foi publicado: falta a chave. Rode npx firebase init hosting:github (ver PLANO-FIREBASE.md)."
+            exit 0
+          fi
+          export GOOGLE_APPLICATION_CREDENTIALS="$RUNNER_TEMP/chave.json"
+          trap 'rm -f "$GOOGLE_APPLICATION_CREDENTIALS"' EXIT
+          (umask 077 && printf '%s' "$CHAVE" > "$GOOGLE_APPLICATION_CREDENTIALS")
+          npx firebase deploy --only hosting --non-interactive

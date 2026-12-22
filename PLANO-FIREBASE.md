@@ -112,7 +112,7 @@ Cada etapa termina com algo que dá para conferir.
 | `npm run build` | Monta o site em `dist/` |
 | `npm run testar:regras` | Testa as regras do banco |
 | `npm run testar:telas` | Testa o site com dois aparelhos simulados; na primeira vez, rodar antes `npx playwright install chromium` |
-| `npm run publicar` | Monta e publica o site e as regras no projeto real; pede antes `npx firebase login` |
+| `npm run publicar` | Monta e publica o site e as regras no projeto real; pede antes `npx firebase login`. Só é preciso quando `firestore.rules` muda: o site é publicado pelo GitHub a cada mudança na `main` (`.github/workflows/publicar.yml`), com a chave criada por `npx firebase init hosting:github` |
 
 Em `src/`: `main.js` é a partida; `navegacao.js` escolhe a tela; `telas/` tem uma tela por arquivo; `acoes.js` responde aos toques; `dados/` fala com o banco.
 
