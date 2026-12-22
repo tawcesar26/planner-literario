@@ -3,7 +3,7 @@ import { corMes } from './aparencia.js';
 import { anos, porMes } from './calculos.js';
 import { ui } from './dados/estado.js';
 import { enderecoDaCapa, idDaCapa } from './dados/capas.js';
-import { esc, livros, MESES } from './util.js';
+import { dataComAno, esc, livros, MESES } from './util.js';
 
 const icone = (d) => `<svg class="icone" viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`;
 export const ICONES = {
@@ -12,6 +12,7 @@ export const ICONES = {
   lupa: icone('<circle cx="11" cy="11" r="6.500"/><path d="m16 16 4.500 4.500"/>'),
   alca: icone('<path d="M9 6h.01M15 6h.01M9 12h.01M15 12h.01M9 18h.01M15 18h.01"/>'),
   tabela: icone('<path d="M4 6h16M4 12h16M4 18h16"/>'),
+  pequena: icone('<rect x="9" y="7.5" width="6" height="9" rx="1.500"/>'), media: icone('<rect x="7" y="5" width="10" height="14" rx="1.500"/>'), grande: icone('<rect x="5.5" y="2.5" width="13" height="19" rx="1.500"/>'),
 };
 export const cabeca = (titulo, sub, controles = '') => `<header class="cabeca"><div><h1>${titulo}</h1><p class="suave">${sub}</p></div>${controles ? `<div class="controles">${controles}</div>` : ''}</header>`;
 export const segmentos = (acao, rotulo, itens, atual) => `<div class="alternar" role="group" aria-label="${rotulo}">${itens.map(([k, t, nome]) => `<button type="button" data-acao="${acao}" data-id="${k}" aria-pressed="${k === atual}" ${nome ? `aria-label="${nome}" title="${nome}"` : ''}>${t}</button>`).join('')}</div>`;
@@ -23,7 +24,7 @@ export const capa = (l) => (enderecoDaCapa(l.capa) ? `<img class="capa" src="${e
 document.addEventListener('error', (e) => { if (e.target.matches?.('img.capa')) e.target.outerHTML = capa({ titulo: e.target.dataset.titulo || '' }); }, true);
 export const notaTexto = (n) => n.toLocaleString('pt-BR');
 export const estrelas = (n) => (n ? `<span class="estrelas" style="--parte:${n * 20}%" role="img" aria-label="Nota ${notaTexto(n)} de 5">★★★★★</span>` : '<span class="suave">Sem nota</span>');
-export const cartaoLivro = (l) => `<button class="livro" type="button" data-acao="editar" data-id="${esc(l.id)}">${capa(l)}${l.favorito ? '<span class="coracao" role="img" aria-label="Favorito">♥</span>' : ''}<strong>${esc(l.titulo)}</strong><span class="suave">${esc(l.autor)}</span>${l.termino ? estrelas(l.nota) : '<span class="etiqueta">Lendo</span>'}</button>`;
+export const cartaoLivro = (l) => `<button class="livro" type="button" data-acao="editar" data-id="${esc(l.id)}" title="${esc(l.titulo)}">${capa(l)}${l.favorito ? '<span class="coracao" role="img" aria-label="Favorito">♥</span>' : ''}<strong>${esc(l.titulo)}</strong><span class="suave">${esc(l.autor)}</span>${l.termino ? estrelas(l.nota) : `<span class="etiqueta">Desde ${dataComAno(l.inicio)}</span>`}</button>`;
 export const indicador = (rotulo, valor, extra = '') => `<div class="indicador"><span>${rotulo}</span><strong>${esc(valor)}</strong>${extra ? `<small>${esc(extra)}</small>` : ''}</div>`;
 export const vazio = (t) => `<p class="suave">${t}</p>`;
 export const barras = (itens, aviso = 'Ainda não há informação para mostrar.') => {

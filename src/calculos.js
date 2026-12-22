@@ -22,6 +22,12 @@ export const contar = (ls, campo) => {
   return [...m].sort((a, b) => b[1] - a[1]);
 };
 export const porMes = () => MESES.map((_, i) => lidos().filter((l) => mesDe(l.termino) === i).length);
+// Quantos livros a meta pediria até hoje; 0 fora do ano atual ou sem meta.
+export function ritmoHoje(ano) {
+  const h = new Date(); if (ano !== h.getFullYear()) return 0;
+  const inicio = Date.UTC(ano, 0, 1), dia = (Date.UTC(ano, h.getMonth(), h.getDate()) - inicio) / 864e5 + 1;
+  return Math.round((metaDe(ano) * dia) / ((Date.UTC(ano + 1, 0, 1) - inicio) / 864e5));
+}
 // Os marcados como favoritos vêm primeiro; depois, os 5 estrelas mais recentes.
 export const favoritosDe = (ls) => ls.filter((l) => l.favorito || l.nota === 5).sort((a, b) => (b.favorito || 0) - (a.favorito || 0) || b.termino.localeCompare(a.termino));
 // O que a administração vê desta conta: só contagens, sem nenhum título (ver resumos em firestore.rules).

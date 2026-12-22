@@ -1,9 +1,9 @@
-// Estante: os livros de um mês ou de um ano, e a busca.
+// Estante: os livros lidos de um ano ou de um mês, os que estão sendo lidos, e a busca.
 import { corMes } from '../aparencia.js';
-import { anos, media, porMes } from '../calculos.js';
+import { anos, concluidos, lendo, media, porMes } from '../calculos.js';
 import { estado, ui } from '../dados/estado.js';
-import { cartaoLivro, estrelas, ICONES, segmentos } from '../pecas.js';
-import { $, anoDe, dataCurta, esc, livros, mesDe, MESES, semAcento } from '../util.js';
+import { capa, cartaoLivro, ICONES, notaTexto, segmentos } from '../pecas.js';
+import { $, anoDe, dataComAno, dataCurta, esc, livros, mesDe, MESES, semAcento } from '../util.js';
 
 function periodo() {
   const { ano, mes } = ui, inteiro = mes < 0, lista = anos(), v = porMes(), aberto = ui.periodo;
@@ -18,37 +18,50 @@ function periodo() {
     ${seta('passo', 1, inteiro ? 'Próximo ano' : 'Próximo mês', depois && (inteiro || mes === 11))}</div>`;
 }
 
-// Devolve título, resumo e livros da estante; a busca olha todos os anos.
+// Sem escolha feita, abre nos lidos; quem ainda não terminou nenhum livro começa pelo que está lendo.
+const aba = () => ui.aba || (concluidos().length || !estado.livros.length ? 'lidos' : 'lendo');
+const filtrando = () => Object.values(ui.filtros).filter(Boolean).length;
+const passa = (l) => { const f = ui.filtros; return (!f.genero || l.genero === f.genero) && (!f.formato || l.formato === f.formato) && (!f.nota || l.nota >= Number(f.nota)) && (!f.favorito || l.favorito); };
+
+// Devolve título, resumo e livros da estante; a busca olha todos os anos e as duas abas.
 function conteudoEstante() {
-  const { ano, mes } = ui, inteiro = mes < 0, termo = semAcento(ui.busca.trim()); // mes -1 = ano todo
-  const ref = (l) => l.termino || l.inicio;
-  const noPeriodo = (l) => anoDe(ref(l)) === ano && (inteiro || mesDe(ref(l)) === mes);
-  const lista = termo
-    ? estado.livros.filter((l) => semAcento(`${l.titulo} ${l.autor}`).includes(termo)).sort((a, b) => ref(b).localeCompare(ref(a)))
-    : estado.livros.filter(noPeriodo).sort((a, b) => mesDe(ref(a)) - mesDe(ref(b)) || a.inicio.localeCompare(b.inicio));
-  const grupos = termo ? anos().map((a) => [a, lista.filter((l) => anoDe(ref(l)) === a)]) : MESES.map((nome, i) => [nome, lista.filter((l) => mesDe(ref(l)) === i), i]);
-  const cheios = grupos.filter(([, ls]) => ls.length), rotular = termo || inteiro;
-  const fim = lista.filter((l) => l.termino), abertos = lista.length - fim.length;
-  const resumo = termo ? `${livros(lista.length)} em todos os anos`
-    : livros(fim.length) + (fim.some((l) => l.nota) ? ` · nota média ${media(fim)}` : '') + (abertos ? ` · ${abertos} em leitura` : '');
-  const linha = (l) => `<tr><td><button class="ligacao" type="button" data-acao="editar" data-id="${esc(l.id)}">${esc(l.titulo)}</button></td><td>${esc(l.autor)}</td><td>${dataCurta(l.inicio)}</td><td>${dataCurta(l.termino) || 'Em leitura'}</td><td>${esc(l.genero) || '–'}</td><td>${esc(l.formato) || '–'}</td><td>${l.termino ? estrelas(l.nota) : '–'}</td></tr>`;
-  // Uma faixa com o mês (ou o ano, na busca) cobre os livros do grupo. Grupos pequenos dividem a mesma linha.
-  const grade = () => `<div class="grade">${cheios.map(([nome, ls, m]) => `<section class="grupo" style="--n:${ls.length}${m === undefined ? '' : `;${corMes(m)}`}">${rotular ? `<h2 class="marca-mes ${m === undefined ? '' : 'colorida'}">${nome}<small>${ls.length}</small></h2>` : ''}${ls.map(cartaoLivro).join('')}</section>`).join('')}</div>`;
-  const tabela = () => `<div class="cartao rolar"><table>
-    <thead><tr><th>Livro</th><th>Autor</th><th>Início</th><th>Término</th><th>Gênero</th><th>Formato</th><th>Nota</th></tr></thead>
-    ${cheios.map(([nome, ls, m]) => `<tbody>${rotular ? `<tr class="mes-tabela ${m === undefined ? '' : 'colorida'}" ${m === undefined ? '' : `style="${corMes(m)}"`}><th colspan="7" scope="rowgroup">${nome}</th></tr>` : ''}${ls.map(linha).join('')}</tbody>`).join('')}</table></div>`;
-  const nada = () => `<div class="nada"><img src="${esc(estado.config.mascote)}" alt=""><h2>${termo ? `Nada encontrado para “${esc(ui.busca.trim())}”` : `Nenhum livro em ${inteiro ? ano : `${MESES[mes].toLowerCase()} de ${ano}`}`}</h2>${termo ? '<button class="botao claro" type="button" data-acao="limparBusca">Limpar busca</button>' : '<button class="botao" type="button" data-acao="novo">Adicionar livro</button>'}</div>`;
-  return {
-    titulo: `${termo ? '<h1>Busca</h1>' : periodo()}<p class="suave">${resumo}</p>`,
-    corpo: !lista.length ? nada() : ui.modo === 'grade' ? grade() : tabela(),
+  const { ano, mes } = ui, termo = semAcento(ui.busca.trim()), lidos = aba() === 'lidos', ref = (l) => l.termino || l.inicio;
+  const base = termo ? estado.livros.filter((l) => semAcento(`${l.titulo} ${l.autor} ${l.genero}`).includes(termo))
+    : lidos ? concluidos().filter((l) => anoDe(l.termino) === ano && (mes < 0 || mesDe(l.termino) === mes)) : lendo();
+  const sentido = ui.ordem === 'antigos' ? 1 : -1, lista = base.filter(passa).sort((a, b) => sentido * (ref(a).localeCompare(ref(b)) || a.inicio.localeCompare(b.inicio)));
+  // Faixas: os meses nos lidos, os anos na busca. Um Map guarda a ordem em que aparecem.
+  const grupos = new Map();
+  lista.forEach((l) => { const k = termo ? anoDe(ref(l)) : lidos ? mesDe(l.termino) : ''; grupos.set(k, [...(grupos.get(k) || []), l]); });
+  const faixa = (k, n) => (k === '' ? '' : `<h2 class="marca-mes ${termo ? '' : 'colorida'}" ${termo ? '' : `style="${corMes(k)}"`}>${termo ? k : MESES[k]}<small>${livros(n)}</small></h2>`);
+  const linha = (l) => `<tr><td><button class="ligacao" type="button" data-acao="editar" data-id="${esc(l.id)}">${capa(l)}<span>${esc(l.titulo)}${l.favorito ? ' <span role="img" aria-label="Favorito">♥</span>' : ''}</span></button></td><td>${esc(l.autor)}</td><td>${esc(l.genero) || '–'}</td><td>${esc(l.formato) || '–'}</td><td>${l.termino ? dataCurta(l.termino) : `desde ${dataComAno(l.inicio)}`}</td><td>${l.nota ? `<span role="img" aria-label="Nota ${notaTexto(l.nota)} de 5">★ ${notaTexto(l.nota)}</span>` : '–'}</td></tr>`;
+  const tabela = (ls) => `<div class="cartao rolar"><table class="lista-livros"><thead><tr><th>Livro</th><th>Autor</th><th>Gênero</th><th>Formato</th><th>Data</th><th>Nota</th></tr></thead><tbody>${ls.map(linha).join('')}</tbody></table></div>`;
+  const corpo = () => `<div class="grupos">${[...grupos].map(([k, ls]) => `<section class="grupo">${faixa(k, ls.length)}${ui.modo === 'grade' ? `<div class="grade tamanho-${ui.tamanho}">${ls.map(cartaoLivro).join('')}</div>` : tabela(ls)}</section>`).join('')}</div>`;
+  const nada = () => {
+    const [texto, acao, botao, classe] = termo ? [`Nada encontrado para “${esc(ui.busca.trim())}”`, 'limparBusca', 'Limpar busca', 'claro']
+      : base.length ? ['Nenhum livro com esses filtros', 'limparFiltros', 'Limpar filtros', 'claro']
+        : [lidos ? `Nenhum livro lido em ${mes < 0 ? ano : `${MESES[mes].toLowerCase()} de ${ano}`}` : 'Nenhuma leitura em andamento', 'novo', 'Adicionar livro', ''];
+    return `<div class="nada"><img src="${esc(estado.config.mascote)}" alt=""><h2>${texto}</h2><button class="botao ${classe}" type="button" data-acao="${acao}">${botao}</button></div>`;
   };
+  const resumo = livros(lista.length) + (termo ? ' em todos os anos' : lista.some((l) => l.nota) ? ` · nota média ${media(lista)}` : '');
+  return { titulo: `${termo ? '<h1>Busca</h1>' : lidos ? periodo() : '<h1>Lendo agora</h1>'}<p class="suave">${resumo}</p>`, corpo: lista.length ? corpo() : nada() };
+}
+function filtros() {
+  const f = ui.filtros, escolha = (campo, rotulo, itens, atual) => `<select data-filtro="${campo}" aria-label="${rotulo}">${itens.map(([v, t]) => `<option value="${esc(v)}" ${v === atual ? 'selected' : ''}>${esc(t)}</option>`).join('')}</select>`;
+  // Um gênero fora das listas continua disponível enquanto algum livro o usa.
+  const usados = (campo, lista) => [...new Set([...lista, ...estado.livros.map((l) => l[campo]).filter(Boolean)])].map((x) => [x, x]);
+  return `<div class="filtros ${ui.filtrosAbertos ? 'abertos' : ''}" id="filtros">
+    ${escolha('genero', 'Gênero', [['', 'Gênero'], ...usados('genero', estado.config.generos)], f.genero)}${escolha('formato', 'Formato', [['', 'Formato'], ...usados('formato', estado.config.formatos)], f.formato)}
+    ${escolha('nota', 'Nota', [['', 'Nota'], ['5', '5 estrelas'], ['4', '4 ou mais'], ['3', '3 ou mais']], f.nota)}${escolha('ordem', 'Ordem', [['recentes', 'Mais recentes'], ['antigos', 'Mais antigos']], ui.ordem)}
+    <button class="filtro" type="button" data-acao="favoritos" aria-pressed="${f.favorito}"><span aria-hidden="true">♥</span> Favoritos</button></div>`;
 }
 export function estante() {
-  const { titulo, corpo } = conteudoEstante();
-  return `<header class="cabeca ${ui.busca.trim() ? 'buscando' : ''}"><div id="estante-titulo" aria-live="polite">${titulo}</div><div class="controles">
-    <label class="busca">${ICONES.lupa}<input type="search" id="busca" aria-label="Buscar por título ou autor" placeholder="Buscar livro ou autor" value="${esc(ui.busca)}" autocomplete="off"></label>
-    <div class="escopo">${segmentos('escopo', 'Período', [['mes', 'Mês'], ['ano', 'Ano todo']], ui.mes < 0 ? 'ano' : 'mes')}</div>
-    ${segmentos('modo', 'Visualização', [['grade', ICONES.grade, 'Grade'], ['tabela', ICONES.tabela, 'Tabela']], ui.modo)}</div></header>
+  const { titulo, corpo } = conteudoEstante(), n = lendo().length, ativos = filtrando();
+  return `<header class="cabeca da-estante ${ui.busca.trim() ? 'buscando' : ''}"><div id="estante-titulo" aria-live="polite">${titulo}</div>
+    ${segmentos('aba', 'Situação', [['lidos', 'Lidos'], ['lendo', `Lendo${n ? ` ${n}` : ''}`]], aba())}</header>
+  <div class="barra-estante"><label class="busca">${ICONES.lupa}<input type="search" id="busca" aria-label="Buscar por título, autor ou gênero" placeholder="Título, autor ou gênero" value="${esc(ui.busca)}" autocomplete="off"></label>
+    <button class="filtro abre-filtros" type="button" data-acao="filtros" aria-expanded="${ui.filtrosAbertos}" aria-controls="filtros">Filtros${ativos ? ` ${ativos}` : ''}</button>${filtros()}
+    ${ui.modo === 'grade' ? segmentos('tamanho', 'Tamanho das capas', [['P', ICONES.pequena, 'Capas pequenas'], ['M', ICONES.media, 'Capas médias'], ['G', ICONES.grande, 'Capas grandes']], ui.tamanho) : ''}
+    ${segmentos('modo', 'Visualização', [['grade', ICONES.grade, 'Capas'], ['tabela', ICONES.tabela, 'Lista']], ui.modo)}</div>
   <div id="estante-livros">${corpo}</div>`;
 }
 // Atualiza só os resultados, para o campo de busca não perder o cursor.

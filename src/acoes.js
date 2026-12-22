@@ -1,11 +1,11 @@
 // O que acontece ao tocar, digitar e enviar. Cada data-acao da página é uma função de ACOES.
 import { aplicarCores, avisoCores, CORES_MESES } from './aparencia.js';
-import { MODELOS } from './blocos.js';
+import { falaAtual, MODELOS } from './blocos.js';
 import { passadosEmBranco } from './calculos.js';
 import { Conta } from './conta.js';
-import { estado, ui } from './dados/estado.js';
+import { estado, guardarVisao, semFiltros, ui } from './dados/estado.js';
 import { Banco } from './dados/banco.js';
-import { abrir, achar, fim, lerImagem, terminar, usarAchado } from './formulario.js';
+import { abrir, achar, fechar, fim, lerImagem, terminar, usarAchado } from './formulario.js';
 import { cabecalho, desenhar } from './navegacao.js';
 import { buscar } from './telas/estante.js';
 import { Admin } from './telas/admin.js';
@@ -18,28 +18,34 @@ function mover(id, passo) {
 }
 const ACOES = {
   achar, usarAchado: (d) => usarAchado(ui.achados[d.id]),
-  novo: () => abrir(), editar: (d) => abrir(d.id), fechar: () => { janela.close(); fim.close(); }, terminei: (d) => terminar(d.id),
+  novo: () => abrir(), editar: (d) => abrir(d.id), fechar: () => { fechar(); fim.close(); }, terminei: (d) => terminar(d.id),
   excluir: () => { if (confirm('Excluir este livro?')) { estado.livros = estado.livros.filter((l) => l.id !== ui.editando); Banco.excluirLivro(ui.editando); janela.close(); desenhar(); avisar('Livro excluído. Dá para recuperar em Conta.'); } },
-  mes: (d) => { ui.mes = Number(d.id); if (ui.mes >= 0) ui.ultimoMes = ui.mes; desenhar(); tela.querySelector('summary')?.focus(); },
+  mes: (d) => { ui.mes = Number(d.id); desenhar(); tela.querySelector('summary')?.focus(); },
   limparBusca: () => { ui.busca = ''; desenhar(); $('#busca').focus(); },
-  escopo: (d) => { ui.mes = d.id === 'ano' ? -1 : ui.ultimoMes; desenhar(); },
+  aba: (d) => { ui.aba = d.id; ui.filtros = semFiltros(); desenhar(); },
+  filtros: () => { ui.filtrosAbertos = !ui.filtrosAbertos; desenhar(); },
+  favoritos: () => { ui.filtros.favorito = !ui.filtros.favorito; desenhar(); },
+  limparFiltros: () => { ui.filtros = semFiltros(); desenhar(); tela.focus({ preventScroll: true }); },
   passo: (d) => {
     if (ui.mes < 0) ui.ano += Number(d.id);
-    else { const n = ui.ano * 12 + ui.mes + Number(d.id); ui.ano = Math.floor(n / 12); ui.mes = ui.ultimoMes = n % 12; }
+    else { const n = ui.ano * 12 + ui.mes + Number(d.id); ui.ano = Math.floor(n / 12); ui.mes = n % 12; }
     desenhar();
   },
   anoMenu: (d) => { ui.ano += Number(d.id); ui.periodo = true; desenhar(); },
   secao: (d) => { ui.secao = d.id; desenhar(); scrollTo(0, 0); },
-  modo: (d) => { ui.modo = d.id; desenhar(); },
+  modo: (d) => { ui.modo = d.id; guardarVisao(); desenhar(); },
+  tamanho: (d) => { ui.tamanho = d.id; guardarVisao(); desenhar(); },
   coresMeses: (d) => { estado.config.coresMeses = [...CORES_MESES[d.id][1]]; desenhar(); },
   tema: (d) => { estado.config.tema = d.id; estado.config.cores = {}; desenhar(); },
   limparCores: () => { estado.config.cores = {}; desenhar(); tela.querySelector('[data-cor]').focus({ preventScroll: true }); },
   fonte: (d) => { estado.config.fonte = d.id; desenhar(); },
   cantos: (d) => { estado.config.cantos = d.id; desenhar(); },
   mascote: (d) => { estado.config.mascote = estado.config.mascotes[d.id][1]; desenhar(); },
+  // Troca só o texto, para o leitor de tela anunciar a fala nova.
+  conversar: () => { ui.fala++; tela.querySelector('.companhia p').textContent = falaAtual(); },
   outra: () => { ui.pulo++; desenhar(); },
   removerCitacao: (d) => { estado.citacoes.splice(Number(d.id), 1); desenhar(); },
-  editarHome: () => { ui.editarHome = !ui.editarHome; desenhar(); },
+  editarHome: () => { ui.editarHome = !ui.editarHome; desenhar(); scrollTo(0, 0); tela.querySelector('[data-acao="editarHome"]').focus({ preventScroll: true }); },
   irConta: () => { location.hash = '#/conta'; },
   adm: (d) => Admin.acao(d), importar: (d) => Importar.acao(d), conta: (d) => Conta.acao(d),
   salvarTudo: () => Banco.salvar(), descartarTudo: () => Banco.descartar(),
@@ -83,6 +89,8 @@ tela.addEventListener('change', (e) => {
     const a = Number(e.target.value); ui.todos = !a; if (a) ui.ano = a;
     desenhar(); tela.querySelector('[data-ano]').focus(); return;
   }
+  const f = e.target.dataset.filtro;
+  if (f) { if (f === 'ordem') ui.ordem = e.target.value; else ui.filtros[f] = e.target.value; desenhar(); tela.querySelector(`[data-filtro="${f}"]`).focus({ preventScroll: true }); return; }
   if (e.target.dataset.mes) { estado.config.coresMeses[e.target.dataset.mes] = e.target.value; return desenhar(); }
   if (e.target.dataset.cor) { const k = e.target.dataset.cor; desenhar(); tela.querySelector(`[data-cor="${k}"]`).focus({ preventScroll: true }); return; }
   const anoSem = e.target.dataset.semmeta;

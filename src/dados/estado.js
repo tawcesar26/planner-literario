@@ -10,10 +10,15 @@ export const estado = {
     fonte: 'classica', cantos: 'redondos', fala: '',
     mascotes: [['Bookie', 'img/icone.png', 'img/abertura.webp'], ['Leitora', 'img/mascote.png', 'img/mascote-inteira.png'], ['Gato', 'img/gato.svg'], ['Coruja', 'img/coruja.svg'], ['Fantasma', 'img/fantasma.svg']],
     // Blocos da página inicial, na ordem em que aparecem: [bloco, largura].
-    home: [['pessoa', 'inteira'], ['mascote', 'meia'], ['citacao', 'meia'], ['lendo', 'meia'], ['meta', 'meia'], ['indicadores', 'inteira'], ['meses', 'meia'], ['generos', 'meia']],
+    home: [['mascote', 'inteira'], ['lendo', 'meia'], ['meta', 'meia'], ['citacao', 'inteira']],
   },
   citacoes: [],
   livros: [],
 };
+// Jeito de ver a estante (capas ou lista, tamanho das capas): fica guardado só neste aparelho.
+const GUARDADO = 'bookie-estante', visao = { modo: 'grade', tamanho: 'M' };
+try { const v = JSON.parse(localStorage.getItem(GUARDADO)); if (['grade', 'tabela'].includes(v?.modo)) visao.modo = v.modo; if (['P', 'M', 'G'].includes(v?.tamanho)) visao.tamanho = v.tamanho; } catch { /* sem preferência guardada */ }
+export const guardarVisao = () => { try { localStorage.setItem(GUARDADO, JSON.stringify({ modo: ui.modo, tamanho: ui.tamanho })); } catch { /* sem espaço ou bloqueado: vale só até fechar */ } };
+export const semFiltros = () => ({ genero: '', formato: '', nota: '', favorito: false });
 // Escolhas da tela que não são guardadas: ano, mês, busca, livro em edição.
-export const ui = { ano: new Date().getFullYear(), todos: false, mes: -1, ultimoMes: new Date().getMonth(), periodo: false, busca: '', terminando: null, secao: 'inicio', modo: 'grade', editando: null, capa: '', editarHome: false, pulo: 0 };
+export const ui = { ano: new Date().getFullYear(), todos: false, mes: -1, periodo: false, busca: '', aba: null, filtros: semFiltros(), filtrosAbertos: false, ordem: 'recentes', ...visao, terminando: null, secao: 'inicio', fala: 0, editando: null, capa: '', editarHome: false, pulo: 0 };

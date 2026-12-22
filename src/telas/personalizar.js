@@ -10,7 +10,7 @@ export function personalizar() {
   const SECOES = {
     inicio: ['Página inicial', () => `<section class="cartao"><h2>Escolha um modelo</h2>${modelos()}</section>
       <section class="cartao convite"><div><h2>Do seu jeito</h2><p class="suave">Mostre, oculte e mude a ordem dos blocos vendo o resultado na hora.</p></div><button class="botao" type="button" data-acao="irEditar">Editar página</button></section>
-      <section class="cartao"><h2>Nome do planner</h2><div class="campos uma"><label><input data-config="nome" aria-label="Nome do planner" value="${esc(c.nome)}" maxlength="40"></label></div><p class="dica depois">Aparece abaixo do seu nome, na página inicial.</p></section>`],
+      <section class="cartao"><h2>Nome do planner</h2><div class="campos uma"><label><input data-config="nome" aria-label="Nome do planner" value="${esc(c.nome)}" maxlength="40"></label></div><p class="dica depois">Aparece no bloco Seu nome, da página inicial.</p></section>`],
     mascote: ['Mascote e citações', () => `<section class="cartao"><h2>Mascote</h2><div class="mascotes" role="group" aria-label="Mascote">${c.mascotes.map(([n, src], i) => `<button type="button" data-acao="mascote" data-id="${i}" aria-pressed="${c.mascote === src}"><img src="${esc(src)}" alt=""><span>${esc(n)}</span></button>`).join('')}
         <label class="enviar"><b aria-hidden="true">+</b>Enviar imagem<input type="file" id="novo-mascote" accept="image/*" class="oculto"></label></div>
         <div class="campos uma depois"><label>Fala do mascote<input data-config="fala" value="${esc(c.fala)}" maxlength="90" placeholder="Em branco, ele comenta suas leituras"></label></div></section>

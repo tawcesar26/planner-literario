@@ -16,9 +16,9 @@ Site pessoal para registrar e acompanhar livros lidos, inspirado na planilha "PL
 | Tela | Endereço | O que mostra |
 |---|---|---|
 | Início | `#/painel` | Página montada com blocos escolhidos por quem usa |
-| Estante | `#/estante` | Livros do ano todo (abre assim) ou de um mês, em grade ou tabela; setas e um menu único trocam mês e ano. Busca por título ou autor em todos os anos |
+| Estante | `#/estante` | Abas Lidos e Lendo. Lidos mostra o ano todo (abre assim) ou um mês, do mais recente ao mais antigo; setas e um menu único trocam mês e ano. Filtros, ordem, capas em três tamanhos ou lista (a escolha fica no aparelho). Busca por título, autor ou gênero em todos os anos |
 | Estatísticas | `#/estatisticas` | Um ano ou todos: ritmo ou livros por ano, notas, formatos, autores e favoritos |
-| Personalizar | `#/personalizar` | Quatro seções: Página inicial, Mascote e citações, Aparência, Metas e listas |
+| Personalizar | `#/personalizar` | Três seções: Página inicial, Mascote e citações, Aparência. Abre pelo menu da conta, abaixo de Metas e listas |
 | Entrar | `#/entrar` | Usuário e senha; primeiro acesso pelo convite. É a única tela para quem não entrou |
 | Administração | `#/admin` | Visão geral, Usuários, Atividade e Dados; só para administradores |
 | Novo livro / Editar | janela sobre a tela atual | Formulário do livro; "Estou lendo" esconde término e nota, "Já li" mostra |
@@ -29,9 +29,9 @@ Inspirada na ideia do KOReader: cada pessoa escolhe o que aparece.
 
 - **Blocos:** seu nome (quem está na conta, com o mascote e o nome do planner), relógio, mascote, citação, lendo agora, meta do ano, resumo do ano, livros por mês, por gênero, calendário, últimos lidos, favoritos e todos os anos.
 - **Editar página:** mostrar, ocultar, arrastar (ou usar as setas) para mudar a ordem e escolher largura meia ou inteira. No celular, todos ocupam a largura inteira.
-- **Modelos prontos:** Completo, Leitor, Aconchego e Números. Aplicar um modelo substitui a arrumação atual.
+- **Modelos prontos:** Companhia (o ponto de partida de quem nunca salvou a página), Completo, Leitor, Aconchego e Números. Aplicar um modelo substitui a arrumação atual.
 - **Terminei:** no bloco Lendo agora, registra término e nota sem abrir o formulário completo.
-- **Mascote:** galeria com imagens próprias; a fala é automática ou escrita pela pessoa.
+- **Mascote:** galeria com imagens próprias; a fala é automática, e muda ao tocar nele, ou escrita pela pessoa.
 - **Citações:** coleção própria; uma por dia, com botão para trocar.
 - **Calendário:** marca os dias entre o início e o término de cada livro, não os dias em que a leitura de fato aconteceu.
 
@@ -39,16 +39,16 @@ Inspirada na ideia do KOReader: cada pessoa escolhe o que aparece.
 
 - O conteúdo aparece antes dos controles: cada tela tem um título, uma linha de resumo e poucos controles à direita.
 - A cor de destaque fica para ações, seleção e gráficos; os fundos são neutros.
-- Cada ação tem um lugar só: "Novo livro" fica no topo, e a tela vazia repete o convite.
+- Cada ação tem um lugar só: "Novo livro" fica no menu, e a tela vazia repete o convite.
 - Livro sem imagem ganha uma capa com a inicial do título; gênero, formato e datas ficam na tabela e no formulário.
-- No celular, a navegação fica embaixo, com ícones, e a tabela vira lista.
+- No celular, a navegação fica embaixo, com ícones, Novo livro no meio e a conta na ponta, e a tabela vira lista.
 
 ## Regras
 
 - O planner é permanente: guarda os livros de todos os anos no mesmo lugar. O ano é um filtro de navegação e abre no ano atual.
 - Cada ano tem a própria meta. Sem meta definida, vale a do ano anterior mais próximo; se não houver nenhuma, a página inicial mostra só o total. Um ano pode ser marcado como “Sem meta” (guardado em `semMeta`, na aba `Config`): ele não herda meta de outro ano.
 - O livro conta no mês e no ano da **data de término**.
-- Sem data de término, ele está em leitura: aparece no mês em que começou, com a etiqueta "Lendo", e não entra nos totais.
+- Sem data de término, ele está em leitura: aparece na aba Lendo, com a data de início, e não entra nos totais.
 - Nota de 0,5 a 5, com meia estrela, opcional. Livro sem nota não entra na média.
 - Gênero e formato são opcionais: a planilha original só passou a prevê-los em 2027.
 - Cada mês tem uma cor, que começa com a da planilha original e pode ser trocada em Personalizar.

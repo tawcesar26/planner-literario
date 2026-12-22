@@ -1,10 +1,10 @@
 // Janelas de livro: novo, editar, buscar e terminar.
 import { Busca } from './busca.js';
-import { estado, ui } from './dados/estado.js';
+import { estado, semFiltros, ui } from './dados/estado.js';
 import { Banco } from './dados/banco.js';
 import { desenhar, rota } from './navegacao.js';
 import { capa, notaTexto } from './pecas.js';
-import { $, anoDe, avisar, dataCurta, esc, form, hojeISO, janela, mesDe } from './util.js';
+import { $, anoDe, avisar, dataComAno, esc, form, hojeISO, janela, mesDe } from './util.js';
 
 // Reduz a imagem até caber em um documento do banco (ver firestore.rules). A capa vira JPEG; o mascote mantém a transparência.
 export async function reduzir(origem, lado, transparente) {
@@ -45,10 +45,16 @@ formFim.addEventListener('submit', (e) => {
   e.preventDefault();
   const l = estado.livros.find((x) => x.id === ui.terminando), d = formFim.termino.value;
   if (!l) { fim.close(); return avisar('Este livro foi excluído em outro aparelho.'); }
-  if (!dataCerta(d) || d < l.inicio) { $('#erro-terminar').textContent = !d ? 'Informe a data de término.' : !dataCerta(d) ? ANO_ERRADO : `O término não pode ser antes do início (${dataCurta(l.inicio)}).`; formFim.termino.focus(); return; }
+  if (!dataCerta(d) || d < l.inicio) { $('#erro-terminar').textContent = !d ? 'Informe a data de término.' : !dataCerta(d) ? ANO_ERRADO : `O término não pode ser antes do início (${dataComAno(l.inicio)}).`; formFim.termino.focus(); return; }
   l.termino = d; l.nota = Number(formFim.nota.value); Banco.salvarLivro(l);
   fim.close(); desenhar(); avisar(`${l.titulo} foi para os lidos.`);
 });
+// O que está preenchido agora, sem contar a busca: se mudou desde a abertura, fechar pede confirmação.
+let aoAbrir = '';
+const preenchido = () => JSON.stringify([[...new FormData(form)].filter(([k]) => !['achar', 'arquivo'].includes(k)), ui.capa]);
+const podeFechar = () => preenchido() === aoAbrir || confirm('Fechar sem salvar? O que você preencheu será perdido.');
+export const fechar = () => { if (janela.open && podeFechar()) janela.close(); };
+janela.addEventListener('cancel', (e) => { if (e.target === janela && !podeFechar()) e.preventDefault(); });
 export function abrir(id) {
   const l = estado.livros.find((x) => x.id === id);
   ui.editando = l ? id : null; ui.capa = l?.capa || '';
@@ -67,7 +73,7 @@ export function abrir(id) {
   // Num livro que já existe, a busca troca só a capa: título e autor ficam como a pessoa escreveu.
   $('#achar-rotulo').textContent = l ? 'Buscar capa' : 'Buscar livro'; form.achar.value = l ? `${l.titulo} ${l.autor}`.trim() : '';
   mostrarAchados([]); ui.buscaLivro = 0;
-  previa(); situar(); janela.showModal(); (l ? form.titulo : form.achar).focus();
+  previa(); situar(); aoAbrir = preenchido(); janela.showModal(); janela.scrollTop = 0; (l ? form.titulo : form.achar).focus();
 }
 function mostrarAchados(lista, aviso = '') {
   ui.achados = lista; $('#achar-aviso').textContent = aviso;
@@ -111,6 +117,8 @@ form.addEventListener('submit', (e) => {
   Banco.salvarLivro(l);
   const novo = !ui.editando, d = l.termino || l.inicio;
   janela.close();
-  if (novo) { ui.busca = ''; if (ui.mes >= 0) ui.mes = mesDe(d); ui.ano = anoDe(d); if (rota() !== 'estante') { location.hash = '#/estante'; return; } }
+  // A estante abre onde o livro novo está.
+  avisar(novo ? `${l.titulo} está na estante.` : 'Livro salvo.');
+  if (novo) { ui.busca = ''; ui.filtros = semFiltros(); ui.aba = lido ? 'lidos' : 'lendo'; if (ui.mes >= 0) ui.mes = mesDe(d); ui.ano = anoDe(d); if (rota() !== 'estante') { location.hash = '#/estante'; return; } }
   desenhar();
 });
