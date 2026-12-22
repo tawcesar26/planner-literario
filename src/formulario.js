@@ -7,7 +7,7 @@ import { capa, notaTexto } from './pecas.js';
 import { $, anoDe, avisar, dataCurta, esc, form, hojeISO, janela, mesDe } from './util.js';
 
 // Reduz a imagem até caber em um documento do banco (ver firestore.rules). A capa vira JPEG; o mascote mantém a transparência.
-async function reduzir(origem, lado, transparente) {
+export async function reduzir(origem, lado, transparente) {
   const im = new Image(); im.src = origem; await im.decode();
   const [l, a] = [im.naturalWidth || 400, im.naturalHeight || 400], tela = document.createElement('canvas');
   for (let escala = Math.min(1, lado / Math.max(l, a)); ; escala *= 0.8) {

@@ -13,7 +13,8 @@ function primeirosPassos() {
   <section class="cartao passos"><img src="img/abertura.webp" alt="" width="622" height="500"><ol>
     ${passo(1, Banco.salvou('metas'), 'Defina a meta do ano', 'Quantos livros você quer ler?', 'irMetas', 'Definir meta')}
     ${passo(2, Banco.salvou('aparencia'), 'Escolha as cores', 'São 18 temas prontos, e dá para mudar depois.', 'irCores', 'Ver temas')}
-    ${passo(3, false, 'Adicione o primeiro livro', 'Busque pelo título: autor e capa vêm junto.', 'novo', 'Novo livro', '')}</ol></section>`;
+    ${passo(3, false, 'Adicione o primeiro livro', 'Busque pelo título: autor e capa vêm junto.', 'novo', 'Novo livro', '')}</ol></section>
+  <section class="cartao convite"><div><h2>Já usava o Bookie?</h2><p class="suave">Traga os livros, as capas, as metas e as citações do site antigo.</p></div><a class="botao claro" href="#/importar">Trazer meus livros</a></section>`;
 }
 export function painel() {
   if (!estado.livros.length && !ui.editarHome) return primeirosPassos();

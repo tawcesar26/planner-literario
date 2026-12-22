@@ -9,6 +9,7 @@ import { abrir, achar, fim, lerImagem, terminar, usarAchado } from './formulario
 import { cabecalho, desenhar } from './navegacao.js';
 import { buscar } from './telas/estante.js';
 import { Admin } from './telas/admin.js';
+import { Importar } from './telas/importar.js';
 import { $, avisar, janela, tela } from './util.js';
 
 function mover(id, passo) {
@@ -40,7 +41,7 @@ const ACOES = {
   removerCitacao: (d) => { estado.citacoes.splice(Number(d.id), 1); desenhar(); },
   editarHome: () => { ui.editarHome = !ui.editarHome; desenhar(); },
   irConta: () => { location.hash = '#/conta'; },
-  adm: (d) => Admin.acao(d), conta: (d) => Conta.acao(d),
+  adm: (d) => Admin.acao(d), importar: (d) => Importar.acao(d), conta: (d) => Conta.acao(d),
   salvarTudo: () => Banco.salvar(), descartarTudo: () => Banco.descartar(),
   tentar: () => location.reload(),
   semMetaPassados: () => { estado.config.semMeta.push(...passadosEmBranco()); desenhar(); },
@@ -66,6 +67,7 @@ tela.addEventListener('input', (e) => {
 });
 tela.addEventListener('submit', (e) => {
   e.preventDefault();
+  if (e.target.id === 'form-importar') return Importar.enviar(e.target);
   if (e.target.matches('.nova-citacao')) {
     const texto = e.target.texto.value.trim();
     if (texto) { estado.citacoes.push({ texto, fonte: e.target.fonte.value.trim() }); desenhar(); }
@@ -75,6 +77,7 @@ tela.addEventListener('submit', (e) => {
   if (v && !estado.config[campo].some((x) => x.toLowerCase() === v.toLowerCase())) { estado.config[campo].push(v); desenhar(); tela.querySelector(`form[data-campo="${campo}"] input`).focus(); }
 });
 tela.addEventListener('change', (e) => {
+  if (e.target.id === 'arquivo-copia') return Importar.abrirArquivo(e.target.files[0]);
   if (e.target.id === 'novo-mascote') return lerImagem(e.target.files[0], 400, true, (d) => { estado.config.mascotes = [...estado.config.mascotes.filter((m) => m[0] !== 'Meu mascote'), ['Meu mascote', d]]; estado.config.mascote = d; desenhar(); });
   if ('ano' in e.target.dataset) {
     const a = Number(e.target.value); ui.todos = !a; if (a) ui.ano = a;

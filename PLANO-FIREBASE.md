@@ -97,9 +97,9 @@ Cada etapa termina com algo que dá para conferir.
 5. **Administração** (pronta no emulador, falta conferir no site de teste): liberar, suspender e excluir acessos; números por leitor; Exportar meus dados.
    *Pronto quando:* uma pessoa liberada pelo site consegue entrar, e os números dela aparecem na administração.
    **Telas para várias pessoas** (pronta no emulador): menu da conta no topo; Metas e listas e Conta com telas próprias; primeiros passos para quem ainda não tem livros; favorito no formulário; Bookie como mascote inicial; uma faixa por mês na Estante.
-6. **Importação:** cada leitor importa os próprios livros. A Emilia entra com o Google dela, abre uma tela temporária e informa o usuário e a senha antigos; o site lê a planilha pelo script atual e grava no planner dela. O administrador não precisa da senha dela. Os livros não passam pelo repositório, e a planilha não é alterada.
+6. **Importação** (pronta no emulador, falta usar com os dados reais): cada leitor importa os próprios livros em **Trazer livros**. A Emilia entra com o Google dela e informa o usuário e a senha antigos; o site lê a planilha pelo script atual, mostra os totais, grava e compara o banco com o que veio. O administrador não precisa da senha dela. Os livros não passam pelo repositório e não mudam na planilha; o script só anota a entrada e completa ID que falte, como já fazia. Importar de novo atualiza, sem repetir. A mesma tela restaura um arquivo de Exportar meus dados.
    *Pronto quando:* total de livros, total por ano, metas, citações e capas batem com a planilha.
-7. **Troca:** publicar, avisar no site antigo o endereço novo e impedir gravações nele. Guardar a planilha como cópia por alguns meses.
+7. **Troca:** importar de novo, para trazer o que entrou no site antigo desde a primeira vez. Publicar, avisar no site antigo o endereço novo e impedir gravações nele. Guardar a planilha como cópia por alguns meses.
 
 ## Trabalhar no código
 

@@ -229,7 +229,7 @@ export const Banco = (() => {
   addEventListener('beforeunload', (e) => { if (rascunho() || falta()) e.preventDefault(); });
 
   return {
-    abrir, entrar, sair, fase: () => fase, motivo: () => motivo, negado: () => negado, conta: () => conta, resumo, salvou: (parte) => !!noBanco[parte],
+    abrir, entrar, sair, fase: () => fase, motivo: () => motivo, negado: () => negado, conta: () => conta, resumo, salvou: (parte) => !!noBanco[parte], guardados: () => brutos, padrao: () => structuredClone(PADRAO), temRascunho: () => !!rascunho(),
     ativarPlanner: () => updateDoc(doc(db, 'acessos', conta.email), { temPlanner: true }),
     salvarLivro, apagarLivro, excluirLivro: (id) => marcarExcluido(id, agora()), restaurarLivro: (id) => marcarExcluido(id, null),
     lixeira,
