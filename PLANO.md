@@ -27,11 +27,12 @@ Site pessoal para registrar e acompanhar livros lidos, inspirado na planilha "PL
 
 Inspirada na ideia do KOReader: cada pessoa escolhe o que aparece.
 
-- **Blocos:** seu nome (quem está na conta, com o mascote e o nome do planner), relógio, mascote, citação, lendo agora, quero ler, meta do ano, resumo do ano, livros por mês, por gênero, calendário, últimos lidos, favoritos e todos os anos.
+- **Blocos:** seu nome (quem está na conta, com o mascote e o nome do planner), relógio, mascote, citação, lendo agora, livros da meta, quero ler, meta do ano, resumo do ano, livros por mês, por gênero, calendário, últimos lidos, favoritos e todos os anos.
 - **Editar página:** mostrar, ocultar, arrastar (ou usar as setas) para mudar a ordem e escolher largura meia ou inteira. No celular, todos ocupam a largura inteira.
 - **Modelos prontos:** Companhia (o ponto de partida de quem nunca salvou a página), Completo, Leitor, Aconchego e Números. Aplicar um modelo substitui a arrumação atual.
 - **Terminei:** no bloco Lendo agora, registra término e nota sem abrir o formulário completo.
 - **Começar:** no bloco Quero ler e na Estante, passa o livro para Lendo com a data de hoje.
+- **Livros da meta:** os livros escolhidos para o ano atual ou o próximo. **Escolher livros** marca vários de uma vez; o que já foi lido continua no quadro, marcado.
 - **Mascote:** galeria com imagens próprias; a fala é automática, e muda ao tocar nele, ou escrita pela pessoa.
 - **Citações:** coleção própria; uma por dia, com botão para trocar.
 - **Calendário:** marca os dias entre o início e o término de cada livro, não os dias em que a leitura de fato aconteceu.
@@ -50,7 +51,7 @@ Inspirada na ideia do KOReader: cada pessoa escolhe o que aparece.
 - Cada ano tem a própria meta. Sem meta definida, vale a do ano anterior mais próximo; se não houver nenhuma, a página inicial mostra só o total. Um ano pode ser marcado como “Sem meta” (guardado em `semMeta`, na aba `Config`): ele não herda meta de outro ano.
 - O livro conta no mês e no ano da **data de término**.
 - Sem data de término, ele está em leitura: aparece na aba Lendo, com a data de início, e não entra nos totais.
-- Sem data nenhuma, ele está em Quero ler: não tem nota e não entra em nenhum total nem nos números da administração.
+- Sem data nenhuma, ele está em Quero ler: não tem nota e não entra em nenhum total nem nos números da administração. Pode ter o ano em que a pessoa quer ler (`quando`); a escolha continua no livro depois de lido.
 - Nota de 0,5 a 5, com meia estrela, opcional. Livro sem nota não entra na média.
 - Gênero e formato são opcionais: a planilha original só passou a prevê-los em 2027.
 - Cada mês tem uma cor, que começa com a da planilha original e pode ser trocada em Personalizar.
@@ -58,7 +59,7 @@ Inspirada na ideia do KOReader: cada pessoa escolhe o que aparece.
 
 ## Dados de um livro
 
-`id`, `titulo`, `autor`, `inicio` (AAAA-MM-DD, ou vazio em Quero ler), `termino` (AAAA-MM-DD ou vazio), `genero`, `formato`, `nota` (0,5 a 5, de meia em meia, ou vazio), `favorito`, `capa` (imagem ou vazio)
+`id`, `titulo`, `autor`, `inicio` (AAAA-MM-DD, ou vazio em Quero ler), `termino` (AAAA-MM-DD ou vazio), `genero`, `formato`, `nota` (0,5 a 5, de meia em meia, ou vazio), `favorito`, `capa` (imagem ou vazio), `quando` (ano, AAAA; só existe se foi escolhido)
 
 ## Tecnologia
 

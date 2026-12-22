@@ -57,7 +57,10 @@ service cloud.firestore {
     /* ---------- dados de cada pessoa: nem o administrador lê ---------- */
 
     function livroValido() {
-      return campos(['titulo', 'autor', 'inicio', 'termino', 'genero', 'formato', 'nota', 'favorito', 'capa', 'atualizadoEm', 'excluidoEm'])
+      return novo().keys().hasOnly(['titulo', 'autor', 'inicio', 'termino', 'genero', 'formato', 'nota', 'favorito', 'capa', 'quando', 'atualizadoEm', 'excluidoEm'])
+        && novo().keys().hasAll(['titulo', 'autor', 'inicio', 'termino', 'genero', 'formato', 'nota', 'favorito', 'capa', 'atualizadoEm', 'excluidoEm'])
+        // Quando a pessoa quer ler: só existe se ela escolheu. O ano, com 4 dígitos.
+        && (!('quando' in novo()) || (novo().quando is string && novo().quando.matches('^[12][0-9]{3}$')))
         && texto(novo().titulo, 500) && novo().titulo.size() > 0
         && texto(novo().autor, 500) && texto(novo().genero, 100) && texto(novo().formato, 100)
         // Sem nenhuma data nem nota, o livro está em Quero ler.

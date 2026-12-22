@@ -5,7 +5,7 @@ import { passadosEmBranco } from './calculos.js';
 import { Conta } from './conta.js';
 import { estado, guardarVisao, semFiltros, ui } from './dados/estado.js';
 import { Banco } from './dados/banco.js';
-import { abrir, achar, comecar, fechar, fim, lerImagem, terminar, usarAchado } from './formulario.js';
+import { abrir, achar, comecar, escolha, escolher, fechar, fim, lerImagem, terminar, usarAchado } from './formulario.js';
 import { cabecalho, desenhar } from './navegacao.js';
 import { buscar } from './telas/estante.js';
 import { Admin } from './telas/admin.js';
@@ -18,7 +18,8 @@ function mover(id, passo) {
 }
 const ACOES = {
   achar, usarAchado: (d) => usarAchado(ui.achados[d.id]),
-  novo: (d) => abrir(null, d.id), editar: (d) => abrir(d.id), fechar: () => { fechar(); fim.close(); }, terminei: (d) => terminar(d.id), comecar: (d) => { comecar(d.id); tela.focus({ preventScroll: true }); },
+  novo: (d) => abrir(null, d.id), editar: (d) => abrir(d.id), fechar: () => { fechar(); fim.close(); escolha.close(); }, terminei: (d) => terminar(d.id), comecar: (d) => { comecar(d.id); tela.focus({ preventScroll: true }); },
+  anoPlano: (d) => { ui.anoPlano = Number(d.id); desenhar(); }, escolherPlano: (d) => escolher(Number(d.id)),
   verQuero: () => { ui.busca = ''; ui.filtros = semFiltros(); ui.aba = 'quero'; location.hash = '#/estante'; },
   excluir: () => { if (confirm('Excluir este livro?')) { estado.livros = estado.livros.filter((l) => l.id !== ui.editando); Banco.excluirLivro(ui.editando); janela.close(); desenhar(); avisar('Livro excluído. Dá para recuperar em Conta.'); } },
   mes: (d) => { ui.mes = Number(d.id); desenhar(); tela.querySelector('summary')?.focus(); },

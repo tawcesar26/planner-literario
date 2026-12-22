@@ -10,7 +10,7 @@ export const estado = {
     fonte: 'classica', cantos: 'redondos', fala: '',
     mascotes: [['Bookie', 'img/icone.png', 'img/abertura.webp'], ['Leitora', 'img/mascote.png', 'img/mascote-inteira.png'], ['Gato', 'img/gato.svg'], ['Coruja', 'img/coruja.svg'], ['Fantasma', 'img/fantasma.svg']],
     // Blocos da página inicial, na ordem em que aparecem: [bloco, largura].
-    home: [['mascote', 'inteira'], ['lendo', 'meia'], ['meta', 'meia'], ['quero', 'inteira'], ['citacao', 'inteira']],
+    home: [['mascote', 'inteira'], ['lendo', 'meia'], ['meta', 'meia'], ['plano', 'inteira'], ['quero', 'inteira'], ['citacao', 'inteira']],
   },
   citacoes: [],
   livros: [],
@@ -21,4 +21,4 @@ try { const v = JSON.parse(localStorage.getItem(GUARDADO)); if (['grade', 'tabel
 export const guardarVisao = () => { try { localStorage.setItem(GUARDADO, JSON.stringify({ modo: ui.modo, tamanho: ui.tamanho })); } catch { /* sem espaço ou bloqueado: vale só até fechar */ } };
 export const semFiltros = () => ({ genero: '', formato: '', nota: '', favorito: false });
 // Escolhas da tela que não são guardadas: ano, mês, busca, livro em edição.
-export const ui = { ano: new Date().getFullYear(), todos: false, mes: -1, periodo: false, busca: '', aba: null, filtros: semFiltros(), filtrosAbertos: false, ordem: 'recentes', ...visao, terminando: null, secao: 'inicio', fala: 0, editando: null, capa: '', editarHome: false, pulo: 0 };
+export const ui = { ano: new Date().getFullYear(), todos: false, mes: -1, periodo: false, busca: '', aba: null, filtros: semFiltros(), filtrosAbertos: false, ordem: 'recentes', ...visao, anoPlano: null, terminando: null, secao: 'inicio', fala: 0, editando: null, capa: '', editarHome: false, pulo: 0 };

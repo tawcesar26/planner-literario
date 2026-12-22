@@ -1,6 +1,6 @@
 // Estante: os livros lidos de um ano ou de um mês, os que estão sendo lidos, os que a pessoa quer ler, e a busca.
 import { corMes } from '../aparencia.js';
-import { anos, chegada, concluidos, lendo, media, porMes, quero } from '../calculos.js';
+import { anos, chegada, concluidos, lendo, media, porMes, porPrazo, quero } from '../calculos.js';
 import { estado, ui } from '../dados/estado.js';
 import { botaoComecar, capa, ICONES, itemLivro, notaTexto, segmentos } from '../pecas.js';
 import { $, anoDe, dataComAno, dataCurta, esc, livros, mesDe, MESES, semAcento } from '../util.js';
@@ -28,12 +28,12 @@ function conteudoEstante() {
   const { ano, mes } = ui, termo = semAcento(ui.busca.trim()), lidos = aba() === 'lidos', ref = (l) => l.termino || l.inicio;
   const base = termo ? estado.livros.filter((l) => semAcento(`${l.titulo} ${l.autor} ${l.genero}`).includes(termo))
     : lidos ? concluidos().filter((l) => anoDe(l.termino) === ano && (mes < 0 || mesDe(l.termino) === mes)) : aba() === 'lendo' ? lendo() : quero();
-  const sentido = ui.ordem === 'antigos' ? 1 : -1, lista = base.filter(passa).sort((a, b) => !a.inicio - !b.inicio || sentido * (ref(a).localeCompare(ref(b)) || a.inicio.localeCompare(b.inicio) || chegada(a, b))); // sem data, por último
-  // Faixas: os meses nos lidos, os anos na busca. Um Map guarda a ordem em que aparecem.
-  const grupos = new Map();
-  lista.forEach((l) => { const k = termo ? anoDe(ref(l)) || 'Quero ler' : lidos ? mesDe(l.termino) : ''; grupos.set(k, [...(grupos.get(k) || []), l]); });
-  const faixa = (k, n) => (k === '' ? '' : `<h2 class="marca-mes ${termo ? '' : 'colorida'}" ${termo ? '' : `style="${corMes(k)}"`}>${termo ? k : MESES[k]}<small>${livros(n)}</small></h2>`);
-  const linha = (l) => `<tr><td><button class="ligacao" type="button" data-acao="editar" data-id="${esc(l.id)}">${capa(l)}<span>${esc(l.titulo)}${l.favorito ? ' <span role="img" aria-label="Favorito">♥</span>' : ''}</span></button></td><td>${esc(l.autor)}</td><td>${esc(l.genero) || '–'}</td><td>${esc(l.formato) || '–'}</td><td>${l.termino ? dataCurta(l.termino) : l.inicio ? `desde ${dataComAno(l.inicio)}` : botaoComecar(l)}</td><td>${l.nota ? `<span role="img" aria-label="Nota ${notaTexto(l.nota)} de 5">★ ${notaTexto(l.nota)}</span>` : '–'}</td></tr>`;
+  const sentido = ui.ordem === 'antigos' ? 1 : -1, lista = base.filter(passa).sort((a, b) => !a.inicio - !b.inicio || sentido * (ref(a).localeCompare(ref(b)) || a.inicio.localeCompare(b.inicio)) || (a.inicio ? 0 : porPrazo(a, b)) || sentido * chegada(a, b)); // sem data, por último
+  // Faixas: os meses nos lidos, os anos na busca e, em Quero ler, o ano escolhido (se algum livro tem). Um Map guarda a ordem em que aparecem.
+  const comPrazo = !termo && aba() === 'quero' && lista.some((l) => l.quando), grupos = new Map();
+  lista.forEach((l) => { const k = termo ? anoDe(ref(l)) || 'Quero ler' : lidos ? mesDe(l.termino) : comPrazo ? (l.quando ? `Para ${esc(l.quando)}` : 'Sem previsão') : ''; grupos.set(k, [...(grupos.get(k) || []), l]); });
+  const faixa = (k, n) => (k === '' ? '' : `<h2 class="marca-mes ${lidos && !termo ? 'colorida' : ''}" ${lidos && !termo ? `style="${corMes(k)}"` : ''}>${lidos && !termo ? MESES[k] : k}<small>${livros(n)}</small></h2>`);
+  const linha = (l) => `<tr><td><button class="ligacao" type="button" data-acao="editar" data-id="${esc(l.id)}">${capa(l)}<span>${esc(l.titulo)}${l.favorito ? ' <span role="img" aria-label="Favorito">♥</span>' : ''}</span></button></td><td>${esc(l.autor)}</td><td>${esc(l.genero) || '–'}</td><td>${esc(l.formato) || '–'}</td><td>${l.termino ? dataCurta(l.termino) : l.inicio ? `desde ${dataComAno(l.inicio)}` : `${l.quando ? `<span class="quando">para ${esc(l.quando)}</span> ` : ''}${botaoComecar(l)}`}</td><td>${l.nota ? `<span role="img" aria-label="Nota ${notaTexto(l.nota)} de 5">★ ${notaTexto(l.nota)}</span>` : '–'}</td></tr>`;
   const tabela = (ls) => `<div class="cartao rolar"><table class="lista-livros"><thead><tr><th>Livro</th><th>Autor</th><th>Gênero</th><th>Formato</th><th>Data</th><th>Nota</th></tr></thead><tbody>${ls.map(linha).join('')}</tbody></table></div>`;
   const corpo = () => `<div class="grupos">${[...grupos].map(([k, ls]) => `<section class="grupo">${faixa(k, ls.length)}${ui.modo === 'grade' ? `<div class="grade tamanho-${ui.tamanho}">${ls.map(itemLivro).join('')}</div>` : tabela(ls)}</section>`).join('')}</div>`;
   const nada = () => {

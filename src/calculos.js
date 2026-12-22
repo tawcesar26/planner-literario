@@ -14,6 +14,11 @@ export const porAno = () => { const m = contar(concluidos().map((l) => ({ ano: a
 // Quero ler: sem data nenhuma. O id começa pela hora do cadastro, então a ordem dele é a de chegada; aqui, do mais novo ao mais antigo.
 export const chegada = (a, b) => (a.id < b.id ? -1 : 1);
 export const quero = () => estado.livros.filter((l) => !l.inicio).sort((a, b) => chegada(b, a));
+// Pelo ano em que a pessoa quer ler; sem previsão, por último.
+export const porPrazo = (a, b) => (a.quando || '9999').localeCompare(b.quando || '9999');
+export const planejados = (ano) => estado.livros.filter((l) => l.quando === String(ano)).sort((a, b) => !!a.termino - !!b.termino || !a.inicio - !b.inicio || chegada(b, a));
+// O quadro abre no ano atual; no fim do ano, se só o próximo tem livros escolhidos, abre nele.
+export const anoPlano = () => { const a = new Date().getFullYear(); return ui.anoPlano || (!planejados(a).length && planejados(a + 1).length ? a + 1 : a); };
 export const lendo = () => estado.livros.filter((l) => l.inicio && !l.termino).sort((a, b) => b.inicio.localeCompare(a.inicio));
 export const media = (ls) => {
   const n = ls.filter((l) => l.nota);

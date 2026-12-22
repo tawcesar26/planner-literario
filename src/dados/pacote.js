@@ -40,7 +40,7 @@ async function prepararLivros(origem, capas = {}, comQuero = false) {
     const excluido = Date.parse(l.excluidoEm);
     p.livros.set(id, {
       titulo, autor: texto(l.autor, 500), inicio, termino, genero: texto(l.genero, 100), formato: texto(l.formato, 100),
-      nota: quer ? 0 : Math.min(5, Math.max(0, Math.round(Number(l.nota) * 2) / 2 || 0)), favorito: !!l.favorito, capa, excluidoEm: Number.isNaN(excluido) ? null : Timestamp.fromMillis(excluido),
+      nota: quer ? 0 : Math.min(5, Math.max(0, Math.round(Number(l.nota) * 2) / 2 || 0)), favorito: !!l.favorito, capa, ...(/^[12]\d{3}$/.test(l.quando) && { quando: l.quando }), excluidoEm: Number.isNaN(excluido) ? null : Timestamp.fromMillis(excluido),
     });
   }
   return p;

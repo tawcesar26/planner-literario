@@ -76,6 +76,7 @@ try { const a = JSON.parse(localStorage.getItem('bookie-aparencia')); if (a) { O
         <label id="campo-termino">Data de término<input type="date" name="termino"></label>
         <label>Gênero<select name="genero"></select></label>
         <label>Formato<select name="formato"></select></label>
+        <label class="largo" id="campo-quando">Quando quer ler<select name="quando"></select></label>
         <fieldset class="largo" id="campo-nota"><legend>Nota</legend><div class="notas" id="notas"></div></fieldset>
         <label class="largo favorito"><input type="checkbox" name="favorito" class="oculto"><b aria-hidden="true">♥</b>Favorito</label>
       </div>
@@ -98,6 +99,14 @@ try { const a = JSON.parse(localStorage.getItem('bookie-aparencia')); if (a) { O
     </div>
     <p class="erro" id="erro-terminar" role="alert"></p>
     <div class="janela-pe"><button class="botao claro" type="button" data-acao="fechar">Cancelar</button><button class="botao" type="submit">Concluir</button></div>
+  </form>
+</dialog>
+<dialog id="escolher" class="pequena" aria-labelledby="escolher-titulo">
+  <form id="form-escolher">
+    <div class="janela-topo"><h2 id="escolher-titulo"></h2><button class="fechar" type="button" data-acao="fechar" aria-label="Fechar">×</button></div>
+    <p class="suave">Marque os livros que entram na meta.</p>
+    <div class="escolhas" id="escolhas"></div>
+    <div class="janela-pe fixo"><button class="botao claro" type="button" data-acao="fechar">Cancelar</button><button class="botao" type="submit">Salvar escolha</button></div>
   </form>
 </dialog>
 <div id="aviso" class="aviso" role="status"></div>

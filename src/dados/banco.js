@@ -148,8 +148,8 @@ export const Banco = (() => {
       guardarCapa(id, l.capa); lote.set(refDaCapa(id), { imagem: l.capa, atualizadoEm: agora() }); l.capa = capaEnviada(id);
     }
     if (antiga && antiga !== idDaCapa(l.capa)) lote.delete(refDaCapa(antiga));
-    const { titulo, autor, inicio, termino, genero, formato, nota, capa } = l;
-    lote.set(meu('livros', l.id), { titulo, autor, inicio, termino, genero, formato, nota, favorito: !!l.favorito, capa, atualizadoEm: agora(), excluidoEm: null });
+    const { titulo, autor, inicio, termino, genero, formato, nota, capa, quando } = l;
+    lote.set(meu('livros', l.id), { titulo, autor, inicio, termino, genero, formato, nota, favorito: !!l.favorito, capa, ...(quando && { quando }), atualizadoEm: agora(), excluidoEm: null });
     enviar(lote);
   }
   const marcarExcluido = (id, quando) => enviar(writeBatch(db).update(meu('livros', id), { excluidoEm: quando, atualizadoEm: agora() }));
