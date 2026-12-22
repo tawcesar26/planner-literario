@@ -96,8 +96,10 @@ const cabeca = (titulo, sub, controles = '') => `<header class="cabeca"><div><h1
 const segmentos = (acao, rotulo, itens, atual) => `<div class="alternar" role="group" aria-label="${rotulo}">${itens.map(([k, t, nome]) => `<button type="button" data-acao="${acao}" data-id="${k}" aria-pressed="${k === atual}" ${nome ? `aria-label="${nome}" title="${nome}"` : ''}>${t}</button>`).join('')}</div>`;
 // Sem imagem, a capa mostra a inicial do título, sem contar o artigo.
 const inicial = (t) => (t.replace(/^(os?|as?|uma?)\s+/i, '').trim()[0] || '?').toUpperCase();
-const capa = (l) => (l.capa ? `<img class="capa" src="${esc(l.capa)}" alt="">`
+const capa = (l) => (l.capa ? `<img class="capa" src="${esc(l.capa)}" data-titulo="${esc(l.titulo)}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer">`
   : `<span class="capa tom${[...l.titulo].reduce((s, c) => (s * 31 + c.charCodeAt(0)) % 9973, 7) % 4}" aria-hidden="true">${esc(inicial(l.titulo))}</span>`);
+// Capa que não carrega (link que saiu do ar, por exemplo) volta a mostrar a inicial.
+document.addEventListener('error', (e) => { if (e.target.matches?.('img.capa')) e.target.outerHTML = capa({ titulo: e.target.dataset.titulo || '' }); }, true);
 const notaTexto = (n) => n.toLocaleString('pt-BR');
 const estrelas = (n) => (n ? `<span class="estrelas" style="--parte:${n * 20}%" role="img" aria-label="Nota ${notaTexto(n)} de 5">★★★★★</span>` : '<span class="suave">Sem nota</span>');
 const cartaoLivro = (l, marca, mes) => `<button class="livro" type="button" data-acao="editar" data-id="${esc(l.id)}">${marca === undefined ? '' : `<span class="marca-mes ${mes === undefined ? '' : 'colorida'}" ${mes === undefined ? '' : `style="${corMes(mes)}"`}>${marca}</span>`}${capa(l)}<strong>${esc(l.titulo)}</strong><span class="suave">${esc(l.autor)}</span>${l.termino ? estrelas(l.nota) : '<span class="etiqueta">Lendo</span>'}</button>`;
@@ -357,7 +359,7 @@ async function reduzir(origem, lado, transparente) {
     const t = tela.getContext('2d');
     if (!transparente) { t.fillStyle = '#fff'; t.fillRect(0, 0, tela.width, tela.height); }
     t.drawImage(im, 0, 0, tela.width, tela.height);
-    const url = tela.toDataURL(transparente ? 'image/webp' : 'image/jpeg', 0.82);
+    const url = tela.toDataURL(transparente ? 'image/webp' : 'image/jpeg', transparente ? 0.82 : 0.75);
     if (url.length < 40000) return url;
   }
 }
@@ -408,10 +410,40 @@ function abrir(id) {
   $('#excluir').hidden = !l;
   form.situacao.value = l?.termino ? 'lido' : 'lendo';
   if (!l) form.inicio.value = hojeISO();
-  previa(); situar(); janela.showModal(); form.titulo.focus();
+  // Num livro que já existe, a busca troca só a capa: título e autor ficam como a pessoa escreveu.
+  $('#achar-rotulo').textContent = l ? 'Buscar capa' : 'Buscar livro'; form.achar.value = l ? `${l.titulo} ${l.autor}`.trim() : '';
+  mostrarAchados([]); ui.buscaLivro = 0;
+  previa(); situar(); janela.showModal(); (l ? form.titulo : form.achar).focus();
 }
+function mostrarAchados(lista, aviso = '') {
+  ui.achados = lista; $('#achar-aviso').textContent = aviso;
+  $('#achados').innerHTML = lista.map((l, i) => `<button type="button" data-acao="usarAchado" data-id="${i}">${capa({ capa: l.miniatura, titulo: l.titulo })}<span><strong>${esc(l.titulo)}</strong><span class="suave">${esc([l.autor, l.editora].filter(Boolean).join(' · '))}</span></span></button>`).join('');
+}
+async function achar() {
+  const texto = form.achar.value.trim(), botao = $('[data-acao="achar"]'), vez = ui.buscaLivro = Date.now();
+  if (texto.length < 2) { mostrarAchados([], 'Escreva o título, o autor ou o ISBN.'); form.achar.focus(); return; }
+  mostrarAchados([], 'Buscando edições brasileiras…'); botao.disabled = true;
+  let lista = [], aviso;
+  try {
+    lista = await Busca.procurar(texto);
+    const l = ui.editando && estado.livros.find((x) => x.id === ui.editando);
+    if (!lista.length && l && texto === `${l.titulo} ${l.autor}`.trim()) lista = await Busca.procurar(l.titulo);
+    if (ui.editando) lista = lista.filter((x) => x.capa);
+    aviso = lista.length ? `${ui.editando ? 'Toque na capa certa.' : 'Toque no livro certo.'} Dados da Open Library.`
+      : ui.editando ? 'Não encontrei capa de edição brasileira. Tente só o título ou escolha uma foto.' : 'Não encontrei edição brasileira. Confira a grafia, acrescente o autor ou preencha à mão.';
+  } catch { aviso = 'Não consegui buscar agora. Tente de novo ou preencha à mão.'; }
+  botao.disabled = false;
+  if (vez === ui.buscaLivro) mostrarAchados(lista, aviso);
+}
+function usarAchado(l) {
+  if (!ui.editando) { form.titulo.value = l.titulo; form.autor.value = l.autor; }
+  ui.capa = l.capa || (ui.editando ? ui.capa : ''); form.arquivo.value = ''; previa();
+  mostrarAchados([], ui.editando ? 'Capa trocada. Falta salvar.' : l.capa ? 'Preenchido. Confira antes de salvar.' : 'Preenchido, mas sem capa. Se quiser, escolha uma foto.');
+  form.titulo.focus({ preventScroll: true }); janela.scrollTop = 0;
+}
+form.achar.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); if (!$('[data-acao="achar"]').disabled) achar(); } });
 form.addEventListener('input', (e) => { if (['titulo', 'autor'].includes(e.target.name)) previa(); if (e.target.name === 'situacao') { situar(); if (!form.termino.value) form.termino.value = hojeISO(); } });
-form.arquivo.addEventListener('change', (e) => lerImagem(e.target.files[0], 480, false, (d) => { ui.capa = d; previa(); }));
+form.arquivo.addEventListener('change', (e) => lerImagem(e.target.files[0], 300, false, (d) => { ui.capa = d; previa(); }));
 form.addEventListener('submit', (e) => {
   e.preventDefault();
   const v = Object.fromEntries(['titulo', 'autor', 'inicio', 'termino', 'genero', 'formato'].map((k) => [k, form[k].value.trim()]));
@@ -435,6 +467,7 @@ function mover(id, passo) {
   [h[i], h[i + passo]] = [h[i + passo], h[i]]; desenhar();
 }
 const ACOES = {
+  achar, usarAchado: (d) => usarAchado(ui.achados[d.id]),
   novo: () => abrir(), editar: (d) => abrir(d.id), fechar: () => { janela.close(); fim.close(); }, terminei: (d) => terminar(d.id),
   excluir: () => { if (confirm('Excluir este livro?')) { estado.livros = estado.livros.filter((l) => l.id !== ui.editando); Planilha.excluirLivro(ui.editando); janela.close(); desenhar(); } },
   mes: (d) => { ui.mes = Number(d.id); if (ui.mes >= 0) ui.ultimoMes = ui.mes; desenhar(); tela.querySelector('summary')?.focus(); },

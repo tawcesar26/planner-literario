@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Inter:wght@400;500;600&display=swap">
-<link rel="stylesheet" href="css/style.css?v=9">
+<link rel="stylesheet" href="css/style.css?v=10">
 </head>
 <body>
 <header class="topo">
@@ -33,6 +33,12 @@
     <div class="janela-topo">
       <h2 id="janela-titulo">Novo livro</h2>
       <button class="fechar" type="button" data-acao="fechar" aria-label="Fechar">×</button>
+    </div>
+    <div class="achar" role="search">
+      <label for="achar" id="achar-rotulo">Buscar livro</label>
+      <div class="achar-linha"><input type="search" id="achar" name="achar" placeholder="Título, autor ou ISBN" autocomplete="off" enterkeyhint="search"><button class="botao claro" type="button" data-acao="achar">Buscar</button></div>
+      <p class="dica" id="achar-aviso" role="status"></p>
+      <div class="achados" id="achados"></div>
     </div>
     <div class="janela-corpo">
       <div class="campo-capa">
@@ -75,10 +81,11 @@
 </dialog>
 <div id="aviso" class="aviso" role="status"></div>
 <div id="dica-grafico" class="flutuante" hidden></div>
-<script src="js/dados.js?v=9"></script>
-<script src="js/planilha.js?v=9"></script>
-<script src="js/conta.js?v=9"></script>
-<script src="js/admin.js?v=9"></script>
-<script src="js/app.js?v=9"></script>
+<script src="js/dados.js?v=10"></script>
+<script src="js/planilha.js?v=10"></script>
+<script src="js/conta.js?v=10"></script>
+<script src="js/admin.js?v=10"></script>
+<script src="js/busca.js?v=10"></script>
+<script src="js/app.js?v=10"></script>
 </body>
 </html>
