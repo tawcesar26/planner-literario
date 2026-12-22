@@ -1,0 +1,121 @@
+# Bookie no Firebase: plano da migração
+
+Troca a planilha e o Apps Script por um banco de dados (Firestore), com entrada pela conta Google. As telas e o visual continuam os mesmos. O `PLANO.md` descreve a versão atual, que fica no ar até a etapa 7.
+
+## Decisões
+
+| Assunto | Decisão | Situação |
+|---|---|---|
+| Plano do Firebase | Spark, gratuito, sem cartão | Decidido |
+| Entrada | Conta Google | Decidido |
+| Quem pode entrar | Só e-mails liberados pelo administrador | Proposto |
+| Administrador | A mesma conta pode ter planner e administrar | **A confirmar** |
+| Região do banco | São Paulo (`southamerica-east1`); não dá para mudar depois | Proposto |
+| Endereço | O gratuito do Firebase, `nome-do-projeto.web.app` | Proposto; falta o nome |
+| Montagem do site | Vite, com JavaScript puro em módulos | Proposto |
+
+## Serviços
+
+| Serviço | Uso | Limite gratuito |
+|---|---|---|
+| Authentication | Entrada com Google | 3 mil usuários ativos por dia |
+| Firestore | Todos os dados | 1 GiB; por dia, 50 mil leituras, 20 mil gravações e 20 mil exclusões; 10 GiB de saída por mês |
+| Hosting | O site | 10 GB guardados, cerca de 10 GB de tráfego por mês |
+
+Storage e Functions exigem o plano pago e ficam de fora. Por isso, as capas enviadas ficam no Firestore, reduzidas como hoje (até 40 mil caracteres), e não existe código no servidor: quem protege os dados são as regras do Firestore.
+
+Limites conferidos por busca em 22/12/2026. Confirmar em https://firebase.google.com/pricing ao criar o projeto.
+
+## Entrada e permissões
+
+1. O administrador cadastra o nome e o e-mail Google da pessoa.
+2. A pessoa abre o site e toca em **Entrar com Google**.
+3. Se o e-mail está liberado, o planner abre. Se não, o site mostra qual e-mail foi usado, para ela pedir a liberação.
+
+Deixam de existir: senhas, links de convite, bloqueio por tentativas e a chave antiga.
+
+- **Suspender:** muda a situação do e-mail, e as regras passam a recusar os pedidos.
+- **Excluir:** tira o e-mail da lista. Os livros ficam guardados até alguém apagar pelo painel do Firebase.
+- **Primeiro administrador:** cadastrado à mão, uma vez, no painel do Firebase.
+- A janela do Google abre como pop-up. O redirecionamento falha em navegadores que bloqueiam dados de terceiros.
+
+## Banco de dados
+
+| Caminho | Conteúdo | Quem lê | Quem grava |
+|---|---|---|---|
+| `acessos/{email}` | nome, papel, situação, criado em | A própria pessoa e o administrador | Administrador |
+| `usuarios/{uid}/livros/{id}` | título, autor, início, término, gênero, formato, nota, favorito, link da capa, atualizado em, excluído em | Só a própria pessoa | Só a própria pessoa |
+| `usuarios/{uid}/capas/{id do livro}` | imagem enviada | Só a própria pessoa | Só a própria pessoa |
+| `usuarios/{uid}/ajustes/{parte}` | quatro documentos: `aparencia`, `metas`, `listas`, `citacoes` | Só a própria pessoa | Só a própria pessoa |
+| `resumos/{uid}` | total de livros, concluídos por ano, itens a revisar, último acesso | A própria pessoa e o administrador | Só a própria pessoa |
+
+- As datas continuam como texto `AAAA-MM-DD`, para o fuso horário não mudar o dia.
+- As capas ficam fora do livro: a lista abre leve, e a imagem só é buscada quando aparece na tela.
+- Livro excluído recebe a data em `excluído em` e pode ser recuperado por uma lixeira no site.
+- Separar os ajustes em quatro partes evita que um aparelho desfaça o que outro mudou.
+- As regras também conferem os dados: título preenchido, datas válidas com ano de 4 dígitos, término depois do início, nota de 0 a 5 e tamanho da capa.
+
+**Privacidade:** pelo site, o administrador não vê os livros dos outros. Quem é dono do projeto no Firebase vê tudo pelo painel, como hoje acontece com o dono da planilha.
+
+**Consumo:** abrir o site do zero com 331 livros gasta cerca de 331 leituras, mais as capas que aparecerem. A cópia no aparelho reduz isso nas visitas seguintes.
+
+## O que muda no código
+
+| Hoje | Depois |
+|---|---|
+| `planilha/Codigo.gs` | `firestore.rules` e os testes das regras |
+| `js/planilha.js`: fila, cópia e sincronização próprias | `src/dados/`: Firestore, que já guarda uma cópia e envia quando a conexão volta |
+| `js/conta.js`: senha e convites | `src/conta.js`: entrada com Google |
+| `js/admin.js` | `src/admin.js`: acessos e resumos |
+| `js/app.js`, 614 linhas | `src/telas/`, `src/blocos/`, `src/formulario.js`, `src/util.js` |
+| `js/busca.js`, `css/`, `img/` | Quase sem mudança |
+| `?v=11` mudado à mão | O Vite troca o nome dos arquivos a cada versão |
+
+Regras que continuam: livros são gravados na hora; Personalizar, metas e listas esperam o botão Salvar.
+
+**O que se perde:** a cópia de segurança automática (vira **Exportar meus dados**), o histórico detalhado de atividade (fica o último acesso) e a edição direta na planilha.
+
+## Etapas
+
+Cada etapa termina com algo que dá para conferir.
+
+1. **Projeto no Firebase** (dono do projeto): seguir a lista abaixo.
+   *Pronto quando:* o site de teste abre no endereço novo.
+2. **Banco e regras:** estrutura, regras e testes no emulador.
+   *Pronto quando:* os testes provam que uma pessoa não lê nem grava os dados de outra, que o administrador não lê livros e que suspensos e não cadastrados não entram.
+3. **Base do código:** Vite e divisão do `app.js`, sem mudar nenhuma tela.
+   *Pronto quando:* as telas estão iguais às atuais no computador e no celular.
+4. **Entrada e dados:** Google, livros, capas, ajustes e uso sem internet.
+   *Pronto quando:* uma mudança feita em um aparelho aparece no outro, e uma feita sem internet chega depois.
+5. **Administração:** liberar, suspender e excluir acessos; números por leitor.
+6. **Importação:** uma tela temporária entra com o usuário e a senha antigos, lê a planilha pelo script atual e grava no Firestore. Os livros não passam pelo repositório, e a planilha não é alterada.
+   *Pronto quando:* total de livros, total por ano, metas, citações e capas batem com a planilha.
+7. **Troca:** publicar, avisar no site antigo o endereço novo e impedir gravações nele. Guardar a planilha como cópia por alguns meses.
+
+## Para criar o projeto (etapa 1)
+
+Os nomes no painel podem mudar um pouco.
+
+1. Em https://console.firebase.google.com, criar um projeto. O Google Analytics não é necessário. O identificador do projeto vira o endereço do site e não muda depois.
+2. **Authentication:** ativar o provedor **Google**.
+3. **Firestore:** criar o banco na edição Standard, em `southamerica-east1`, no **modo de produção**, que começa fechado.
+4. **Configurações do projeto > Seus apps:** registrar um app da Web e copiar a configuração (`firebaseConfig`). Ela é pública e pode ir para o repositório.
+5. Não ativar o plano Blaze. Não enviar a ninguém arquivos de conta de serviço, que dão acesso total.
+
+## Riscos
+
+| Risco | Cuidado |
+|---|---|
+| Uma regra errada expõe dados | Testes automáticos antes de cada publicação |
+| O limite diário acaba | Cópia no aparelho e capas separadas; o serviço volta quando a cota renova |
+| Perda de dados sem cópia automática | Exportar meus dados, lixeira e a planilha guardada |
+| O site antigo e o novo recebem livros ao mesmo tempo | Importar no dia da troca e fechar o antigo para gravações |
+| E-mail cadastrado diferente do usado no Google | A tela de recusa mostra o e-mail exato |
+
+## Defeitos da versão atual que a migração precisa evitar
+
+- Data com ano de 5 dígitos trava a fila de gravação (`js/planilha.js`, `enviar`). O formulário e as regras passam a recusar.
+- Salvar um livro depois de a primeira busca falhar grava uma cópia incompleta e prende o site na abertura (`js/planilha.js`, `guardarCopia` e `aplicar`).
+- Mudanças em Personalizar sem dados carregados são ignoradas sem aviso.
+- A citação do dia troca às 21h, porque usa o horário de Londres (`js/app.js`, bloco `citacao`).
+- Texto digitado em Personalizar pode sumir quando chegam dados de outro aparelho.
