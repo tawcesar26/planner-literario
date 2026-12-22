@@ -59,7 +59,7 @@ export function estante() {
   const { titulo, corpo } = conteudoEstante(), n = lendo().length, q = quero().length, ativos = filtrando();
   return `<header class="cabeca da-estante ${ui.busca.trim() ? 'buscando' : ''}"><div id="estante-titulo" aria-live="polite">${titulo}</div>
     ${segmentos('aba', 'Situação', [['lidos', 'Lidos'], ['lendo', `Lendo${n ? ` ${n}` : ''}`], ['quero', `Quero ler${q ? ` ${q}` : ''}`]], aba())}</header>
-  <div class="barra-estante"><label class="busca">${ICONES.lupa}<input type="search" id="busca" aria-label="Buscar por título, autor ou gênero" placeholder="Título, autor ou gênero" value="${esc(ui.busca)}" autocomplete="off"></label>
+  <div class="barra-estante"><label class="busca">${ICONES.lupa}<input type="search" id="busca" aria-label="Buscar por título, autor ou gênero" placeholder="Buscar livro" value="${esc(ui.busca)}" autocomplete="off"></label>
     <button class="filtro abre-filtros" type="button" data-acao="filtros" aria-expanded="${ui.filtrosAbertos}" aria-controls="filtros">Filtros${ativos ? ` ${ativos}` : ''}</button>${filtros()}
     ${ui.modo === 'grade' ? segmentos('tamanho', 'Tamanho das capas', [['P', ICONES.pequena, 'Capas pequenas'], ['M', ICONES.media, 'Capas médias'], ['G', ICONES.grande, 'Capas grandes']], ui.tamanho) : ''}
     ${segmentos('modo', 'Visualização', [['grade', ICONES.grade, 'Capas'], ['tabela', ICONES.tabela, 'Lista']], ui.modo)}</div>

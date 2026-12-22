@@ -33,7 +33,7 @@ Inspirada na ideia do KOReader: cada pessoa escolhe o que aparece.
 - **Modelos prontos:** Companhia (o ponto de partida de quem nunca salvou a página), Completo, Leitor, Aconchego e Números. Aplicar um modelo substitui a arrumação atual.
 - **Terminei:** no bloco Lendo agora, registra término e nota sem abrir o formulário completo.
 - **Começar:** no bloco Quero ler e na Estante, passa o livro para Lendo com a data de hoje.
-- **Livros da meta:** os livros escolhidos para um ano, inclusive anos passados. **Escolher livros** marca vários de uma vez; o que já foi lido continua no quadro, marcado.
+- **Livros da meta:** os livros escolhidos para um ano, inclusive anos passados. A fila rola de lado, com a barra à vista **Escolher livros** marca vários de uma vez; o que já foi lido continua no quadro, marcado.
 - **Mascote:** galeria com imagens próprias; a fala é automática, e muda ao tocar nele, ou escrita pela pessoa.
 - **Citações:** coleção própria; uma por dia, com botão para trocar.
 - **Calendário:** marca os dias entre o início e o término de cada livro, não os dias em que a leitura de fato aconteceu.

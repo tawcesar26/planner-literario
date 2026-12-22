@@ -36,13 +36,16 @@ export function cabecalho() {
 }
 export function desenhar() {
   const foco = tela.contains(document.activeElement) ? document.activeElement.dataset : null;
-  const rolagem = $('.abas')?.scrollLeft;
+  const rolagem = $('.abas')?.scrollLeft, rotaAntes = tela.dataset.rota, filas = [...tela.querySelectorAll('.fileira')].map((f) => [f.closest('[data-bloco]')?.dataset.bloco, f.scrollLeft]);
   ui.adiado = false; cabecalho();
   // Enquanto os dados não chegam, só a abertura aparece: nada de mostrar dados antigos e trocar depois.
   const espera = Banco.fase() === 'abrindo';
   $('#abertura').classList.toggle('fora', !espera); $('.topo').inert = espera;
   tela.innerHTML = espera ? '' : Banco.fase() === 'semContato' ? '<div class="nada" role="alert"><h2>Não consegui buscar suas leituras</h2><p class="suave">Confira a internet deste aparelho.</p><button class="botao" type="button" data-acao="tentar">Tentar de novo</button></div>' : ROTAS[rota()][0]();
   document.querySelectorAll('.menu a').forEach((a) => (a.hash === `#/${rota() === 'livro' ? 'estante' : rota()}` ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current')));
+  // Uma fila de livros rolada continua no mesmo ponto quando a tela é redesenhada.
+  if (rotaAntes === rota()) filas.forEach(([b, x]) => { const f = b && x && tela.querySelector(`[data-bloco="${b}"] .fileira`); if (f) f.scrollLeft = x; });
+  tela.dataset.rota = rota();
   if (rolagem) $('.abas') && ($('.abas').scrollLeft = rolagem);
   // A aba aberta fica sempre inteira à vista, mesmo quando as abas não cabem na tela.
   const abas = $('.abas'), aba = abas?.querySelector('[aria-pressed="true"]');
