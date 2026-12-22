@@ -64,8 +64,8 @@ service cloud.firestore {
         && (novo().termino == '' || (data(novo().termino) && novo().termino >= novo().inicio))
         && novo().nota is number && novo().nota >= 0 && novo().nota <= 5 && math.floor(novo().nota * 2) == novo().nota * 2
         && novo().favorito is bool
-        // Vazio, link de uma capa ou 'enviada', quando a imagem está em capas/{id do livro}.
-        && texto(novo().capa, 1000) && (novo().capa in ['', 'enviada'] || novo().capa.matches('^https://.+'))
+        // Vazio, link de uma capa ou 'enviada:' com o id da imagem em capas.
+        && texto(novo().capa, 1000) && novo().capa.matches('^(https://.+|enviada:[A-Za-z0-9]{1,40})?$')
         && agora(novo().atualizadoEm)
         // Nulo, ou a data em que foi para a lixeira.
         && (novo().excluidoEm == null || novo().excluidoEm is timestamp);
@@ -101,7 +101,7 @@ service cloud.firestore {
         allow read, delete: if dono(uid);
         allow create, update: if dono(uid) && livroValido();
       }
-      match /capas/{livro} {
+      match /capas/{imagem} {
         allow read, delete: if dono(uid);
         allow create, update: if dono(uid) && campos(['imagem', 'atualizadoEm']) && imagem(novo().imagem) && agora(novo().atualizadoEm);
       }

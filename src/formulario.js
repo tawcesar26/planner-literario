@@ -1,12 +1,12 @@
 // Janelas de livro: novo, editar, buscar e terminar.
 import { Busca } from './busca.js';
 import { estado, ui } from './dados/estado.js';
-import { Planilha } from './dados/planilha.js';
+import { Banco } from './dados/banco.js';
 import { desenhar, rota } from './navegacao.js';
 import { capa, notaTexto } from './pecas.js';
 import { $, anoDe, avisar, dataCurta, esc, form, janela, mesDe } from './util.js';
 
-// Reduz a imagem até caber em uma célula da planilha. A capa vira JPEG; o mascote mantém a transparência.
+// Reduz a imagem até caber em um documento do banco (ver firestore.rules). A capa vira JPEG; o mascote mantém a transparência.
 async function reduzir(origem, lado, transparente) {
   const im = new Image(); im.src = origem; await im.decode();
   const [l, a] = [im.naturalWidth || 400, im.naturalHeight || 400], tela = document.createElement('canvas');
@@ -25,6 +25,8 @@ export const lerImagem = (arq, lado, transparente, pronto) => {
   r.onload = () => reduzir(r.result, lado, transparente).then(pronto, () => avisar('Não consegui abrir essa imagem.'));
   r.readAsDataURL(arq);
 };
+// O navegador deixa digitar anos como 20244 ou 0202, e o banco recusa.
+const dataCerta = (d) => /^[12]\d{3}-\d{2}-\d{2}$/.test(d), ANO_ERRADO = 'Confira o ano: ele precisa ter 4 dígitos.';
 const previa = () => { $('#previa').innerHTML = capa({ capa: ui.capa, titulo: form.titulo.value, autor: form.autor.value }); };
 const hojeISO = () => { const h = new Date(); return `${h.getFullYear()}-${String(h.getMonth() + 1).padStart(2, '0')}-${String(h.getDate()).padStart(2, '0')}`; };
 const situar = () => { const lido = form.situacao.value === 'lido'; $('#campo-termino').hidden = !lido; $('#campo-nota').hidden = !lido; form.inicio.parentElement.classList.toggle('largo', !lido); };
@@ -43,8 +45,9 @@ export function terminar(id) {
 formFim.addEventListener('submit', (e) => {
   e.preventDefault();
   const l = estado.livros.find((x) => x.id === ui.terminando), d = formFim.termino.value;
-  if (!d || d < l.inicio) { $('#erro-terminar').textContent = d ? `O término não pode ser antes do início (${dataCurta(l.inicio)}).` : 'Informe a data de término.'; formFim.termino.focus(); return; }
-  l.termino = d; l.nota = Number(formFim.nota.value); Planilha.salvarLivro(l);
+  if (!l) { fim.close(); return avisar('Este livro foi excluído em outro aparelho.'); }
+  if (!dataCerta(d) || d < l.inicio) { $('#erro-terminar').textContent = !d ? 'Informe a data de término.' : !dataCerta(d) ? ANO_ERRADO : `O término não pode ser antes do início (${dataCurta(l.inicio)}).`; formFim.termino.focus(); return; }
+  l.termino = d; l.nota = Number(formFim.nota.value); Banco.salvarLivro(l);
   fim.close(); desenhar(); avisar(`${l.titulo} foi para os lidos.`);
 });
 export function abrir(id) {
@@ -100,12 +103,12 @@ form.addEventListener('submit', (e) => {
   const v = Object.fromEntries(['titulo', 'autor', 'inicio', 'termino', 'genero', 'formato'].map((k) => [k, form[k].value.trim()]));
   const lido = form.situacao.value === 'lido';
   if (!lido) v.termino = '';
-  const falha = !v.titulo ? ['titulo', 'Escreva o nome do livro.'] : !v.inicio ? ['inicio', 'Informe a data de início.']
-    : lido && !v.termino ? ['termino', 'Informe a data de término.'] : lido && v.termino < v.inicio ? ['termino', 'O término não pode ser antes do início.'] : null;
+  const falha = !v.titulo ? ['titulo', 'Escreva o nome do livro.'] : !v.inicio ? ['inicio', 'Informe a data de início.'] : !dataCerta(v.inicio) ? ['inicio', ANO_ERRADO]
+    : lido && !v.termino ? ['termino', 'Informe a data de término.'] : lido && !dataCerta(v.termino) ? ['termino', ANO_ERRADO] : lido && v.termino < v.inicio ? ['termino', 'O término não pode ser antes do início.'] : null;
   if (falha) { $('#erro').textContent = falha[1]; form[falha[0]].focus(); return; }
   const l = { ...estado.livros.find((x) => x.id === ui.editando), ...v, nota: v.termino ? Number(form.nota.value) : 0, capa: ui.capa, id: ui.editando || `n${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}` };
   if (ui.editando) estado.livros = estado.livros.map((x) => (x.id === l.id ? l : x)); else estado.livros.push(l);
-  Planilha.salvarLivro(l);
+  Banco.salvarLivro(l);
   const novo = !ui.editando, d = l.termino || l.inicio;
   janela.close();
   if (novo) { ui.busca = ''; if (ui.mes >= 0) ui.mes = mesDe(d); ui.ano = anoDe(d); if (rota() !== 'estante') { location.hash = '#/estante'; return; } }

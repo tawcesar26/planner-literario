@@ -2,7 +2,7 @@
 import { corMes } from './aparencia.js';
 import { concluidos, contar, favoritosDe, lendo, lidos, media, metaDe, porAno, porMes, semMeta } from './calculos.js';
 import { estado, ui } from './dados/estado.js';
-import { Planilha } from './dados/planilha.js';
+import { Banco } from './dados/banco.js';
 import { barras, capa, colunas, fileira, indicador, vazio } from './pecas.js';
 import { dataCurta, esc, hora, livros, MESES, plural } from './util.js';
 
@@ -16,6 +16,8 @@ function fala() {
   const l = lendo()[0], falta = metaDe(ui.ano) - lidos().length;
   return estado.config.fala || (l ? `Como está a leitura de ${l.titulo}?` : falta > 0 ? `Que tal começar um livro? ${falta === 1 ? 'Falta' : 'Faltam'} ${falta} para a meta.` : metaDe(ui.ano) ? 'Você alcançou a meta do ano!' : 'Que tal começar um livro?');
 }
+// Número do dia no fuso da pessoa, para a citação trocar à meia-noite.
+const diaDeHoje = () => Math.floor(Date.now() / 864e5 - new Date().getTimezoneOffset() / 1440);
 function calendario() {
   const h = new Date(), a = h.getFullYear(), m = h.getMonth(), total = new Date(a, m + 1, 0).getDate();
   const iso = (d) => `${a}-${String(m + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`, hoje = iso(h.getDate());
@@ -24,7 +26,7 @@ function calendario() {
   return `<h2>${MESES[m]}</h2><div class="calendario" style="${corMes(m)}" role="img" aria-label="${plural(n, 'dia', 'dias')} com leitura em ${MESES[m].toLowerCase()}">${['D', 'S', 'T', 'Q', 'Q', 'S', 'S'].map((x) => `<b>${x}</b>`).join('')}${lista.map((d) => `<span class="${lido(iso(d)) ? 'lido' : ''} ${iso(d) === hoje ? 'hoje' : ''}" ${d === 1 ? `style="grid-column:${new Date(a, m, 1).getDay() + 1}"` : ''}>${d}</span>`).join('')}</div><p class="suave">${plural(n, 'dia', 'dias')} com leitura em andamento</p>`;
 }
 export const BLOCOS = {
-  pessoa: ['Seu nome', () => `<div class="cartao pessoa"><img src="${esc(estado.config.mascote)}" alt=""><div><h2>Olá, ${esc(Planilha.conta().nome || 'leitor')}!</h2><p class="suave">${esc(estado.config.nome)}</p></div><button class="botao claro" type="button" data-acao="conta" data-faz="sair">Sair</button></div>`],
+  pessoa: ['Seu nome', () => `<div class="cartao pessoa"><img src="${esc(estado.config.mascote)}" alt=""><div><h2>Olá, ${esc(Banco.conta().nome)}!</h2><p class="suave">${esc(estado.config.nome)}</p></div><button class="botao claro" type="button" data-acao="conta" data-faz="sair">Sair</button></div>`],
   relogio: ['Relógio', () => {
     const h = new Date().getHours();
     return `<div class="cartao relogio"><strong id="hora">${hora()}</strong><div><h2>${h < 5 || h >= 18 ? 'Boa noite' : h < 12 ? 'Bom dia' : 'Boa tarde'}</h2><p class="suave">${new Date().toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric', month: 'long' })}</p></div></div>`;
@@ -34,7 +36,7 @@ export const BLOCOS = {
     return `<div class="cartao companhia"><img ${inteiro ? 'class="inteiro"' : ''} src="${esc(inteiro || src)}" alt="Mascote"><p>${esc(fala())}</p></div>`;
   }],
   citacao: ['Citação', () => {
-    const c = estado.citacoes, q = c[(Math.floor(Date.now() / 864e5) + ui.pulo) % c.length];
+    const c = estado.citacoes, q = c[(diaDeHoje() + ui.pulo) % c.length];
     return q ? `<figure class="faixa citacao"><blockquote>${esc(q.texto)}</blockquote><figcaption>${esc(q.fonte)}</figcaption>${c.length > 1 ? '<button class="ligacao" type="button" data-acao="outra">Outra citação</button>' : ''}</figure>`
       : `<div class="faixa">${vazio('Adicione suas citações em Personalizar.')}</div>`;
   }],

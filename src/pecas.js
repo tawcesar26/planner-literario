@@ -2,6 +2,7 @@
 import { corMes } from './aparencia.js';
 import { anos, porMes } from './calculos.js';
 import { ui } from './dados/estado.js';
+import { enderecoDaCapa, idDaCapa } from './dados/capas.js';
 import { esc, livros, MESES } from './util.js';
 
 const icone = (d) => `<svg class="icone" viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`;
@@ -14,10 +15,10 @@ export const ICONES = {
 };
 export const cabeca = (titulo, sub, controles = '') => `<header class="cabeca"><div><h1>${titulo}</h1><p class="suave">${sub}</p></div>${controles ? `<div class="controles">${controles}</div>` : ''}</header>`;
 export const segmentos = (acao, rotulo, itens, atual) => `<div class="alternar" role="group" aria-label="${rotulo}">${itens.map(([k, t, nome]) => `<button type="button" data-acao="${acao}" data-id="${k}" aria-pressed="${k === atual}" ${nome ? `aria-label="${nome}" title="${nome}"` : ''}>${t}</button>`).join('')}</div>`;
-// Sem imagem, a capa mostra a inicial do título, sem contar o artigo.
+// Sem imagem, a capa mostra a inicial do título, sem contar o artigo. Com data-capa, capas.js busca a imagem e troca.
 const inicial = (t) => (t.replace(/^(os?|as?|uma?)\s+/i, '').trim()[0] || '?').toUpperCase();
-export const capa = (l) => (l.capa ? `<img class="capa" src="${esc(l.capa)}" data-titulo="${esc(l.titulo)}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer">`
-  : `<span class="capa tom${[...l.titulo].reduce((s, c) => (s * 31 + c.charCodeAt(0)) % 9973, 7) % 4}" aria-hidden="true">${esc(inicial(l.titulo))}</span>`);
+export const capa = (l) => (enderecoDaCapa(l.capa) ? `<img class="capa" src="${esc(enderecoDaCapa(l.capa))}" data-titulo="${esc(l.titulo)}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer">`
+  : `<span class="capa tom${[...l.titulo].reduce((s, c) => (s * 31 + c.charCodeAt(0)) % 9973, 7) % 4}" ${idDaCapa(l.capa) ? `data-capa="${esc(idDaCapa(l.capa))}" data-titulo="${esc(l.titulo)}"` : ''} aria-hidden="true">${esc(inicial(l.titulo))}</span>`);
 // Capa que não carrega (link que saiu do ar, por exemplo) volta a mostrar a inicial.
 document.addEventListener('error', (e) => { if (e.target.matches?.('img.capa')) e.target.outerHTML = capa({ titulo: e.target.dataset.titulo || '' }); }, true);
 export const notaTexto = (n) => n.toLocaleString('pt-BR');

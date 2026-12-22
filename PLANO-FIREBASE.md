@@ -13,6 +13,7 @@ Troca a planilha e o Apps Script por um banco de dados (Firestore), com entrada 
 | Planner do administrador | Opcional: a conta abre na Administração e pode ativar um planner próprio quando quiser | Proposto |
 | Região do banco | São Paulo (`southamerica-east1`); não dá para mudar depois | Proposto |
 | Endereço | `planner-literario-ee59e.web.app`; dá para criar outro mais curto no mesmo projeto, também de graça | Decidido, por enquanto |
+| Uso sem internet | Não é necessário. Os livros não ficam copiados no aparelho | Decidido |
 | Montagem do site | Vite, com JavaScript puro em módulos | Proposto |
 
 ## Serviços
@@ -46,12 +47,12 @@ Deixam de existir: senhas, links de convite, bloqueio por tentativas e a chave a
 |---|---|---|---|
 | `acessos/{email}` | nome, papel (leitor ou administrador), tem planner, situação, criado em | A própria pessoa e o administrador | Administrador |
 | `usuarios/{uid}/livros/{id}` | título, autor, início, término, gênero, formato, nota, favorito, link da capa, atualizado em, excluído em | Só a própria pessoa | Só a própria pessoa |
-| `usuarios/{uid}/capas/{id do livro}` | imagem enviada | Só a própria pessoa | Só a própria pessoa |
+| `usuarios/{uid}/capas/{id da imagem}` | imagem enviada | Só a própria pessoa | Só a própria pessoa |
 | `usuarios/{uid}/ajustes/{parte}` | quatro documentos: `aparencia`, `metas`, `listas`, `citacoes` | Só a própria pessoa | Só a própria pessoa |
 | `resumos/{email}` | total de livros, concluídos por ano, itens a revisar, último acesso | A própria pessoa e o administrador | Só a própria pessoa |
 
 - O `{email}` é sempre em minúsculas; o `{uid}` é o identificador que o Google dá a cada conta.
-- Em `capa`, o livro guarda vazio, um link `https://` ou `enviada`, quando a imagem está em `capas`.
+- Em `capa`, o livro guarda vazio, um link `https://` ou `enviada:` com o id da imagem em `capas`. Uma imagem nunca muda: trocar a capa cria outra e apaga a antiga.
 - O Firestore não aceita lista dentro de lista: em `aparencia`, `home` passa de `["pessoa", "inteira"]` para `{ bloco: "pessoa", largura: "inteira" }`.
 - As datas continuam como texto `AAAA-MM-DD`, para o fuso horário não mudar o dia.
 - As capas ficam fora do livro: a lista abre leve, e a imagem só é buscada quando aparece na tela.
@@ -61,7 +62,7 @@ Deixam de existir: senhas, links de convite, bloqueio por tentativas e a chave a
 
 **Privacidade:** pelo site, o administrador não vê os livros dos outros. Quem é dono do projeto no Firebase vê tudo pelo painel, como hoje acontece com o dono da planilha.
 
-**Consumo:** abrir o site do zero com 331 livros gasta cerca de 331 leituras, mais as capas que aparecerem. A cópia no aparelho reduz isso nas visitas seguintes.
+**Consumo:** abrir o site do zero com 331 livros gasta cerca de 331 leituras, mais as capas que aparecerem. Com 50 mil leituras por dia, cabem cerca de 150 aberturas.
 
 ## O que muda no código
 
@@ -83,14 +84,14 @@ Regras que continuam: livros são gravados na hora; Personalizar, metas e listas
 
 Cada etapa termina com algo que dá para conferir.
 
-1. **Projeto no Firebase** (dono do projeto): criado, com o banco e a entrada com Google respondendo. Configuração em `src/dados/configuracao.js`. Falta publicar o site de teste.
+1. **Projeto no Firebase** (dono do projeto): criado, com o banco e a entrada com Google respondendo. Configuração em `src/dados/configuracao.js`. Falta publicar o site de teste, com `npm run publicar`.
    *Pronto quando:* o site de teste abre no endereço novo.
-2. **Banco e regras** (pronta, falta publicar no projeto): `firestore.rules`, `firestore.indexes.json` e `testes/regras.test.js`.
+2. **Banco e regras** (pronta; `npm run publicar` envia as regras ao projeto): `firestore.rules`, `firestore.indexes.json` e `testes/regras.test.js`.
    *Pronto quando:* os testes provam que uma pessoa não lê nem grava os dados de outra, que o administrador não lê livros e que suspensos e não cadastrados não entram.
 3. **Base do código** (pronta): Vite e divisão do `app.js`, sem mudar nenhuma tela. Ainda usa a planilha.
    *Pronto quando:* as telas estão iguais às atuais no computador e no celular.
-4. **Entrada e dados:** Google, livros, capas, ajustes e uso sem internet.
-   *Pronto quando:* uma mudança feita em um aparelho aparece no outro, e uma feita sem internet chega depois.
+4. **Entrada e dados** (pronta no emulador, falta conferir com uma conta real): Google, livros, capas, ajustes e livros excluídos.
+   *Pronto quando:* uma mudança feita em um aparelho aparece no outro.
 5. **Administração:** liberar, suspender e excluir acessos; números por leitor.
 6. **Importação:** cada leitor importa os próprios livros. A Emilia entra com o Google dela, abre uma tela temporária e informa o usuário e a senha antigos; o site lê a planilha pelo script atual e grava no planner dela. O administrador não precisa da senha dela. Os livros não passam pelo repositório, e a planilha não é alterada.
    *Pronto quando:* total de livros, total por ano, metas, citações e capas batem com a planilha.
@@ -106,10 +107,12 @@ Cada etapa termina com algo que dá para conferir.
 | `npm run dev` | Abre o site no computador e atualiza a cada mudança |
 | `npm run build` | Monta o site em `dist/` |
 | `npm run testar:regras` | Testa as regras do banco |
+| `npm run testar:telas` | Testa o site com dois aparelhos simulados; na primeira vez, rodar antes `npx playwright install chromium` |
+| `npm run publicar` | Monta e publica o site e as regras no projeto real; pede antes `npx firebase login` |
 
 Em `src/`: `main.js` é a partida; `navegacao.js` escolhe a tela; `telas/` tem uma tela por arquivo; `acoes.js` responde aos toques; `dados/` fala com o banco.
 
-## Testar as regras
+## Rodar os testes
 
 Precisa de Node 24 e Java 25. Tudo roda no computador, com dados fictícios, sem acessar o projeto real.
 
@@ -136,7 +139,7 @@ Os nomes no painel podem mudar um pouco.
 | Risco | Cuidado |
 |---|---|
 | Uma regra errada expõe dados | Testes automáticos antes de cada publicação |
-| O limite diário acaba | Cópia no aparelho e capas separadas; o serviço volta quando a cota renova |
+| O limite diário acaba | Capas separadas, buscadas só quando aparecem; o serviço volta quando a cota renova |
 | Perda de dados sem cópia automática | Exportar meus dados, lixeira e a planilha guardada |
 | O site antigo e o novo recebem livros ao mesmo tempo | Importar no dia da troca e fechar o antigo para gravações |
 | E-mail cadastrado diferente do usado no Google | A tela de recusa mostra o e-mail exato |

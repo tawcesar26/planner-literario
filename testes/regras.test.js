@@ -151,20 +151,20 @@ describe('acessos', () => {
 describe('livros', () => {
   const gravar = (m) => setDoc(doc(entrar('ana'), 'usuarios', 'ana', 'livros', 'novo'), livro(m));
   test('aceita o que o site grava', async () => {
-    for (const m of [{}, { termino: '', nota: 0 }, { termino: '2026-12-01' }, { nota: 5 }, { nota: 0.5 }, { capa: 'https://covers.openlibrary.org/b/id/1-L.jpg?default=false' }, { capa: 'enviada' }, { autor: '', genero: '', formato: '' }, { excluidoEm: agora() }, { titulo: '1984' }]) await assertSucceeds(gravar(m));
+    for (const m of [{}, { termino: '', nota: 0 }, { termino: '2026-12-01' }, { nota: 5 }, { nota: 0.5 }, { capa: 'https://covers.openlibrary.org/b/id/1-L.jpg?default=false' }, { capa: 'enviada:Ab12' }, { autor: '', genero: '', formato: '' }, { excluidoEm: agora() }, { titulo: '1984' }]) await assertSucceeds(gravar(m));
   });
   test('recusa datas erradas, como o ano com 5 dígitos', async () => {
     for (const m of [{ inicio: '20244-05-01', termino: '' }, { termino: '20266-01-01' }, { inicio: '0202-05-01' }, { inicio: '' }, { inicio: '2026-13-01', termino: '' }, { inicio: '2026-12-32', termino: '' }, { inicio: '01/12/2026', termino: '' }, { termino: '2026-11-30' }, { termino: null }]) await assertFails(gravar(m));
   });
   test('recusa os outros campos inválidos', async () => {
-    for (const m of [{ titulo: '' }, { titulo: 'x'.repeat(501) }, { titulo: 1984 }, { nota: 5.5 }, { nota: -1 }, { nota: 4.2 }, { nota: '5' }, { favorito: 'Sim' }, { capa: 'http://exemplo.com/a.jpg' }, { capa: 'javascript:alert(1)' }, { capa: PNG }, { atualizadoEm: ANTES }, { excluidoEm: 'ontem' }, { extra: 1 }]) await assertFails(gravar(m));
+    for (const m of [{ titulo: '' }, { titulo: 'x'.repeat(501) }, { titulo: 1984 }, { nota: 5.5 }, { nota: -1 }, { nota: 4.2 }, { nota: '5' }, { favorito: 'Sim' }, { capa: 'http://exemplo.com/a.jpg' }, { capa: 'javascript:alert(1)' }, { capa: PNG }, { capa: 'enviada' }, { capa: 'enviada:../x' }, { atualizadoEm: ANTES }, { excluidoEm: 'ontem' }, { extra: 1 }]) await assertFails(gravar(m));
     await assertFails(setDoc(doc(entrar('ana'), 'usuarios', 'ana', 'livros', 'novo'), sem(livro(), 'autor')));
     await assertFails(updateDoc(doc(entrar('ana'), 'usuarios', 'ana', 'livros', 'l1'), { nota: 9, atualizadoEm: agora() }));
   });
   test('importa muitos livros e capas de uma vez', async () => {
     const db = entrar('ana'), lote = writeBatch(db);
     for (let i = 0; i < 200; i++) {
-      lote.set(doc(db, 'usuarios', 'ana', 'livros', `i${i}`), livro({ capa: 'enviada' }));
+      lote.set(doc(db, 'usuarios', 'ana', 'livros', `i${i}`), livro({ capa: `enviada:i${i}` }));
       lote.set(doc(db, 'usuarios', 'ana', 'capas', `i${i}`), { imagem: PNG, atualizadoEm: agora() });
     }
     await assertSucceeds(lote.commit());

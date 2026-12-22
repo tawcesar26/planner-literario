@@ -4,12 +4,11 @@ import { MODELOS } from './blocos.js';
 import { passadosEmBranco } from './calculos.js';
 import { Conta } from './conta.js';
 import { estado, ui } from './dados/estado.js';
-import { Planilha } from './dados/planilha.js';
+import { Banco } from './dados/banco.js';
 import { abrir, achar, fim, lerImagem, terminar, usarAchado } from './formulario.js';
-import { cabecalho, desenhar, mostrarPagina, rota } from './navegacao.js';
-import { Admin } from './telas/admin.js';
+import { cabecalho, desenhar, rota } from './navegacao.js';
 import { buscar } from './telas/estante.js';
-import { $, janela, tela } from './util.js';
+import { $, avisar, janela, tela } from './util.js';
 
 function mover(id, passo) {
   const h = estado.config.home, i = h.findIndex(([b]) => b === id);
@@ -18,7 +17,7 @@ function mover(id, passo) {
 const ACOES = {
   achar, usarAchado: (d) => usarAchado(ui.achados[d.id]),
   novo: () => abrir(), editar: (d) => abrir(d.id), fechar: () => { janela.close(); fim.close(); }, terminei: (d) => terminar(d.id),
-  excluir: () => { if (confirm('Excluir este livro?')) { estado.livros = estado.livros.filter((l) => l.id !== ui.editando); Planilha.excluirLivro(ui.editando); janela.close(); desenhar(); } },
+  excluir: () => { if (confirm('Excluir este livro?')) { estado.livros = estado.livros.filter((l) => l.id !== ui.editando); Banco.excluirLivro(ui.editando); janela.close(); desenhar(); avisar('Livro excluído. Dá para recuperar em Conta.'); } },
   mes: (d) => { ui.mes = Number(d.id); if (ui.mes >= 0) ui.ultimoMes = ui.mes; desenhar(); tela.querySelector('summary')?.focus(); },
   limparBusca: () => { ui.busca = ''; desenhar(); $('#busca').focus(); },
   escopo: (d) => { ui.mes = d.id === 'ano' ? -1 : ui.ultimoMes; desenhar(); },
@@ -39,11 +38,10 @@ const ACOES = {
   outra: () => { ui.pulo++; desenhar(); },
   removerCitacao: (d) => { estado.citacoes.splice(Number(d.id), 1); desenhar(); },
   editarHome: () => { ui.editarHome = !ui.editarHome; desenhar(); },
-  irPlanilha: () => { ui.secao = 'planilha'; if (rota() === 'personalizar') desenhar(); else location.hash = '#/personalizar'; },
-  adm: (d) => Admin.acao(d), conta: (d) => Conta.acao(d),
-  salvarTudo: () => Planilha.salvar(), descartarTudo: () => Planilha.descartar(),
-  atualizar: () => Planilha.atualizar(),
-  tentar: () => { Planilha.atualizar(); desenhar(); }, abrirCopia: () => mostrarPagina(),
+  irConta: () => { ui.secao = 'conta'; if (rota() === 'personalizar') desenhar(); else location.hash = '#/personalizar'; },
+  conta: (d) => Conta.acao(d),
+  salvarTudo: () => Banco.salvar(), descartarTudo: () => Banco.descartar(),
+  tentar: () => location.reload(),
   semMetaPassados: () => { estado.config.semMeta.push(...passadosEmBranco()); desenhar(); },
   irMetas: () => { ui.secao = 'planner'; location.hash = '#/personalizar'; },
   irEditar: () => { ui.editarHome = true; location.hash = '#/painel'; },
@@ -65,7 +63,6 @@ tela.addEventListener('input', (e) => {
 });
 tela.addEventListener('submit', (e) => {
   e.preventDefault();
-  if (['form-entrar', 'form-senha'].includes(e.target.id)) return Conta.enviar(e.target);
   if (e.target.matches('.nova-citacao')) {
     const texto = e.target.texto.value.trim();
     if (texto) { estado.citacoes.push({ texto, fonte: e.target.fonte.value.trim() }); desenhar(); }

@@ -32,7 +32,7 @@ export function personalizar() {
       <p class="dica depois">Um ano em branco usa a meta do ano anterior. Marque “Sem meta” nos anos que não tiveram uma.</p>${passadosEmBranco().length > 1 ? `<button class="ligacao" type="button" data-acao="semMetaPassados">Marcar “Sem meta” nos ${passadosEmBranco().length} anos passados em branco</button>` : ''}</section>
       <section class="dois">${lista('generos', 'Gêneros', 'Novo gênero')}${lista('formatos', 'Formatos', 'Novo formato')}</section>
       <section><div class="cartao"><h2>Nome do planner</h2><div class="campos uma"><label><input data-config="nome" aria-label="Nome do planner" value="${esc(c.nome)}" maxlength="40"></label></div><p class="dica depois">Aparece abaixo do seu nome, na página inicial.</p></div></section>`],
-    planilha: ['Conta', () => Conta.secao()],
+    conta: ['Conta', () => Conta.secao()],
   };
   return `${cabeca('Personalizar', 'Deixe o planner com a sua cara')}
   <div class="abas" role="group" aria-label="Seções">${Object.entries(SECOES).map(([k, [nome]]) => `<button type="button" data-acao="secao" data-id="${k}" aria-pressed="${ui.secao === k}">${nome}</button>`).join('')}</div>

@@ -10,7 +10,7 @@ export const Busca = (() => {
     if (!r.ok) throw new Error(r.status);
     return r.json();
   };
-  // Só o endereço da capa vai para a planilha. "default=false" faz uma capa que sumiu dar erro, e aí entra a inicial do título.
+  // Só o endereço da capa vai para o banco. "default=false" faz uma capa que sumiu dar erro, e aí entra a inicial do título.
   const linkCapa = (id, tamanho) => (id > 0 ? `https://covers.openlibrary.org/b/id/${id}-${tamanho}.jpg?default=false` : '');
 
   function isbn13(t) {

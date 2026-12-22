@@ -2,41 +2,44 @@
 import { aplicarCores } from './aparencia.js';
 import { Conta } from './conta.js';
 import { estado, ui } from './dados/estado.js';
-import { Planilha } from './dados/planilha.js';
-import { Admin } from './telas/admin.js';
+import { Banco } from './dados/banco.js';
+import { admin } from './telas/admin.js';
 import { estante } from './telas/estante.js';
 import { estatisticas } from './telas/estatisticas.js';
 import { painel } from './telas/painel.js';
 import { personalizar } from './telas/personalizar.js';
 import { $, tela } from './util.js';
 
-const ROTAS = { painel: [painel, 'Início'], estante: [estante, 'Estante'], estatisticas: [estatisticas, 'Estatísticas'], personalizar: [personalizar, 'Personalizar'], admin: [() => Admin.tela(), 'Administração'], entrar: [() => Conta.entrada(), 'Entrar'] };
-// Sem conta, só existe a entrada. O administrador só tem a administração, e quem não é administrador não chega nela.
-// O script confere isso de novo a cada pedido.
+const ROTAS = { painel: [painel, 'Início'], estante: [estante, 'Estante'], estatisticas: [estatisticas, 'Estatísticas'], personalizar: [personalizar, 'Personalizar'], admin: [admin, 'Administração'], entrar: [() => Conta.entrada(), 'Entrar'] };
+// Sem conta liberada, só existe a entrada. Só o administrador abre a administração; sem planner próprio, é tudo o que ele vê.
+// Esconder a tela não é proteção: as regras do banco conferem cada pedido.
 export const rota = () => {
-  if (!Planilha.conta()) return 'entrar';
-  const r = location.hash.replace('#/', '').split('/')[0], admin = Planilha.conta().papel === 'admin';
-  if (admin) return r === 'entrar' ? r : 'admin';
-  return Object.hasOwn(ROTAS, r) && r !== 'admin' ? r : 'painel';
+  const c = Banco.conta(), r = location.hash.replace('#/', '').split('/')[0];
+  if (!c) return 'entrar';
+  if (!c.temPlanner || (r === 'admin' && c.papel === 'admin')) return 'admin';
+  return Object.hasOwn(ROTAS, r) && !['admin', 'entrar'].includes(r) ? r : 'painel';
 };
 export function cabecalho() {
-  const c = estado.config;
-  document.documentElement.dataset.tema = c.tema; aplicarCores(c.cores);
-  document.documentElement.dataset.fonte = c.fonte; document.documentElement.dataset.cantos = c.cantos;
-  document.body.dataset.rota = rota();
-  Planilha.observar();
-  if (Planilha.conta() && !ui.abrindo && !ui.carregando && $('#barra-salvar').hidden) localStorage.setItem('bookie-aparencia', JSON.stringify({ tema: c.tema, fonte: c.fonte, estilo: document.documentElement.style.cssText }));
+  const c = estado.config, conta = Banco.conta();
+  // Na abertura, ficam as cores da última visita, pintadas pelo index.html.
+  if (Banco.fase() !== 'abrindo') {
+    document.documentElement.dataset.tema = c.tema; aplicarCores(c.cores);
+    document.documentElement.dataset.fonte = c.fonte; document.documentElement.dataset.cantos = c.cantos;
+  }
+  document.body.dataset.rota = rota(); document.body.classList.toggle('sem-planner', !conta?.temPlanner);
+  $('#menu-admin').hidden = conta?.papel !== 'admin';
+  Banco.observar();
+  if (Banco.fase() === 'pronto' && conta.temPlanner && $('#barra-salvar').hidden) localStorage.setItem('bookie-aparencia', JSON.stringify({ tema: c.tema, fonte: c.fonte, estilo: document.documentElement.style.cssText }));
   document.title = `${ROTAS[rota()][1]} · Bookie`;
 }
 export function desenhar() {
   const foco = tela.contains(document.activeElement) ? document.activeElement.dataset : null;
   const rolagem = $('.abas')?.scrollLeft;
-  cabecalho();
-  // Enquanto os dados da planilha não chegam, só a abertura aparece: nada de mostrar dados antigos e trocar depois.
-  const semDados = ui.carregando && !['personalizar', 'entrar'].includes(rota()), falhou = $('#situacao').dataset.estado === 'erro';
-  const espera = ui.abrindo || (semDados && !falhou);
+  ui.adiado = false; cabecalho();
+  // Enquanto os dados não chegam, só a abertura aparece: nada de mostrar dados antigos e trocar depois.
+  const espera = Banco.fase() === 'abrindo';
   $('#abertura').classList.toggle('fora', !espera); $('.topo').inert = espera;
-  tela.innerHTML = espera ? '' : semDados ? '<div class="nada" role="alert"><h2>Não consegui buscar suas leituras</h2><div class="linha"><button class="botao" type="button" data-acao="tentar">Tentar de novo</button><button class="botao claro" type="button" data-acao="irPlanilha">Ver conexão</button></div></div>' : ROTAS[rota()][0]();
+  tela.innerHTML = espera ? '' : Banco.fase() === 'semContato' ? '<div class="nada" role="alert"><h2>Não consegui buscar suas leituras</h2><p class="suave">Confira a internet deste aparelho.</p><button class="botao" type="button" data-acao="tentar">Tentar de novo</button></div>' : ROTAS[rota()][0]();
   document.querySelectorAll('.menu a').forEach((a) => (a.hash === `#/${rota()}` ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current')));
   if (rolagem) $('.abas') && ($('.abas').scrollLeft = rolagem);
   // A aba aberta fica sempre inteira à vista, mesmo quando as abas não cabem na tela.
@@ -44,5 +47,11 @@ export function desenhar() {
   if (aba) { const r = aba.getBoundingClientRect(), q = abas.getBoundingClientRect(); if (r.right > q.right - 32 || r.left < q.left + 32) abas.scrollLeft += r.left - q.left - (q.width - r.width) / 2; }
   if (foco?.acao) [...tela.querySelectorAll('[data-acao]')].find((e) => e.dataset.acao === foco.acao && e.dataset.id === foco.id)?.focus({ preventScroll: true });
 }
-// Abertura: espera a planilha. Sem resposta, mostra a cópia deste aparelho; se demorar, a pessoa pode abrir a cópia.
-export function mostrarPagina() { if (!ui.abrindo) return; ui.abrindo = false; $('#demora').hidden = true; desenhar(); }
+// Novidades de outro aparelho não podem apagar o que a pessoa está digitando ou arrastando: a tela espera ela terminar.
+const ocupada = () => ui.escolhendo || !!tela.querySelector('.arrastando') || (tela.contains(document.activeElement) && document.activeElement.matches('textarea, input:not([type="checkbox"])')) || [...tela.querySelectorAll('form [name]')].some((e) => e.value);
+export function redesenhar() { if (ocupada()) { ui.adiado = true; Banco.observar(); } else desenhar(); }
+const liberar = () => setTimeout(() => { if (ui.adiado) redesenhar(); });
+tela.addEventListener('focusout', liberar);
+// Enquanto a janela de escolher arquivo está aberta, trocar a tela faria a escolha se perder.
+tela.addEventListener('click', (e) => { if (e.target.type === 'file') ui.escolhendo = true; });
+['change', 'cancel'].forEach((ev) => tela.addEventListener(ev, (e) => { if (e.target.type === 'file') { ui.escolhendo = false; liberar(); } }));
