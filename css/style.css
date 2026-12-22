@@ -75,7 +75,7 @@ a.botao { text-decoration:none; }
 .botao.claro { background:var(--faixa); color:var(--cor); }
 .botao.claro:hover { filter:brightness(.97); }
 label.botao:focus-within, .enviar:focus-within { outline:2px solid var(--cor); outline-offset:2px; }
-.botao.perigo { background:none; color:var(--cor); text-decoration:underline; margin-right:auto; padding-inline:4px; }
+.botao.perigo { min-width:44px; background:none; color:var(--cor); text-decoration:underline; margin-right:auto; padding-inline:4px; }
 .cartao { background:var(--papel); border-radius:20px; padding:24px; min-width:0; }
 .faixa { background:var(--faixa); border-radius:20px; padding:28px; min-width:0; }
 .dois { display:grid; grid-template-columns:repeat(2, minmax(0,1fr)); gap:20px; }
@@ -165,7 +165,7 @@ tbody td { border-top:1px solid var(--borda); }
 .barras li { display:grid; grid-template-columns:1fr auto; gap:5px 12px; }
 .barras i { grid-column:1/-1; height:8px; border-radius:99px; background:var(--faixa); overflow:hidden; }
 .barras i b { display:block; height:100%; border-radius:99px; background:var(--cor); }
-.linhas { display:block; width:100%; min-width:620px; }
+.linhas { display:block; width:100%; }
 .linhas text { font-size:12px; fill:var(--suave); }
 .linhas .guia { stroke:var(--borda); }
 .linhas polyline { fill:none; stroke-width:2.5; stroke-linejoin:round; }
@@ -195,7 +195,7 @@ tbody td { border-top:1px solid var(--borda); }
 .ferramentas button { min-width:44px; min-height:44px; text-align:center; font-weight:600; font-size:18px; border-radius:12px; color:var(--cor); }
 .ferramentas button:hover:not(:disabled) { background:var(--faixa); }
 .ferramentas .largura { font-size:13px; padding:0 10px; min-width:66px; }
-.atual { display:flex; gap:22px; align-items:center; width:100%; }
+.atual { display:flex; gap:22px; align-items:flex-start; width:100%; }
 .atual .capa { width:104px; flex:none; }
 .sobre-livro { display:grid; gap:4px; min-width:0; color:var(--suave); }
 .atual strong { font:600 24px/1.2 var(--titulo); color:var(--tinta); }
@@ -205,7 +205,7 @@ tbody td { border-top:1px solid var(--borda); }
 .abrir { flex:none; border-radius:10px; }
 .outros { list-style:none; margin:0; padding:0; }
 .outros li { display:flex; align-items:center; justify-content:space-between; gap:12px; padding-top:12px; margin-top:12px; border-top:1px solid var(--borda); }
-.atual.sem { flex-direction:column; justify-content:center; text-align:center; min-height:200px; }
+.atual.sem { flex-direction:column; align-items:center; justify-content:center; text-align:center; min-height:200px; }
 .metas { display:grid; align-content:center; gap:12px; }
 .metas h2 { margin:0; }
 .metas .botao { justify-self:start; }
@@ -216,6 +216,7 @@ tbody td { border-top:1px solid var(--borda); }
 .relogio h2 { margin:0 0 4px; }
 .pessoa { display:flex; align-items:center; gap:18px; }
 .pessoa img { width:64px; height:64px; border-radius:50%; object-fit:cover; background:var(--faixa); flex:none; }
+.pessoa .botao { margin-left:auto; flex:none; }
 .pessoa div { min-width:0; overflow-wrap:anywhere; }
 .pessoa h2 { margin:0 0 2px; font-size:24px; }
 .companhia { display:flex; align-items:center; gap:24px; }
@@ -243,7 +244,9 @@ tbody td { border-top:1px solid var(--borda); }
 .modelos button, .mascotes button, .enviar, .temas button { border:2px solid var(--borda); border-radius:16px; padding:12px; display:grid; gap:4px; align-content:start; }
 .modelos button:hover, .mascotes button:hover, .temas button:hover { border-color:var(--suave); }
 :is(.modelos, .mascotes, .temas) button[aria-pressed="true"] { border-color:var(--cor); }
-.modelos [aria-pressed="true"] strong::after, .mascotes [aria-pressed="true"] span::after, .temas [aria-pressed="true"] span::after { content:" ✓"; }
+.modelos [aria-pressed="true"] strong::after, .mascotes [aria-pressed="true"] span::after { content:" ✓"; }
+.temas button { position:relative; }
+.temas [aria-pressed="true"]::after { content:"✓"; position:absolute; top:18px; right:18px; width:22px; height:22px; border-radius:50%; background:var(--papel); color:var(--cor); font:700 13px/22px Inter, system-ui, sans-serif; text-align:center; }
 .modelos strong { font-weight:600; }
 .miniatura { display:grid; grid-template-columns:1fr 1fr; gap:4px; height:84px; margin-bottom:6px; }
 .miniatura i { background:var(--faixa); border-radius:4px; }
@@ -316,6 +319,7 @@ textarea { resize:vertical; }
 .nova-citacao { align-items:end; }
 .nova-citacao .botao { justify-self:start; }
 .dica { font-size:13px; color:var(--suave); }
+.dica + .ligacao { margin-top:8px; }
 fieldset { border:0; margin:0; padding:0; }
 legend { font-size:14px; font-weight:500; padding:0; }
 
@@ -364,6 +368,19 @@ dialog::backdrop { background:rgb(30 15 25 / .45); }
   .menu a { flex:1; display:grid; justify-items:center; gap:2px; font-size:12px; padding:6px 2px; border:0; }
   .menu .icone { display:block; width:24px; height:24px; }
   main { padding-bottom:110px; }
+  /* Toque: áreas de pelo menos 44px e campos de 16px, para o iPhone não ampliar a página ao digitar. */
+  .alternar { padding:2px; }
+  .alternar button { min-height:44px; }
+  .ligacao { min-height:44px; }
+  .etiqueta.grande button { width:44px; height:44px; margin-right:-4px; }
+  summary { min-height:44px; align-content:center; }
+  td .ligacao { min-height:28px; position:relative; }
+  td .ligacao::after { content:""; position:absolute; inset:-8px 0; }
+  .marcar { min-height:44px; }
+  .ano, .busca input { font-size:16px !important; }
+  .busca { flex:1 1 230px; }
+  .atual strong { font-size:21px; }
+  .indicador strong { font-size:22px; }
   .aviso { bottom:96px; }
   .barra-salvar { bottom:calc(80px + env(safe-area-inset-bottom)); }
   body:has(.barra-salvar:not([hidden])) main { padding-bottom:180px; }
@@ -381,8 +398,8 @@ dialog::backdrop { background:rgb(30 15 25 / .45); }
   .topo, main { width:calc(100% - 32px); }
   .topo { padding:14px 0; }
   .marca .logo { height:48px; }
-  .topo { gap:12px; }
-  .situacao-planilha { min-width:32px; justify-content:center; white-space:normal; text-align:right; line-height:1.2; }
+  .topo { gap:6px; }
+  .situacao-planilha { min-width:44px; justify-content:center; white-space:normal; text-align:right; line-height:1.2; }
   .situacao-planilha:not([data-estado="erro"]) span { display:none; }
   .situacao-planilha { font-size:12px; max-width:120px; }
   .situacao-planilha[data-estado="erro"] span { width:min-content; min-width:64px; }
@@ -400,7 +417,6 @@ dialog::backdrop { background:rgb(30 15 25 / .45); }
   .capa { font-size:42px; }
   .resumo { grid-template-columns:repeat(2, minmax(0,1fr)); gap:18px; }
   .indicador + .indicador { border:0; padding:0; }
-  .indicador strong { font-size:22px; }
   .colunas .rotulo { font-size:0; }
   .colunas .rotulo b { font-size:12px; }
   .relogio, .companhia { gap:18px; }
@@ -420,7 +436,6 @@ dialog::backdrop { background:rgb(30 15 25 / .45); }
   .menu-periodo { left:-44px; }
   .cabeca .controles { width:100%; }
   .busca { width:100%; }
-  .busca input { font-size:16px !important; }
 
   /* A tabela vira lista: livro e nota em cima, autor e término embaixo. */
   thead { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); }
@@ -447,6 +462,45 @@ dialog::backdrop { background:rgb(30 15 25 / .45); }
   .campo-capa { grid-template-columns:56px auto; align-items:center; justify-content:start; }
   .campo-capa .capa { font-size:26px; }
   .campos { gap:14px 12px; }
-  .janela-corpo input[type=date] { padding-inline:8px; font-size:14px; }
+  .janela-corpo input[type=date] { padding-inline:8px 4px; }
+  .janela-corpo select { padding-inline:4px 0; }
+  .pessoa { gap:14px; }
+  .pessoa img { width:56px; height:56px; }
+  .pessoa h2 { font-size:22px; }
+  .pessoa .botao { padding-inline:16px; }
+  .periodo h1.com-mes { font-size:clamp(20px, 6.4vw, 28px); white-space:nowrap; }
+  .temas button { padding:10px; }
+  .temas span { font-size:14px; }
   .janela-pe .botao { padding-inline:14px; }
+}
+/* Resumo do ano em meia largura: dois números por linha, para as palavras não quebrarem. */
+@container (max-width:560px) {
+  .resumo { grid-template-columns:repeat(2, minmax(0,1fr)); }
+  .indicador + .indicador { border:0; padding:0; }
+}
+/* Celular deitado: topo e menu mais baixos, para sobrar tela para os livros. */
+@media (max-width:900px) and (max-height:480px) {
+  .topo { padding:8px 0; }
+  .marca .logo { height:44px; }
+  main { padding-bottom:76px; }
+  .menu { padding-block:0 env(safe-area-inset-bottom); }
+  .menu a { display:flex; justify-content:center; align-items:center; gap:8px; min-height:46px; }
+  .barra-salvar { bottom:calc(56px + env(safe-area-inset-bottom)); }
+}
+/* Celulares bem estreitos. */
+@media (max-width:359px) {
+  .janela-corpo .campos, .temas { grid-template-columns:repeat(2, minmax(0,1fr)); }
+  .janela-corpo .campos > * { grid-column:1/-1; }
+  .janela-pe { gap:6px; }
+  .janela-pe .botao { padding-inline:10px; }
+  .pessoa { gap:12px; }
+  .pessoa img { width:48px; height:48px; }
+  .pessoa h2 { font-size:20px; }
+  .alternar button { padding-inline:11px; }
+  .periodo { gap:0; }
+  .periodo summary { padding-inline:4px; gap:4px; }
+  .notas { flex-wrap:wrap; }
+  .companhia { flex-direction:column; }
+  .companhia p::before { display:none; }
+  .pessoas .etiqueta { grid-column:2; grid-row:3; }
 }

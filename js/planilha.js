@@ -183,6 +183,7 @@ const Planilha = (() => {
   async function desconectar() {
     const n = fila.length + (rascunho() ? 1 : 0);
     if (!confirm(n ? 'Há mudanças que ainda não foram salvas na planilha e serão perdidas. Sair mesmo assim?' : 'Sair neste aparelho? Seus livros continuam na planilha.')) return;
+    avisar('Saindo…');
     if (conexao.acesso) await chamar({ acao: 'sair' }).catch(() => {});
     localStorage.removeItem(GUARDADO); fila = []; ultima = null; await limpar();
     location.hash = '#/entrar'; location.reload();

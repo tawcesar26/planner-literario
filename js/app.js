@@ -130,7 +130,7 @@ function calendario() {
   return `<h2>${MESES[m]}</h2><div class="calendario" style="${corMes(m)}" role="img" aria-label="${plural(n, 'dia', 'dias')} com leitura em ${MESES[m].toLowerCase()}">${['D', 'S', 'T', 'Q', 'Q', 'S', 'S'].map((x) => `<b>${x}</b>`).join('')}${lista.map((d) => `<span class="${lido(iso(d)) ? 'lido' : ''} ${iso(d) === hoje ? 'hoje' : ''}" ${d === 1 ? `style="grid-column:${new Date(a, m, 1).getDay() + 1}"` : ''}>${d}</span>`).join('')}</div><p class="suave">${plural(n, 'dia', 'dias')} com leitura em andamento</p>`;
 }
 const BLOCOS = {
-  pessoa: ['Seu nome', () => `<div class="cartao pessoa"><img src="${esc(estado.config.mascote)}" alt=""><div><h2>Olá, ${esc(Planilha.conta().nome || 'leitor')}!</h2><p class="suave">${esc(estado.config.nome)}</p></div></div>`],
+  pessoa: ['Seu nome', () => `<div class="cartao pessoa"><img src="${esc(estado.config.mascote)}" alt=""><div><h2>Olá, ${esc(Planilha.conta().nome || 'leitor')}!</h2><p class="suave">${esc(estado.config.nome)}</p></div><button class="botao claro" type="button" data-acao="conta" data-faz="sair">Sair</button></div>`],
   relogio: ['Relógio', () => {
     const h = new Date().getHours();
     return `<div class="cartao relogio"><strong id="hora">${hora()}</strong><div><h2>${h < 5 || h >= 18 ? 'Boa noite' : h < 12 ? 'Bom dia' : 'Boa tarde'}</h2><p class="suave">${new Date().toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric', month: 'long' })}</p></div></div>`;
@@ -242,11 +242,13 @@ function buscar(texto) {
   $('.cabeca').classList.toggle('buscando', !!texto.trim());
 }
 
+const larguraGrafico = () => (innerWidth <= 640 ? 340 : innerWidth <= 900 ? 700 : 960);
 function ritmo() {
   const { ano } = ui, meta = metaDe(ano), hoje = new Date();
   const ate = ano < hoje.getFullYear() ? 12 : ano > hoje.getFullYear() ? 0 : hoje.getMonth() + 1;
   let s = 0; const ac = porMes().map((n) => (s += n)), max = Math.max(meta, s, 1);
-  const L = 960, A = 240, x = (i) => 34 + i * ((L - 54) / 11), y = (v) => 205 - (v / max) * 185;
+  // Em telas menores o desenho é mais estreito, para o ano caber inteiro com letras legíveis.
+  const L = larguraGrafico(), A = 240, passo = (L - 54) / 11, x = (i) => 34 + i * passo, y = (v) => 205 - (v / max) * 185;
   const marcas = [...new Set([0, Math.round(max / 2), max])];
   const reais = ac.slice(0, ate);
   return `<div class="rolar"><svg class="linhas" viewBox="0 0 ${L} ${A}" role="img" aria-label="Livros acumulados: ${s}${meta ? ` de uma meta de ${meta}` : ''}">
@@ -254,7 +256,7 @@ function ritmo() {
     ${meta ? `<polyline class="alvo" points="${MESES.map((_, i) => `${x(i)},${y((meta * (i + 1)) / 12)}`).join(' ')}"/>` : ''}
     <polyline class="real" points="${reais.map((v, i) => `${x(i)},${y(v)}`).join(' ')}"/>
     ${reais.map((v, i) => `<circle cx="${x(i)}" cy="${y(v)}" r="4"/>`).join('')}
-    ${MESES.map((m, i) => `<text x="${x(i)}" y="230" text-anchor="middle">${m.slice(0, 3)}</text><rect x="${x(i) - 40}" y="0" width="80" height="${A}" data-dica="${m}: ${[i < ate && livros(ac[i]), meta && `ritmo da meta ${Math.round((meta * (i + 1)) / 12)}`].filter(Boolean).join(', ') || '–'}"/>`).join('')}
+    ${MESES.map((m, i) => `<text x="${x(i)}" y="230" text-anchor="middle">${m.slice(0, L < 400 ? 1 : 3)}</text><rect x="${x(i) - passo / 2}" y="0" width="${passo}" height="${A}" data-dica="${m}: ${[i < ate && livros(ac[i]), meta && `ritmo da meta ${Math.round((meta * (i + 1)) / 12)}`].filter(Boolean).join(', ') || '–'}"/>`).join('')}
   </svg></div><p class="legenda"><span><i></i>Lidos até o mês</span>${meta ? `<span><i class="tracejado"></i>Ritmo para a meta de ${meta}</span>` : ''}</p>`;
 }
 
@@ -336,8 +338,13 @@ function desenhar() {
   tela.innerHTML = ui.carregando && !['personalizar', 'entrar'].includes(rota()) ? '<div class="nada" role="status"><h2>Buscando suas leituras…</h2><button class="botao claro" type="button" data-acao="irPlanilha">Ver conexão</button></div>' : ROTAS[rota()][0]();
   document.querySelectorAll('.menu a').forEach((a) => (a.hash === `#/${rota()}` ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current')));
   if (rolagem) $('.abas') && ($('.abas').scrollLeft = rolagem);
+  // A aba aberta fica sempre inteira à vista, mesmo quando as abas não cabem na tela.
+  const abas = $('.abas'), aba = abas?.querySelector('[aria-pressed="true"]');
+  if (aba) { const r = aba.getBoundingClientRect(), q = abas.getBoundingClientRect(); if (r.right > q.right - 32 || r.left < q.left + 32) abas.scrollLeft += r.left - q.left - (q.width - r.width) / 2; }
   if (foco?.acao) [...tela.querySelectorAll('[data-acao]')].find((e) => e.dataset.acao === foco.acao && e.dataset.id === foco.id)?.focus({ preventScroll: true });
 }
+let larguraAntes = larguraGrafico();
+addEventListener('resize', () => { if (larguraAntes !== (larguraAntes = larguraGrafico()) && rota() === 'estatisticas') desenhar(); });
 addEventListener('hashchange', () => { ui.busca = ''; desenhar(); scrollTo(0, 0); tela.focus({ preventScroll: true }); });
 
 /* ---------- formulário ---------- */
