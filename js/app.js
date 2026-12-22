@@ -48,7 +48,6 @@ const contar = (ls, campo) => {
   return [...m].sort((a, b) => b[1] - a[1]);
 };
 const porMes = () => MESES.map((_, i) => lidos().filter((l) => mesDe(l.termino) === i).length);
-const seloExemplo = () => (estado.exemplo ? ' · dados de exemplo' : '');
 
 /* ---------- peças ---------- */
 const icone = (d) => `<svg class="icone" viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`;
@@ -147,8 +146,7 @@ function painel() {
     <button type="button" class="largura" data-acao="largura" data-id="${id}" aria-label="Largura de ${BLOCOS[id][0]}: ${w}">${w === 'meia' ? 'Meia' : 'Inteira'}</button>
     <button type="button" data-acao="ocultar" data-id="${id}" aria-label="Ocultar ${BLOCOS[id][0]}">×</button></div>`;
   return `
-  ${cabeca('Minhas leituras', `${livros(concluidos().length)} desde ${Math.min(...anos())}${seloExemplo()}`, `${seletorAno()}<button class="botao ${ed ? '' : 'claro'}" type="button" data-acao="editarHome">${ed ? 'Concluir' : 'Editar página'}</button>`)}
-  ${Planilha.conectada() || ed ? '' : `<section class="cartao convite"><div><h2>Você está vendo um exemplo</h2><p class="suave">Nada aqui é salvo. Entre na sua conta para ver e guardar as suas leituras.</p></div><a class="botao" href="#/entrar">Entrar</a></section>`}
+  ${cabeca('Minhas leituras', `${livros(concluidos().length)} desde ${Math.min(...anos())}`, `${seletorAno()}<button class="botao ${ed ? '' : 'claro'}" type="button" data-acao="editarHome">${ed ? 'Concluir' : 'Editar página'}</button>`)}
   ${ed ? `<section class="cartao"><h2>Começar por um modelo</h2>${modelos()}
     <h2 class="depois">Blocos ocultos</h2>${fora.length ? `<div class="linha">${fora.map((k) => `<button class="botao claro" type="button" data-acao="mostrar" data-id="${k}">+ ${BLOCOS[k][0]}</button>`).join('')}</div>` : vazio('Todos os blocos já estão na página.')}</section>` : ''}
   <div class="blocos ${ed ? 'editando' : ''}">${home.map(([id, w], i) => `<section class="bloco ${w}" data-bloco="${id}" aria-label="${BLOCOS[id][0]}">${ed ? barra(id, w, i) : ''}<div class="conteudo" ${ed ? 'inert' : ''}>${BLOCOS[id][1]()}</div></section>`).join('') || vazio('Sua página está vazia. Toque em Editar página para escolher os blocos.')}</div>`;
@@ -180,7 +178,7 @@ function conteudoEstante() {
   const cheios = grupos.filter(([, ls]) => ls.length), rotular = termo || inteiro;
   const fim = lista.filter((l) => l.termino), abertos = lista.length - fim.length;
   const resumo = termo ? `${livros(lista.length)} em todos os anos`
-    : livros(fim.length) + (fim.some((l) => l.nota) ? ` · nota média ${media(fim)}` : '') + (abertos ? ` · ${abertos} em leitura` : '') + seloExemplo();
+    : livros(fim.length) + (fim.some((l) => l.nota) ? ` · nota média ${media(fim)}` : '') + (abertos ? ` · ${abertos} em leitura` : '');
   const linha = (l) => `<tr><td><button class="ligacao" type="button" data-acao="editar" data-id="${esc(l.id)}">${esc(l.titulo)}</button></td><td>${esc(l.autor)}</td><td>${dataCurta(l.inicio)}</td><td>${dataCurta(l.termino) || 'Em leitura'}</td><td>${esc(l.genero) || '–'}</td><td>${esc(l.formato) || '–'}</td><td>${l.termino ? estrelas(l.nota) : '–'}</td></tr>`;
   // O mês (ou o ano, na busca) aparece sobre o primeiro livro de cada grupo.
   const grade = () => `<div class="grade">${cheios.map(([nome, ls, m]) => ls.map((l, i) => cartaoLivro(l, rotular ? (i ? `<small>${m === undefined ? '' : nome}</small>` : nome) : undefined, m)).join('')).join('')}</div>`;
@@ -230,7 +228,7 @@ function estatisticas() {
   const favoritos = favoritosDe(ls);
   const rapido = ord[0], longo = ord[ord.length - 1];
   return `
-  ${cabeca('Estatísticas', `${livros(ls.length)} ${ls.length === 1 ? 'concluído' : 'concluídos'}${t ? ' em todos os anos' : ` em ${ui.ano}`}${seloExemplo()}`, seletorAno(true))}
+  ${cabeca('Estatísticas', `${livros(ls.length)} ${ls.length === 1 ? 'concluído' : 'concluídos'}${t ? ' em todos os anos' : ` em ${ui.ano}`}`, seletorAno(true))}
   <section class="cartao resumo" aria-label="Ritmo de leitura">
     ${indicador('Tempo médio por livro', ls.length ? plural(Math.round(ls.reduce((s, l) => s + dias(l), 0) / ls.length), 'dia', 'dias') : '–')}
     ${indicador('Leitura mais rápida', rapido ? plural(dias(rapido), 'dia', 'dias') : '–', rapido?.titulo)}
@@ -276,9 +274,11 @@ function personalizar() {
 
 /* ---------- navegação ---------- */
 const ROTAS = { painel: [painel, 'Início'], estante: [estante, 'Estante'], estatisticas: [estatisticas, 'Estatísticas'], personalizar: [personalizar, 'Personalizar'], admin: [() => Admin.tela(), 'Administração'], entrar: [() => Conta.entrada(), 'Entrar'] };
-// O administrador só tem a administração; quem não é administrador não chega nela. O script confere isso de novo a cada pedido.
+// Sem conta, só existe a entrada. O administrador só tem a administração, e quem não é administrador não chega nela.
+// O script confere isso de novo a cada pedido.
 const rota = () => {
-  const r = location.hash.replace('#/', '').split('/')[0], admin = Planilha.conta()?.papel === 'admin';
+  if (!Planilha.conta()) return 'entrar';
+  const r = location.hash.replace('#/', '').split('/')[0], admin = Planilha.conta().papel === 'admin';
   if (admin) return r === 'entrar' ? r : 'admin';
   return Object.hasOwn(ROTAS, r) && r !== 'admin' ? r : 'painel';
 };

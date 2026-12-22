@@ -59,12 +59,10 @@ const Conta = (() => {
       ${atual?.usuario ? `<p class="faixa-previa">Este aparelho está na conta de <strong>${esc(atual.nome)}</strong>.</p>` : ''}
       <form id="form-entrar" class="campos uma" novalidate>${campos}<p class="erro" id="erro-entrar" role="alert"></p><button class="botao">${!convite ? 'Entrar' : v.quem ? 'Salvar senha e entrar' : 'Continuar'}</button></form>
       <button class="ligacao" type="button" data-acao="conta" data-faz="${convite ? 'modoEntrar' : 'modoConvite'}">${convite ? 'Já tenho senha' : 'Tenho um convite'}</button>
-      ${convite ? '' : '<p class="dica">Esqueceu a senha? Peça um convite novo ao administrador.</p>'}
-      ${atual ? '' : '<button class="ligacao" type="button" data-acao="conta" data-faz="exemplo">Só conhecer o planner</button>'}</section>`;
+      ${convite ? '' : '<p class="dica">Esqueceu a senha? Peça um convite novo ao administrador.</p>'}</section>`;
   }
   const secao = () => {
     const c = Planilha.conta();
-    if (!c) return `<section class="cartao convite"><div><h2>Entre na sua conta</h2><p class="suave">Seus livros ficam salvos e aparecem em todos os seus aparelhos.</p></div><a class="botao" href="#/entrar">Entrar</a></section>`;
     if (!c.usuario) return `${Planilha.quadro('Planilha conectada')}
       <section class="cartao convite"><div><h2>Crie a sua senha</h2><p class="suave">Este aparelho ainda usa a chave antiga. Com o convite, você passa a entrar com usuário e senha.</p></div><button class="botao claro" type="button" data-acao="conta" data-faz="usarConvite">Usar convite</button></section>`;
     return `${Planilha.quadro(esc(c.nome), `Usuário: ${esc(c.usuario)}`)}
@@ -83,7 +81,9 @@ const Conta = (() => {
     const c = { url: url(), acesso: r.acesso, usuario: r.usuario, nome: r.nome, papel: r.papel };
     if (!await Planilha.assumir(c, r.principal)) { Planilha.pedir({ acao: 'sair' }, c).catch(() => {}); return desenhar(); }
     Object.assign(v, { modo: 'entrar', url: '', convite: '', quem: null });
-    location.hash = r.papel === 'admin' ? '#/admin' : '#/painel';
+    const destino = r.papel === 'admin' ? '#/admin' : '#/painel';
+    // Se o endereço já era esse, ele não muda e a tela precisa ser desenhada aqui.
+    if (location.hash === destino) desenhar(); else location.hash = destino;
   }
   async function entrar(f) {
     if (f.endereco) v.url = endereco(f.endereco.value);
@@ -123,7 +123,6 @@ const Conta = (() => {
   function acao({ faz }) {
     if (faz === 'modoEntrar' || faz === 'modoConvite') { v.modo = faz === 'modoEntrar' ? 'entrar' : 'convite'; v.quem = null; desenhar(); }
     else if (faz === 'usarConvite') { v.modo = 'convite'; v.quem = null; location.hash = '#/entrar'; }
-    else if (faz === 'exemplo') location.hash = '#/painel';
     else if (faz === 'copiarLink') copiar(link(), location.hostname === 'localhost' ? 'Copiado. Este link só abre neste computador até o site ser publicado.' : 'Link copiado.');
     else if (faz === 'sair') Planilha.desconectar();
   }

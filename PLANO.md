@@ -19,7 +19,7 @@ Site pessoal para registrar e acompanhar livros lidos, inspirado na planilha "PL
 | Estante | `#/estante` | Livros do ano todo (abre assim) ou de um mês, em grade ou tabela; setas e um menu único trocam mês e ano. Busca por título ou autor em todos os anos |
 | Estatísticas | `#/estatisticas` | Um ano ou todos: ritmo ou livros por ano, notas, formatos, autores e favoritos |
 | Personalizar | `#/personalizar` | Quatro seções: Página inicial, Mascote e citações, Aparência, Metas e listas |
-| Entrar | `#/entrar` | Usuário e senha; primeiro acesso pelo convite |
+| Entrar | `#/entrar` | Usuário e senha; primeiro acesso pelo convite. É a única tela para quem não entrou |
 | Administração | `#/admin` | Visão geral, Usuários, Atividade e Dados; só para administradores |
 | Novo livro / Editar | janela sobre a tela atual | Formulário do livro; "Estou lendo" esconde término e nota, "Já li" mostra |
 
@@ -122,9 +122,9 @@ Entrada e conta em `js/conta.js`, administração em `js/admin.js`, permissões 
 
 ## Etapas
 
-1. **Telas** (pronta): navegáveis, com dados de exemplo em memória.
+1. **Telas** (pronta).
 2. **Dados**: script (`planilha/Codigo.gs`) e ligação do site prontos. Instalado na conta do Google em 21/12/2026, seguindo `planilha/CONECTAR.md`.
 3. **Planilha atual** (pronta): 331 livros de 2020 a 2026 passados para `Planner Literário - nova.xlsx`, com as correções listadas na aba `Ajustes`. Já está no Google Drive.
 4. **Usuários e administração**: prontos e em uso desde 21/12/2026, com as contas `emilia` e `admin`.
-5. **Publicação** (pronta): https://tawcesar26.github.io/planner-literario/, publicado a cada envio para a branch `main`.
+5. **Publicação** (pronta): https://tawcesar26.github.io/planner-literario/, publicado a cada envio para a branch `main`. Ao mudar CSS ou JS, aumentar o `?v=` no `index.html`, para o navegador não usar arquivos antigos.
 6. **Depois, se fizer falta**: busca automática de capas, lista "quero ler".

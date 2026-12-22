@@ -63,7 +63,7 @@ const Planilha = (() => {
       return { ...l, inicio: termino && inicio > termino ? termino : inicio, termino, nota: Math.min(5, Math.max(0, Math.round(l.nota * 2) / 2 || 0)), capa: imagem(l.capa) };
     });
     estado.livros = lista.filter((l) => l.inicio); ignorados = lista.length - estado.livros.length;
-    estado.exemplo = false; estado.citacoes = d.citacoes; c.metas = d.metas;
+    estado.citacoes = d.citacoes; c.metas = d.metas;
     if (d.listas.generos.length) c.generos = d.listas.generos;
     if (d.listas.formatos.length) c.formatos = d.listas.formatos;
     c.nome = g.nome || 'Planner Literário'; c.fala = g.fala || '';
@@ -152,7 +152,7 @@ const Planilha = (() => {
       const d = await chamar({ acao: 'ler' });
       if (c !== conexao) return;
       if (marca === mudancas) {
-        const antes = JSON.stringify([estado.livros, partes()]);
+        const antes = !ui.carregando && JSON.stringify([estado.livros, partes()]); // vindo da espera, sempre desenha
         mesclar(d); lidoEm = Date.now(); endereco = d.endereco; ui.carregando = false; guardarCopia();
         if (antes !== JSON.stringify([estado.livros, partes()])) desenhar();
       }
@@ -170,7 +170,7 @@ const Planilha = (() => {
     conexao = nova; localStorage.setItem(GUARDADO, JSON.stringify(nova));
     if (!mesma) {
       fila = []; ultima = null; lidoEm = 0; endereco = ''; ignorados = 0; mudancas++;
-      Object.assign(estado, { livros: [], citacoes: [], exemplo: false, config: { ...structuredClone(PADRAO), metas: {} } });
+      Object.assign(estado, { livros: [], citacoes: [], config: structuredClone(PADRAO) });
       ui.carregando = nova.papel !== 'admin';
       await limpar();
     }
@@ -218,7 +218,6 @@ const Planilha = (() => {
 
   return {
     abrir, atualizar, desconectar, assumir, quadro, pedir: chamar, conta: () => conexao,
-    conectada: () => !!conexao,
     salvarLivro: (l) => conexao && enfileirar({ acao: 'salvarLivro', livro: { ...l } }),
     excluirLivro: (id) => conexao && enfileirar({ acao: 'excluirLivro', id }),
     // observar roda a cada mudança de tela e mostra a barra se houver algo por salvar.
