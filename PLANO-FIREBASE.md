@@ -99,7 +99,7 @@ Cada etapa termina com algo que dá para conferir.
    **Telas para várias pessoas** (pronta no emulador): menu da conta no topo; Metas e listas e Conta com telas próprias; primeiros passos para quem ainda não tem livros; favorito no formulário; Bookie como mascote inicial; uma faixa por mês na Estante.
 6. **Importação** (feita com os dados reais): cada leitor importa os próprios livros em **Trazer livros**. A Emilia entra com o Google dela e informa o usuário e a senha antigos; o site lê a planilha pelo script atual, mostra os totais, grava e compara o banco com o que veio. O administrador não precisa da senha dela. Os livros não passam pelo repositório e não mudam na planilha; o script só anota a entrada e completa ID que falte, como já fazia. Importar de novo atualiza, sem repetir. A mesma tela restaura um arquivo de Exportar meus dados.
    *Pronto quando:* total de livros, total por ano, metas, citações e capas batem com a planilha.
-7. **Troca:** importar de novo, para trazer o que entrou no site antigo desde a primeira vez. Trocar a página do site antigo (branch `main`) por um aviso com o endereço novo, o que também impede gravações por ele. Guardar a planilha como cópia por alguns meses.
+7. **Troca** (feita; a `main` tem só o aviso, e o site antigo completo está no commit `c14b0cb`): importar de novo, para trazer o que entrou no site antigo desde a primeira vez. Trocar a página do site antigo (branch `main`) por um aviso com o endereço novo, o que também impede gravações por ele. Guardar a planilha como cópia por alguns meses.
 
 ## Trabalhar no código
 
