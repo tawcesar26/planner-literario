@@ -6,10 +6,22 @@
 [data-tema="terracota"] { --fundo:#fbf6f2; --papel:#fff; --faixa:#fae3d6; --cor:#97452b; --sobre-cor:#fff; --tinta:#2e1a13; --suave:#705549; --borda:#f0dace; --apoio:#e6efec; --apoio-tinta:#2b5a50; }
 [data-tema="noite"] { --fundo:#1b1522; --papel:#261e30; --faixa:#35283f; --cor:#e5a9c4; --sobre-cor:#2a1522; --tinta:#f7edf3; --suave:#c2b1be; --borda:#44364f; --apoio:#3a3152; --apoio-tinta:#d5c8f2; }
 [data-tema="papel"] { --fundo:#f6f6f3; --papel:#fff; --faixa:#e6e6e1; --cor:#2b2b2b; --sobre-cor:#fff; --tinta:#161616; --suave:#565653; --borda:#cfcfc9; --apoio:#ededea; --apoio-tinta:#3d3d3b; }
+[data-tema="rosa"] { --fundo:#fdf5f8; --papel:#ffffff; --faixa:#fcdce8; --cor:#a92d63; --sobre-cor:#ffffff; --tinta:#2e1620; --suave:#74505f; --borda:#f3d6e1; --apoio:#efeafa; --apoio-tinta:#4d3f7a; }
+[data-tema="cereja"] { --fundo:#fcf5f4; --papel:#ffffff; --faixa:#f9dcda; --cor:#a3262f; --sobre-cor:#ffffff; --tinta:#2d1516; --suave:#72504f; --borda:#f1d6d3; --apoio:#e9eef5; --apoio-tinta:#33486a; }
+[data-tema="pessego"] { --fundo:#fef7f2; --papel:#ffffff; --faixa:#fde0cf; --cor:#a8481f; --sobre-cor:#ffffff; --tinta:#301c13; --suave:#765747; --borda:#f5dccd; --apoio:#fbe6ec; --apoio-tinta:#7d3450; }
+[data-tema="mel"] { --fundo:#fdf9ee; --papel:#ffffff; --faixa:#faeabd; --cor:#805400; --sobre-cor:#ffffff; --tinta:#2b210d; --suave:#6a5a38; --borda:#eee0b9; --apoio:#e9efe3; --apoio-tinta:#40552f; }
+[data-tema="oliva"] { --fundo:#f8f8f0; --papel:#ffffff; --faixa:#e7e9cb; --cor:#575f1f; --sobre-cor:#ffffff; --tinta:#21230f; --suave:#5d604a; --borda:#dddfc4; --apoio:#f6e6da; --apoio-tinta:#74432a; }
+[data-tema="menta"] { --fundo:#f2faf7; --papel:#ffffff; --faixa:#cfeee2; --cor:#14694f; --sobre-cor:#ffffff; --tinta:#10261f; --suave:#4a6259; --borda:#cbe5db; --apoio:#fbe8ea; --apoio-tinta:#7c3547; }
+[data-tema="oceano"] { --fundo:#f1f9fa; --papel:#ffffff; --faixa:#cdebef; --cor:#13616e; --sobre-cor:#ffffff; --tinta:#0f2529; --suave:#486166; --borda:#c9e2e6; --apoio:#fdeadb; --apoio-tinta:#7a4419; }
+[data-tema="ceu"] { --fundo:#f3f8fd; --papel:#ffffff; --faixa:#d6e8fa; --cor:#1f5a99; --sobre-cor:#ffffff; --tinta:#132233; --suave:#4d6075; --borda:#d0e0f0; --apoio:#fdf0cf; --apoio-tinta:#6b4d00; }
+[data-tema="cafe"] { --fundo:#faf6f1; --papel:#ffffff; --faixa:#ecdfcf; --cor:#6b4429; --sobre-cor:#ffffff; --tinta:#281c14; --suave:#6a574a; --borda:#e5d8c9; --apoio:#e4ece7; --apoio-tinta:#355446; }
+[data-tema="meianoite"] { --fundo:#101827; --papel:#182338; --faixa:#233453; --cor:#9dc0f5; --sobre-cor:#0f1b30; --tinta:#eef3fc; --suave:#b0bfd6; --borda:#31435f; --apoio:#3a3157; --apoio-tinta:#d8cdf9; }
+[data-tema="floresta"] { --fundo:#111c17; --papel:#192821; --faixa:#263d32; --cor:#9bd3b0; --sobre-cor:#0f2118; --tinta:#edf6f0; --suave:#b0c5b8; --borda:#335043; --apoio:#443a26; --apoio-tinta:#f0ddb0; }
+[data-tema="grafite"] { --fundo:#17181a; --papel:#212326; --faixa:#313439; --cor:#f0b490; --sobre-cor:#2b1608; --tinta:#f3f3f2; --suave:#bcbdbf; --borda:#3e4146; --apoio:#2c3f45; --apoio-tinta:#bfe3ec; }
 :root { --titulo:Fraunces, Georgia, serif; }
 [data-fonte="moderna"] { --titulo:Inter, system-ui, sans-serif; }
 [data-fonte="maquina"] { --titulo:"Courier New", Courier, monospace; }
-[data-tema="noite"]:root { color-scheme:dark; }
+:root:is([data-tema="noite"], [data-tema="meianoite"], [data-tema="floresta"], [data-tema="grafite"]) { color-scheme:dark; }
 
 
 /* ---------- base ---------- */
@@ -242,6 +254,13 @@ tbody td { border-top:1px solid var(--borda); }
 .temas { display:grid; grid-template-columns:repeat(6, minmax(0,1fr)); gap:14px; }
 .temas button { background:var(--fundo); color:var(--tinta); font-weight:500; }
 .temas i { display:block; height:52px; border-radius:10px; margin-bottom:4px; background:linear-gradient(90deg, var(--cor) 50%, var(--faixa) 50%); }
+.titulo-cores { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:4px 16px; margin-top:28px; }
+.titulo-cores h3 { margin:0; font-size:16px; font-weight:600; }
+.cores-livres { display:grid; grid-template-columns:repeat(4, minmax(0,1fr)); gap:18px 16px; margin-top:18px; }
+.cores-livres label { display:flex; align-items:center; gap:12px; font-weight:500; cursor:pointer; }
+.cores-livres input:not([type=radio]) { flex:none; width:52px; min-height:52px; padding:5px; cursor:pointer; }
+.cores-livres small { display:block; font-weight:400; }
+.alerta-cores:not(:empty) { margin-top:18px; padding:12px 16px; border-radius:12px; background:#fff1cc; color:#4a3500; } /* cores fixas: precisa ser lido mesmo com uma combinação ruim */
 .cores-meses { display:grid; grid-template-columns:repeat(6, minmax(0,1fr)); gap:12px; margin-top:20px; }
 .cores-meses label { display:grid; gap:6px; font-size:14px; font-weight:500; cursor:pointer; }
 .cores-meses input { min-height:44px; padding:4px; cursor:pointer; }
@@ -385,6 +404,9 @@ dialog::backdrop { background:rgb(30 15 25 / .45); }
   .relogio, .companhia { gap:18px; }
   .atual .capa { width:88px; }
   .cores-meses { grid-template-columns:repeat(3, minmax(0,1fr)); }
+  .cores-livres { grid-template-columns:repeat(2, minmax(0,1fr)); gap:16px 10px; }
+  .cores-livres label { align-items:flex-start; gap:10px; }
+  .cores-livres input:not([type=radio]) { width:44px; min-height:44px; }
   .marca-mes { font-size:14px; }
   .marca-mes.colorida { padding:4px 6px; }
   .campos.metas-ano { grid-template-columns:repeat(2, minmax(0,1fr)); }

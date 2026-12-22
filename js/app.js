@@ -1,7 +1,38 @@
 const $ = (s) => document.querySelector(s);
 const tela = $('#tela'), janela = $('#janela'), form = $('#form');
 const MESES = ['Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho', 'Julho', 'Agosto', 'Setembro', 'Outubro', 'Novembro', 'Dezembro'];
-const TEMAS = { ameixa: 'Ameixa', lavanda: 'Lavanda', salvia: 'Sálvia', terracota: 'Terracota', noite: 'Noite', papel: 'Papel' };
+const TEMAS = {
+  ameixa: 'Ameixa', lavanda: 'Lavanda', rosa: 'Rosa', cereja: 'Cereja', terracota: 'Terracota', pessego: 'Pêssego',
+  mel: 'Mel', oliva: 'Oliva', salvia: 'Sálvia', menta: 'Menta', oceano: 'Oceano', ceu: 'Céu',
+  cafe: 'Café', papel: 'Papel', grafite: 'Grafite', noite: 'Noite', meianoite: 'Meia-noite', floresta: 'Floresta',
+};
+// Cada cor que pode ser trocada por cima do tema: [nome, onde aparece].
+const CORES = {
+  cor: ['Principal', 'Botões, links e gráficos'], faixa: ['Destaque', 'Botões claros e realces'],
+  fundo: ['Fundo', 'Atrás de tudo'], papel: ['Cartões', 'Caixas e janelas'],
+  tinta: ['Texto', 'Títulos e textos'], suave: ['Texto de apoio', 'Datas e legendas'],
+  borda: ['Linhas', 'Divisões e contornos'], apoio: ['Etiquetas', 'Gêneros e formatos'],
+};
+const corValida = (x) => /^#[0-9a-f]{6}$/i.test(x);
+const contraste = (a, b) => {
+  const luz = (h) => [1, 3, 5].reduce((s, i, n) => { const v = parseInt(h.slice(i, i + 2), 16) / 255; return s + [0.2126, 0.7152, 0.0722][n] * (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4); }, 0.05);
+  const x = luz(a), y = luz(b); return Math.max(x, y) / Math.min(x, y);
+};
+const corAtual = (k) => { const v = getComputedStyle(document.documentElement).getPropertyValue(`--${k}`).trim(); return v.length === 4 ? v.replace(/[0-9a-f]/gi, '$&$&') : v; };
+const legivel = (fundo) => (contraste('#ffffff', fundo) >= contraste('#1f151b', fundo) ? '#ffffff' : '#1f151b');
+function aplicarCores(cores) {
+  const e = document.documentElement.style, por = (k, v) => (v ? e.setProperty(`--${k}`, v) : e.removeProperty(`--${k}`));
+  Object.keys(CORES).forEach((k) => por(k, cores[k]));
+  // O texto dos botões e das etiquetas acompanha a cor escolhida, para continuar legível.
+  por('sobre-cor', cores.cor && legivel(cores.cor)); por('apoio-tinta', cores.apoio && legivel(cores.apoio));
+  e.colorScheme = cores.papel ? (legivel(cores.papel) === '#ffffff' ? 'dark' : 'light') : '';
+}
+// Pares que aparecem juntos no site. Abaixo de 4,5 a leitura fica difícil.
+const PARES = [['tinta', 'papel'], ['tinta', 'fundo'], ['suave', 'papel'], ['suave', 'fundo'], ['cor', 'papel'], ['cor', 'fundo'], ['cor', 'faixa']];
+function avisoCores() {
+  const ruins = PARES.filter(([x, y]) => contraste(corAtual(x), corAtual(y)) < 4.5).map(([x, y]) => `${CORES[x][0]} sobre ${CORES[y][0]}`);
+  return ruins.length ? `Pode ficar difícil de ler: ${ruins.join(', ')}. Escolha tons mais diferentes entre si.` : '';
+}
 const FONTES = { classica: 'Clássica', moderna: 'Moderna', maquina: 'Máquina' };
 const CANTOS = { redondos: 'Redondos', retos: 'Retos' };
 const CORES_MESES = {
@@ -256,7 +287,11 @@ function personalizar() {
         <div class="campos uma depois"><label>Fala do mascote<input data-config="fala" value="${esc(c.fala)}" maxlength="90" placeholder="Em branco, ele comenta suas leituras"></label></div></section>
       <section class="cartao"><h2>Citações</h2><ul class="citacoes">${estado.citacoes.map((q, i) => `<li><div><p>${esc(q.texto)}</p><small>${esc(q.fonte)}</small></div><button class="fechar" type="button" data-acao="removerCitacao" data-id="${i}" aria-label="Remover citação ${i + 1}">×</button></li>`).join('') || `<li>${vazio('Nenhuma citação ainda.')}</li>`}</ul>
         <form class="nova-citacao campos"><label class="largo">Nova citação<textarea name="texto" rows="2" maxlength="400" required></textarea></label><label>Autor e livro<input name="fonte" autocomplete="off"></label><button class="botao claro">Adicionar citação</button></form></section>`],
-    aparencia: ['Aparência', () => `<section class="cartao"><h2>Cores</h2><div class="temas" role="group" aria-label="Cores">${Object.entries(TEMAS).map(([k, r]) => `<button type="button" data-acao="tema" data-id="${k}" data-tema="${k}" aria-pressed="${c.tema === k}"><i></i><span>${r}</span></button>`).join('')}</div></section>
+    aparencia: ['Aparência', () => `<section class="cartao"><h2>Cores</h2><div class="temas" role="group" aria-label="Temas prontos">${Object.entries(TEMAS).map(([k, r]) => `<button type="button" data-acao="tema" data-id="${k}" data-tema="${k}" aria-pressed="${c.tema === k && !Object.keys(c.cores).length}"><i></i><span>${r}</span></button>`).join('')}</div>
+        <div class="titulo-cores"><h3>Suas cores</h3>${Object.keys(c.cores).length ? `<button class="ligacao" type="button" data-acao="limparCores">Voltar às cores do tema ${TEMAS[c.tema]}</button>` : ''}</div>
+        <p class="dica">Troque só as que quiser. Escolher um tema pronto substitui todas.</p>
+        <div class="cores-livres">${Object.entries(CORES).map(([k, [n, onde]]) => `<label><input type="color" data-cor="${k}" value="${corAtual(k)}"><span>${n}<small>${onde}</small></span></label>`).join('')}</div>
+        <p class="dica alerta-cores" id="aviso-cores" role="status">${avisoCores()}</p></section>
       <section class="cartao"><h2>Cores dos meses</h2>${segmentos('coresMeses', 'Conjunto de cores', Object.entries(CORES_MESES).map(([k, [n]]) => [k, n]), Object.keys(CORES_MESES).find((k) => String(CORES_MESES[k][1]) === String(c.coresMeses)))}
         <div class="cores-meses">${MESES.map((m, i) => `<label>${m}<input type="color" data-mes="${i}" value="${c.coresMeses[i] || getComputedStyle(document.documentElement).getPropertyValue('--cor').trim()}"></label>`).join('')}</div></section>
       <section class="dois"><div class="cartao"><h2>Letra dos títulos</h2>${segmentos('fonte', 'Letra dos títulos', Object.entries(FONTES), c.fonte)}</div>
@@ -284,7 +319,7 @@ const rota = () => {
 };
 function cabecalho() {
   const c = estado.config;
-  document.documentElement.dataset.tema = c.tema;
+  document.documentElement.dataset.tema = c.tema; aplicarCores(c.cores);
   document.documentElement.dataset.fonte = c.fonte; document.documentElement.dataset.cantos = c.cantos;
   $('#nome').textContent = c.nome; $('#mascote').src = c.mascote;
   document.body.dataset.rota = rota();
@@ -404,7 +439,8 @@ const ACOES = {
   secao: (d) => { ui.secao = d.id; desenhar(); },
   modo: (d) => { ui.modo = d.id; desenhar(); },
   coresMeses: (d) => { estado.config.coresMeses = [...CORES_MESES[d.id][1]]; desenhar(); },
-  tema: (d) => { estado.config.tema = d.id; desenhar(); },
+  tema: (d) => { estado.config.tema = d.id; estado.config.cores = {}; desenhar(); },
+  limparCores: () => { estado.config.cores = {}; desenhar(); tela.querySelector('[data-cor]').focus({ preventScroll: true }); },
   fonte: (d) => { estado.config.fonte = d.id; desenhar(); },
   cantos: (d) => { estado.config.cantos = d.id; desenhar(); },
   mascote: (d) => { estado.config.mascote = estado.config.mascotes[d.id][1]; desenhar(); },
@@ -428,7 +464,12 @@ const ACOES = {
 const fecharPeriodo = () => { const d = tela.querySelector('.periodo details[open]'); if (d) d.open = false; return d; };
 document.addEventListener('keydown', (e) => { if (e.key === 'Escape') fecharPeriodo()?.querySelector('summary').focus(); });
 document.addEventListener('click', (e) => { if (!e.target.closest('.periodo details')) fecharPeriodo(); const b = e.target.closest('[data-acao]'); if (b) ACOES[b.dataset.acao](b.dataset); });
-tela.addEventListener('input', (e) => { if (e.target.id === 'busca') buscar(e.target.value); });
+tela.addEventListener('input', (e) => {
+  if (e.target.id === 'busca') return buscar(e.target.value);
+  // Mostra a cor no site inteiro enquanto ela é escolhida.
+  const k = e.target.dataset.cor;
+  if (k) { estado.config.cores = { ...estado.config.cores, [k]: e.target.value }; aplicarCores(estado.config.cores); $('#aviso-cores').textContent = avisoCores(); }
+});
 tela.addEventListener('submit', (e) => {
   e.preventDefault();
   if (['form-entrar', 'form-senha'].includes(e.target.id)) return Conta.enviar(e.target);
@@ -447,6 +488,7 @@ tela.addEventListener('change', (e) => {
     desenhar(); tela.querySelector('[data-ano]').focus(); return;
   }
   if (e.target.dataset.mes) { estado.config.coresMeses[e.target.dataset.mes] = e.target.value; return desenhar(); }
+  if (e.target.dataset.cor) { const k = e.target.dataset.cor; desenhar(); tela.querySelector(`[data-cor="${k}"]`).focus({ preventScroll: true }); return; }
   const anoSem = e.target.dataset.semmeta;
   if (anoSem) {
     const c = estado.config; c.semMeta = c.semMeta.filter((a) => a !== Number(anoSem));

@@ -44,7 +44,7 @@ const Planilha = (() => {
   function partes() {
     const c = estado.config, atual = c.mascotes.find((m) => m[1] === c.mascote), proprio = c.mascotes.find((m) => m[0] === 'Meu mascote');
     return {
-      config: { nome: c.nome, mascote: atual[0], mascoteImagem: proprio ? proprio[1] : '', fala: c.fala, tema: c.tema, fonte: c.fonte, cantos: c.cantos, coresMeses: c.coresMeses.join(','), semMeta: [...c.semMeta].sort().join(','), home: JSON.stringify(c.home) },
+      config: { nome: c.nome, mascote: atual[0], mascoteImagem: proprio ? proprio[1] : '', fala: c.fala, tema: c.tema, cores: Object.keys(CORES).filter((k) => c.cores[k]).map((k) => `${k}:${c.cores[k]}`).join(','), fonte: c.fonte, cantos: c.cantos, coresMeses: c.coresMeses.join(','), semMeta: [...c.semMeta].sort().join(','), home: JSON.stringify(c.home) },
       metas: { ...c.metas }, citacoes: estado.citacoes.map((q) => ({ ...q })), listas: { generos: [...c.generos], formatos: [...c.formatos] },
     };
   }
@@ -68,6 +68,7 @@ const Planilha = (() => {
     if (d.listas.formatos.length) c.formatos = d.listas.formatos;
     c.nome = g.nome || 'Planner Literário'; c.fala = g.fala || '';
     if (Object.hasOwn(TEMAS, g.tema)) c.tema = g.tema;
+    c.cores = Object.fromEntries(String(g.cores ?? '').split(',').map((x) => x.trim().split(':')).filter(([k, v]) => Object.hasOwn(CORES, k) && corValida(v)));
     if (Object.hasOwn(FONTES, g.fonte)) c.fonte = g.fonte;
     if (Object.hasOwn(CANTOS, g.cantos)) c.cantos = g.cantos;
     const cores = (g.coresMeses ?? '').split(',');
@@ -206,7 +207,7 @@ const Planilha = (() => {
 
   addEventListener('online', atualizar);
   // Mostra a barra já ao digitar, antes de sair do campo.
-  document.addEventListener('input', (e) => { if (conexao && ultima && e.target.matches('[data-meta], [data-config], [data-mes]')) $('#barra-salvar').hidden = false; });
+  document.addEventListener('input', (e) => { if (conexao && ultima && e.target.matches('[data-meta], [data-config], [data-mes], [data-cor]')) $('#barra-salvar').hidden = false; });
   document.addEventListener('visibilitychange', () => {
     if (!document.hidden && (Date.now() - lidoEm > 60000 || fila.length)) atualizar();
   });

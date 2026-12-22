@@ -5,6 +5,7 @@ const ENDERECO = 'https://script.google.com/macros/s/AKfycbyt213FrYoNP7D20xYpOxc
 const estado = {
   config: {
     nome: 'Planner Literário', mascote: 'img/mascote.png', metas: {}, semMeta: [], tema: 'ameixa',
+    cores: {}, // cores trocadas à mão, por cima do tema
     generos: ['Romance', 'Fantasia', 'Não ficção', 'Suspense', 'Poesia'],
     formatos: ['Físico', 'E-book', 'Audiolivro'],
     // Uma cor por mês, de janeiro a dezembro; vazio usa a cor do tema.
