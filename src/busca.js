@@ -6,7 +6,10 @@ export const Busca = (() => {
   const LIMITE = 6;
   const chave = (t) => String(t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
   const pegar = async (url, espera = 20000) => {
-    const r = await fetch(url, { credentials: 'omit', referrerPolicy: 'no-referrer', signal: AbortSignal.timeout(espera) });
+    const pedir = () => fetch(url, { credentials: 'omit', referrerPolicy: 'no-referrer', signal: AbortSignal.timeout(espera) });
+    let r = await pedir();
+    // A Open Library às vezes recusa por estar ocupada; uma segunda tentativa costuma bastar.
+    if (r.status === 503 || r.status === 429) { await new Promise((ok) => setTimeout(ok, 1500)); r = await pedir(); }
     if (!r.ok) throw new Error(r.status);
     return r.json();
   };
@@ -43,10 +46,10 @@ export const Busca = (() => {
   const nomeDireto = (n) => String(n || '').replace(/^([^,]+), (.+)$/, '$2 $1').replace(/\p{Lu}{2,}/gu, (p) => p[0] + p.slice(1).toLowerCase());
 
   async function naOpenLibrary(filtro) {
-    const campos = 'key,title,author_name,author_alternative_name,editions,editions.title,editions.isbn,editions.publisher,editions.cover_i';
+    const campos = 'key,title,author_name,author_alternative_name,editions,editions.key,editions.title,editions.isbn,editions.publisher,editions.cover_i';
     const d = await pegar(`https://openlibrary.org/search.json?limit=12&fields=${campos}&q=${encodeURIComponent(filtro)}`);
     return (d.docs || []).flatMap((o) => (o.editions?.docs || []).map((e) => ({
-      titulo: arrumar(e.title), autor: autor(o)[0], autorCerto: autor(o)[1], editora: e.publisher?.[0] || '', isbn: (e.isbn || []).map(isbn13).find(doBrasil) || '',
+      titulo: arrumar(e.title), autor: autor(o)[0], autorCerto: autor(o)[1], editora: e.publisher?.[0] || '', isbn: (e.isbn || []).map(isbn13).find(doBrasil) || '', edicao: /^\/books\/OL\d+M$/.test(e.key) ? e.key : '',
       miniatura: linkCapa(e.cover_i, 'M'), capa: linkCapa(e.cover_i, 'L'), palavras: chave([e.title, o.title, ...(o.author_name || [])].join(' ')),
     }))).filter((l) => l.titulo && l.isbn);
   }
@@ -72,6 +75,21 @@ export const Busca = (() => {
     await Promise.all(lista.filter((l) => !l.autorCerto).map(async (l) => { try { l.autor = nomeDireto((await registro(l.isbn, 2500)).authors?.[0]) || l.autor; } catch { /* fica o nome da Open Library */ } }));
     return lista;
   }
-  const paginas = async (isbn) => Math.round(Number((await registro(isbn, 5000)).page_count)) || 0;
-  return { paginas, procurar: (texto) => { const i = isbn13(texto); return i ? porISBN(i) : porTexto(texto); } };
+  // O registro brasileiro nem sempre traz o total de páginas; a ficha da edição na Open Library completa.
+  const total = (n) => { const v = Math.round(Number(n)); return v > 0 && v <= 20000 ? v : 0; };
+  async function paginas({ isbn, edicao }) {
+    const [oficial, aberta] = await Promise.allSettled([
+      registro(isbn, 8000).then((r) => total(r.page_count)),
+      pegar(`https://openlibrary.org${edicao || `/isbn/${isbn}`}.json`, 12000).then((r) => total(r.number_of_pages)),
+    ]);
+    return oficial.value || aberta.value || 0;
+  }
+  // Para um livro que já está na estante: a primeira edição brasileira com o mesmo título que informe o total.
+  async function paginasDe(livro) {
+    const curto = (t) => chave(String(t).replace(/\([^)]*\)|\[[^\]]*\]/g, ' ')) || chave(t), mesmo = curto(livro.titulo);
+    const achados = (await porTexto(`${mesmo} ${livro.autor}`.trim())).filter((l) => curto(l.titulo) === mesmo);
+    const totais = await Promise.all(achados.map(paginas));
+    return totais.find(Boolean) || 0;
+  }
+  return { paginas, paginasDe, procurar: (texto) => { const i = isbn13(texto); return i ? porISBN(i) : porTexto(texto); } };
 })();

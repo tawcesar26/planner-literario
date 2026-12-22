@@ -1,5 +1,6 @@
 // Página de um livro: capa, dados, progresso e anotações.
 import { anosDaMeta } from '../calculos.js';
+import { Busca } from '../busca.js';
 import { estado, guardarVisao, ui } from '../dados/estado.js';
 import { Banco } from '../dados/banco.js';
 import { desenhar } from '../navegacao.js';
@@ -23,7 +24,7 @@ function progresso(l) {
     <div class="onde">${!pct ? `<span>Página</span>${campo('pagina', 'Página em que você está')}<span>de</span>${campo('paginas', 'Total de páginas')}<span class="passos-pagina">${passo(-10, 'Voltar 10 páginas')}${passo(10, 'Avançar 10 páginas')}</span>`
     : l.paginas ? `<span>Já li</span><input type="number" inputmode="numeric" min="0" max="100" data-progresso="porcento" aria-label="Porcentagem lida" value="${parteLida(l)}"><span>%</span><span class="passos-pagina">${passo(-5, 'Voltar 5%')}${passo(5, 'Avançar 5%')}</span>`
       : `<span>Páginas do livro</span>${campo('paginas', 'Total de páginas')}`}</div>
-    ${l.paginas ? barraLeitura(l) : `<p class="dica">${pct ? 'Preencha quantas páginas o livro tem, só uma vez, para usar a porcentagem.' : 'Preencha o total de páginas para ver quanto falta.'}</p>`}
+    ${l.paginas ? barraLeitura(l) : `<p class="dica">${pct ? 'Preencha quantas páginas o livro tem, só uma vez, para usar a porcentagem.' : 'Preencha o total de páginas para ver quanto falta.'}</p><button class="ligacao" type="button" data-acao="buscarTotal">Buscar o total na internet</button>`}
     <dl class="dados">${dado('Início', dataComAno(l.inicio))}${dado('Lendo há', plural(Math.max(1, dias({ inicio: l.inicio, termino: hojeISO() })), 'dia', 'dias'))}${dado('Página', pct && l.paginas && `${l.pagina || 0} de ${l.paginas}`)}${dado('Faltam', l.paginas && l.pagina ? paginas(l.paginas - l.pagina) : '')}${meta(l)}</dl></section>`;
 }
 function historico(l) {
@@ -60,6 +61,16 @@ export const mudarProgresso = (campo) => {
   if (pct) return andar(l?.id, { pagina: Math.round((n * l.paginas) / 100) });
   andar(l?.id, { [campo.dataset.progresso]: n });
 };
+// Procura pelo título e autor, só quando a pessoa pede. O que ela já escreveu não é trocado.
+export async function buscarTotal(botao) {
+  const { id, titulo, autor } = livroAberto() || {}; if (!id) return;
+  botao.disabled = true; botao.textContent = 'Buscando…';
+  let n = 0, falhou = false;
+  try { n = await Busca.paginasDe({ titulo, autor }); } catch { falhou = true; }
+  if (n && achar(id) && !achar(id).paginas) { andar(id, { paginas: n }); return avisar(`${titulo}: ${paginas(n)}. Se a sua edição for outra, é só corrigir.`); }
+  if (botao.isConnected) { botao.disabled = false; botao.textContent = 'Buscar o total na internet'; }
+  if (!n) avisar(falhou ? 'Não consegui buscar agora. Tente de novo ou digite o total.' : 'Não encontrei o total deste livro. Digite uma vez, e ele fica guardado.');
+}
 export const medir = (forma) => { ui.porcento = forma === 'porcento'; guardarVisao(); desenhar(); $(`[data-acao="medir"][data-id="${forma}"]`)?.focus({ preventScroll: true }); };
 export const passo = (n) => { const l = livroAberto(); if (l && ui.porcento) n = Math.sign(n) * Math.max(1, Math.round((Math.abs(n) * l.paginas) / 100)); if (l) andar(l.id, { pagina: Math.min(20000, Math.max(0, (l.pagina || 0) + n)) }); };
 const gravar = (l) => { Banco.salvarLivro(l); desenhar(); tela.focus({ preventScroll: true }); };

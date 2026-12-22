@@ -745,6 +745,7 @@ dialog:has(.janela-pe.fixo) { scroll-padding-bottom:110px; }
   .alternar button { padding-inline:11px; }
   .barra-estante { gap:8px; }
   .barra-estante .alternar button:has(.icone) { width:37px; }
+  .livro .etiqueta { max-width:100%; white-space:normal; border-radius:10px; }
   .periodo { gap:0; }
   .periodo summary { padding-inline:4px; gap:4px; }
   .notas { flex-wrap:wrap; }

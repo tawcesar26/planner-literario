@@ -97,7 +97,7 @@ janela.addEventListener('cancel', (e) => { if (e.target === janela && !podeFecha
 export function abrir(id, situacao, para) {
   const l = estado.livros.find((x) => x.id === id);
   ui.editando = l ? id : null; ui.capa = l?.capa || '';
-  form.reset(); $('#erro').textContent = '';
+  form.reset(); $('#erro').textContent = ''; esperado = null; form.paginas.placeholder = '';
   // Um gênero removido das listas continua disponível nos livros que já o usam.
   const opcoes = (lista, atual) => ['', ...new Set([...lista, ...(atual ? [atual] : [])])].map((o) => `<option value="${esc(o)}">${esc(o) || 'Não informado'}</option>`).join('');
   form.genero.innerHTML = opcoes(estado.config.generos, l?.genero);
@@ -137,14 +137,23 @@ export async function achar() {
   botao.disabled = false;
   if (vez === ui.buscaLivro) mostrarAchados(lista, aviso);
 }
+// Se a pessoa salvar antes de o total chegar, ele vai direto para o livro salvo.
+let esperado = null;
+async function trazerTotal(achado) {
+  const pedido = esperado = { livro: null }, campo = form.paginas;
+  campo.placeholder = 'Buscando…';
+  const n = await Busca.paginas(achado).catch(() => 0);
+  if (esperado === pedido) { campo.placeholder = ''; esperado = null; if (n && !pedido.livro && janela.open && !campo.value) campo.value = n; }
+  const l = n && pedido.livro && estado.livros.find((x) => x.id === pedido.livro);
+  if (l && !l.paginas) { l.paginas = n; Banco.salvarLivro(l); desenhar(); }
+}
 export function usarAchado(l) {
   if (!ui.editando) { form.titulo.value = l.titulo; form.autor.value = l.autor; }
   ui.capa = l.capa || (ui.editando ? ui.capa : ''); form.arquivo.value = ''; previa();
   mostrarAchados([], ui.editando ? 'Capa trocada. Falta salvar.' : l.capa ? 'Preenchido. Confira antes de salvar.' : 'Preenchido, mas sem capa. Se quiser, escolha uma foto.');
   form.titulo.focus({ preventScroll: true }); janela.scrollTop = 0;
   // O total de páginas vem do registro brasileiro, se houver, sem trocar o que a pessoa escreveu.
-  const vez = ui.buscaLivro, por = (n) => { if (n > 0 && n <= 20000 && janela.open && vez === ui.buscaLivro && !form.paginas.value) form.paginas.value = n; };
-  if (l.paginas) por(l.paginas); else if (l.isbn) Busca.paginas(l.isbn).then(por, () => {});
+  if (l.paginas) { if (!form.paginas.value) form.paginas.value = l.paginas; } else if (l.isbn && !form.paginas.value) trazerTotal(l);
 }
 form.achar.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); if (!$('[data-acao="achar"]').disabled) achar(); } });
 form.addEventListener('input', (e) => { if (['titulo', 'autor'].includes(e.target.name)) previa(); if (e.target.name === 'situacao') { const parada = interrompida(estado.livros.find((x) => x.id === ui.editando)); if (parada && !form.inicio.value) form.inicio.value = parada.inicio;
@@ -171,6 +180,7 @@ form.addEventListener('submit', (e) => {
   if (entrou) ui.anoPlano = entrou;
   const l = { ...antes, ...v, nota: v.termino ? Number(form.nota.value) : 0, favorito: form.favorito.checked, capa: ui.capa, id: ui.editando || `n${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}` };
   if (ui.editando) estado.livros = estado.livros.map((x) => (x.id === l.id ? l : x)); else estado.livros.push(l);
+  if (esperado && !l.paginas) esperado.livro = l.id;
   Banco.salvarLivro(l);
   const maior = entrou && Banco.aumentarMeta(entrou), metaNova = maior ? ` A meta de ${entrou} agora é de ${maior} livros.` : '';
   const novo = !ui.editando, d = l.termino || l.inicio;
