@@ -41,7 +41,7 @@ export function estatisticas() {
     <div class="cartao"><h2>Formatos</h2>${barras(contar(ls, 'formato'))}</div>
     <div class="cartao"><h2>Autores mais lidos</h2>${barras(contar(ls, 'autor').slice(0, 5))}</div>
   </section>
-  <section class="cartao"><h2>Favoritos</h2>${fileira(favoritos, 'Os livros com 5 estrelas aparecem aqui.')}</section>`;
+  <section class="cartao"><h2>Favoritos</h2>${fileira(favoritos, 'Marque um livro como favorito, ou dê 5 estrelas, para ele aparecer aqui.')}</section>`;
 }
 let larguraAntes = larguraGrafico();
 addEventListener('resize', () => { if (larguraAntes !== (larguraAntes = larguraGrafico()) && rota() === 'estatisticas') desenhar(); });

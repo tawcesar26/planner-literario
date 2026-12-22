@@ -23,7 +23,7 @@ export const capa = (l) => (enderecoDaCapa(l.capa) ? `<img class="capa" src="${e
 document.addEventListener('error', (e) => { if (e.target.matches?.('img.capa')) e.target.outerHTML = capa({ titulo: e.target.dataset.titulo || '' }); }, true);
 export const notaTexto = (n) => n.toLocaleString('pt-BR');
 export const estrelas = (n) => (n ? `<span class="estrelas" style="--parte:${n * 20}%" role="img" aria-label="Nota ${notaTexto(n)} de 5">★★★★★</span>` : '<span class="suave">Sem nota</span>');
-export const cartaoLivro = (l, marca, mes) => `<button class="livro" type="button" data-acao="editar" data-id="${esc(l.id)}">${marca === undefined ? '' : `<span class="marca-mes ${mes === undefined ? '' : 'colorida'}" ${mes === undefined ? '' : `style="${corMes(mes)}"`}>${marca}</span>`}${capa(l)}<strong>${esc(l.titulo)}</strong><span class="suave">${esc(l.autor)}</span>${l.termino ? estrelas(l.nota) : '<span class="etiqueta">Lendo</span>'}</button>`;
+export const cartaoLivro = (l) => `<button class="livro" type="button" data-acao="editar" data-id="${esc(l.id)}">${capa(l)}${l.favorito ? '<span class="coracao" role="img" aria-label="Favorito">♥</span>' : ''}<strong>${esc(l.titulo)}</strong><span class="suave">${esc(l.autor)}</span>${l.termino ? estrelas(l.nota) : '<span class="etiqueta">Lendo</span>'}</button>`;
 export const indicador = (rotulo, valor, extra = '') => `<div class="indicador"><span>${rotulo}</span><strong>${esc(valor)}</strong>${extra ? `<small>${esc(extra)}</small>` : ''}</div>`;
 export const vazio = (t) => `<p class="suave">${t}</p>`;
 export const barras = (itens, aviso = 'Ainda não há informação para mostrar.') => {

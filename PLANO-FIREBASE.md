@@ -9,6 +9,7 @@ Troca a planilha e o Apps Script por um banco de dados (Firestore), com entrada 
 | Plano do Firebase | Spark, gratuito, sem cartão | Decidido |
 | Entrada | Conta Google | Decidido |
 | Quem pode entrar | Só e-mails liberados pelo administrador | Proposto |
+| Tamanho | 3 pessoas. A base atual usa cerca de 10% do limite gratuito de leituras | Decidido |
 | Contas | Um e-mail Google por pessoa. A Emilia é leitora; quem administra é outra pessoa, com o próprio e-mail | Decidido |
 | Planner do administrador | Opcional: a conta abre na Administração e pode ativar um planner próprio quando quiser | Proposto |
 | Região do banco | São Paulo (`southamerica-east1`); não dá para mudar depois | Proposto |
@@ -95,6 +96,7 @@ Cada etapa termina com algo que dá para conferir.
    *Pronto quando:* uma mudança feita em um aparelho aparece no outro.
 5. **Administração** (pronta no emulador, falta conferir no site de teste): liberar, suspender e excluir acessos; números por leitor; Exportar meus dados.
    *Pronto quando:* uma pessoa liberada pelo site consegue entrar, e os números dela aparecem na administração.
+   **Telas para várias pessoas** (pronta no emulador): menu da conta no topo; Metas e listas e Conta com telas próprias; primeiros passos para quem ainda não tem livros; favorito no formulário; Bookie como mascote inicial; uma faixa por mês na Estante.
 6. **Importação:** cada leitor importa os próprios livros. A Emilia entra com o Google dela, abre uma tela temporária e informa o usuário e a senha antigos; o site lê a planilha pelo script atual e grava no planner dela. O administrador não precisa da senha dela. Os livros não passam pelo repositório, e a planilha não é alterada.
    *Pronto quando:* total de livros, total por ano, metas, citações e capas batem com a planilha.
 7. **Troca:** publicar, avisar no site antigo o endereço novo e impedir gravações nele. Guardar a planilha como cópia por alguns meses.

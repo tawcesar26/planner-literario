@@ -32,8 +32,8 @@ function conteudoEstante() {
   const resumo = termo ? `${livros(lista.length)} em todos os anos`
     : livros(fim.length) + (fim.some((l) => l.nota) ? ` · nota média ${media(fim)}` : '') + (abertos ? ` · ${abertos} em leitura` : '');
   const linha = (l) => `<tr><td><button class="ligacao" type="button" data-acao="editar" data-id="${esc(l.id)}">${esc(l.titulo)}</button></td><td>${esc(l.autor)}</td><td>${dataCurta(l.inicio)}</td><td>${dataCurta(l.termino) || 'Em leitura'}</td><td>${esc(l.genero) || '–'}</td><td>${esc(l.formato) || '–'}</td><td>${l.termino ? estrelas(l.nota) : '–'}</td></tr>`;
-  // O mês (ou o ano, na busca) aparece sobre o primeiro livro de cada grupo.
-  const grade = () => `<div class="grade">${cheios.map(([nome, ls, m]) => ls.map((l, i) => cartaoLivro(l, rotular ? (i ? `<small>${m === undefined ? '' : nome}</small>` : nome) : undefined, m)).join('')).join('')}</div>`;
+  // Uma faixa com o mês (ou o ano, na busca) cobre os livros do grupo. Grupos pequenos dividem a mesma linha.
+  const grade = () => `<div class="grade">${cheios.map(([nome, ls, m]) => `<section class="grupo" style="--n:${ls.length}${m === undefined ? '' : `;${corMes(m)}`}">${rotular ? `<h2 class="marca-mes ${m === undefined ? '' : 'colorida'}">${nome}<small>${ls.length}</small></h2>` : ''}${ls.map(cartaoLivro).join('')}</section>`).join('')}</div>`;
   const tabela = () => `<div class="cartao rolar"><table>
     <thead><tr><th>Livro</th><th>Autor</th><th>Início</th><th>Término</th><th>Gênero</th><th>Formato</th><th>Nota</th></tr></thead>
     ${cheios.map(([nome, ls, m]) => `<tbody>${rotular ? `<tr class="mes-tabela ${m === undefined ? '' : 'colorida'}" ${m === undefined ? '' : `style="${corMes(m)}"`}><th colspan="7" scope="rowgroup">${nome}</th></tr>` : ''}${ls.map(linha).join('')}</tbody>`).join('')}</table></div>`;

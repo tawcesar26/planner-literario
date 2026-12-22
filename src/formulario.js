@@ -53,12 +53,13 @@ export function abrir(id) {
   const l = estado.livros.find((x) => x.id === id);
   ui.editando = l ? id : null; ui.capa = l?.capa || '';
   form.reset(); $('#erro').textContent = '';
-  // Um gênero removido em Personalizar continua disponível nos livros que já o usam.
+  // Um gênero removido das listas continua disponível nos livros que já o usam.
   const opcoes = (lista, atual) => ['', ...new Set([...lista, ...(atual ? [atual] : [])])].map((o) => `<option value="${esc(o)}">${esc(o) || 'Não informado'}</option>`).join('');
   form.genero.innerHTML = opcoes(estado.config.generos, l?.genero);
   form.formato.innerHTML = opcoes(estado.config.formatos, l?.formato);
   $('#notas').innerHTML = campoNota(l?.nota || 0);
   if (l) ['titulo', 'autor', 'inicio', 'termino', 'genero', 'formato'].forEach((k) => { form[k].value = l[k]; });
+  form.favorito.checked = !!l?.favorito;
   $('#janela-titulo').textContent = l ? 'Editar livro' : 'Novo livro';
   $('#excluir').hidden = !l;
   form.situacao.value = l?.termino ? 'lido' : 'lendo';
@@ -105,7 +106,7 @@ form.addEventListener('submit', (e) => {
   const falha = !v.titulo ? ['titulo', 'Escreva o nome do livro.'] : !v.inicio ? ['inicio', 'Informe a data de início.'] : !dataCerta(v.inicio) ? ['inicio', ANO_ERRADO]
     : lido && !v.termino ? ['termino', 'Informe a data de término.'] : lido && !dataCerta(v.termino) ? ['termino', ANO_ERRADO] : lido && v.termino < v.inicio ? ['termino', 'O término não pode ser antes do início.'] : null;
   if (falha) { $('#erro').textContent = falha[1]; form[falha[0]].focus(); return; }
-  const l = { ...estado.livros.find((x) => x.id === ui.editando), ...v, nota: v.termino ? Number(form.nota.value) : 0, capa: ui.capa, id: ui.editando || `n${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}` };
+  const l = { ...estado.livros.find((x) => x.id === ui.editando), ...v, nota: v.termino ? Number(form.nota.value) : 0, favorito: form.favorito.checked, capa: ui.capa, id: ui.editando || `n${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}` };
   if (ui.editando) estado.livros = estado.livros.map((x) => (x.id === l.id ? l : x)); else estado.livros.push(l);
   Banco.salvarLivro(l);
   const novo = !ui.editando, d = l.termino || l.inicio;

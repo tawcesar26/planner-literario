@@ -2,10 +2,21 @@
 import { BLOCOS, modelos } from '../blocos.js';
 import { anos, concluidos } from '../calculos.js';
 import { estado, ui } from '../dados/estado.js';
+import { Banco } from '../dados/banco.js';
 import { cabeca, ICONES, seletorAno, vazio } from '../pecas.js';
-import { livros } from '../util.js';
+import { esc, livros } from '../util.js';
 
+// Enquanto não há livros, a página inicial teria só blocos vazios: no lugar deles, por onde começar.
+function primeirosPassos() {
+  const passo = (n, feito, titulo, texto, acao, botao, classe = 'claro') => `<li><i class="avatar" aria-hidden="true">${feito ? '✓' : n}</i><div><h2>${titulo}${feito ? '<span class="oculto"> (feito)</span>' : ''}</h2><p class="suave">${texto}</p></div><button class="botao ${classe}" type="button" data-acao="${acao}">${botao}</button></li>`;
+  return `${cabeca(`Olá, ${esc(Banco.conta().nome)}!`, 'Três passos para montar o seu planner')}
+  <section class="cartao passos"><img src="img/abertura.webp" alt="" width="622" height="500"><ol>
+    ${passo(1, Banco.salvou('metas'), 'Defina a meta do ano', 'Quantos livros você quer ler?', 'irMetas', 'Definir meta')}
+    ${passo(2, Banco.salvou('aparencia'), 'Escolha as cores', 'São 18 temas prontos, e dá para mudar depois.', 'irCores', 'Ver temas')}
+    ${passo(3, false, 'Adicione o primeiro livro', 'Busque pelo título: autor e capa vêm junto.', 'novo', 'Novo livro', '')}</ol></section>`;
+}
 export function painel() {
+  if (!estado.livros.length && !ui.editarHome) return primeirosPassos();
   const { home } = estado.config, ed = ui.editarHome, fora = Object.keys(BLOCOS).filter((k) => !home.some(([b]) => b === k));
   const barra = (id, w, i) => `<div class="ferramentas"><span class="alca" title="Arraste para mudar de lugar">${ICONES.alca}<strong>${BLOCOS[id][0]}</strong></span>
     <button type="button" data-acao="subir" data-id="${id}" aria-label="Mover ${BLOCOS[id][0]} para antes" ${i ? '' : 'disabled'}>↑</button>

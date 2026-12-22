@@ -6,7 +6,7 @@ import { Conta } from './conta.js';
 import { estado, ui } from './dados/estado.js';
 import { Banco } from './dados/banco.js';
 import { abrir, achar, fim, lerImagem, terminar, usarAchado } from './formulario.js';
-import { cabecalho, desenhar, rota } from './navegacao.js';
+import { cabecalho, desenhar } from './navegacao.js';
 import { buscar } from './telas/estante.js';
 import { Admin } from './telas/admin.js';
 import { $, avisar, janela, tela } from './util.js';
@@ -39,12 +39,13 @@ const ACOES = {
   outra: () => { ui.pulo++; desenhar(); },
   removerCitacao: (d) => { estado.citacoes.splice(Number(d.id), 1); desenhar(); },
   editarHome: () => { ui.editarHome = !ui.editarHome; desenhar(); },
-  irConta: () => { ui.secao = 'conta'; if (rota() === 'personalizar') desenhar(); else location.hash = '#/personalizar'; },
+  irConta: () => { location.hash = '#/conta'; },
   adm: (d) => Admin.acao(d), conta: (d) => Conta.acao(d),
   salvarTudo: () => Banco.salvar(), descartarTudo: () => Banco.descartar(),
   tentar: () => location.reload(),
   semMetaPassados: () => { estado.config.semMeta.push(...passadosEmBranco()); desenhar(); },
-  irMetas: () => { ui.secao = 'planner'; location.hash = '#/personalizar'; },
+  irMetas: () => { location.hash = '#/metas'; },
+  irCores: () => { ui.secao = 'aparencia'; location.hash = '#/personalizar'; },
   irEditar: () => { ui.editarHome = true; location.hash = '#/painel'; },
   modelo: (d) => { estado.config.home = structuredClone(MODELOS[d.id][2]); desenhar(); },
   mostrar: (d) => { estado.config.home.push([d.id, 'meia']); desenhar(); },
@@ -54,8 +55,9 @@ const ACOES = {
   remover: (d) => { estado.config[d.campo].splice(Number(d.id), 1); desenhar(); },
 };
 const fecharPeriodo = () => { const d = tela.querySelector('.periodo details[open]'); if (d) d.open = false; return d; };
-document.addEventListener('keydown', (e) => { if (e.key === 'Escape') fecharPeriodo()?.querySelector('summary').focus(); });
-document.addEventListener('click', (e) => { if (!e.target.closest('.periodo details')) fecharPeriodo(); const b = e.target.closest('[data-acao]'); if (b) ACOES[b.dataset.acao](b.dataset); });
+const fecharConta = () => { const d = $('#menu-conta[open]'); if (d) d.open = false; return d; };
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape') (fecharPeriodo() || fecharConta())?.querySelector('summary').focus(); });
+document.addEventListener('click', (e) => { if (!e.target.closest('.periodo details')) fecharPeriodo(); if (!e.target.closest('#menu-conta') || e.target.closest('#menu-conta a')) fecharConta(); const b = e.target.closest('[data-acao]'); if (b) ACOES[b.dataset.acao](b.dataset); });
 tela.addEventListener('input', (e) => {
   if (e.target.id === 'busca') return buscar(e.target.value);
   // Mostra a cor no site inteiro enquanto ela é escolhida.

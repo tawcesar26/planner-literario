@@ -204,7 +204,8 @@ export const Banco = (() => {
   }
   function situar() {
     const s = situacao(), b = $('#situacao');
-    b.hidden = !conta?.temPlanner; b.dataset.estado = ['internet', 'recusado'].includes(s) ? 'erro' : s;
+    // Com tudo salvo, não há o que dizer; mudanças pendentes já têm a barra de salvar.
+    b.hidden = !conta?.temPlanner || !['salvando', 'internet', 'recusado'].includes(s); b.dataset.estado = ['internet', 'recusado'].includes(s) ? 'erro' : s;
     b.innerHTML = `<i></i><span>${SITUACOES[s]}</span>`; b.setAttribute('aria-label', `Dados: ${SITUACOES[s]}`);
     const quadro = $('#quadro-dados'); if (quadro) quadro.innerHTML = resumo();
   }
@@ -228,7 +229,7 @@ export const Banco = (() => {
   addEventListener('beforeunload', (e) => { if (rascunho() || falta()) e.preventDefault(); });
 
   return {
-    abrir, entrar, sair, fase: () => fase, motivo: () => motivo, negado: () => negado, conta: () => conta, resumo,
+    abrir, entrar, sair, fase: () => fase, motivo: () => motivo, negado: () => negado, conta: () => conta, resumo, salvou: (parte) => !!noBanco[parte],
     ativarPlanner: () => updateDoc(doc(db, 'acessos', conta.email), { temPlanner: true }),
     salvarLivro, apagarLivro, excluirLivro: (id) => marcarExcluido(id, agora()), restaurarLivro: (id) => marcarExcluido(id, null),
     lixeira,

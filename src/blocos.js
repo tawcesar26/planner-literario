@@ -65,6 +65,6 @@ export const BLOCOS = {
   calendario: ['Calendário', () => `<div class="cartao">${calendario()}</div>`],
   recentes: ['Últimos lidos', () => `<div class="cartao"><h2>Últimos lidos</h2>${fileira(concluidos().sort((a, b) => b.termino.localeCompare(a.termino)).slice(0, 8), 'Os livros concluídos aparecem aqui.')}</div>`],
   anos: ['Todos os anos', () => `<div class="cartao"><h2>Todos os anos</h2>${barras(porAno())}</div>`],
-  favoritos: ['Favoritos', () => `<div class="cartao"><h2>Favoritos do ano</h2>${fileira(favoritosDe(lidos()), 'Os livros com 5 estrelas aparecem aqui.')}</div>`],
+  favoritos: ['Favoritos', () => `<div class="cartao"><h2>Favoritos do ano</h2>${fileira(favoritosDe(lidos()), 'Marque um livro como favorito, ou dê 5 estrelas, para ele aparecer aqui.')}</div>`],
 };
 export const modelos = () => `<div class="modelos">${Object.entries(MODELOS).map(([k, [nome, desc, bl]]) => `<button type="button" data-acao="modelo" data-id="${k}" aria-pressed="${JSON.stringify(bl) === JSON.stringify(estado.config.home)}"><span class="miniatura" aria-hidden="true">${bl.map(([, w]) => `<i class="${w}"></i>`).join('')}</span><strong>${nome}</strong><small>${desc}</small></button>`).join('')}</div>`;

@@ -6,11 +6,12 @@ import { Banco } from './dados/banco.js';
 import { Admin } from './telas/admin.js';
 import { estante } from './telas/estante.js';
 import { estatisticas } from './telas/estatisticas.js';
+import { metas } from './telas/metas.js';
 import { painel } from './telas/painel.js';
 import { personalizar } from './telas/personalizar.js';
 import { $, tela } from './util.js';
 
-const ROTAS = { painel: [painel, 'Início'], estante: [estante, 'Estante'], estatisticas: [estatisticas, 'Estatísticas'], personalizar: [personalizar, 'Personalizar'], admin: [() => Admin.tela(), 'Administração'], entrar: [() => Conta.entrada(), 'Entrar'] };
+const ROTAS = { painel: [painel, 'Início'], estante: [estante, 'Estante'], estatisticas: [estatisticas, 'Estatísticas'], personalizar: [personalizar, 'Personalizar'], metas: [metas, 'Metas e listas'], conta: [() => Conta.secao(), 'Conta'], admin: [() => Admin.tela(), 'Administração'], entrar: [() => Conta.entrada(), 'Entrar'] };
 // Sem conta liberada, só existe a entrada. Só o administrador abre a administração; sem planner próprio, é tudo o que ele vê.
 // Esconder a tela não é proteção: as regras do banco conferem cada pedido.
 export const rota = () => {
@@ -27,8 +28,7 @@ export function cabecalho() {
     document.documentElement.dataset.fonte = c.fonte; document.documentElement.dataset.cantos = c.cantos;
   }
   document.body.dataset.rota = rota(); document.body.classList.toggle('sem-planner', !conta?.temPlanner);
-  $('#menu-admin').hidden = conta?.papel !== 'admin';
-  Banco.observar();
+  Conta.menu(); Banco.observar();
   if (Banco.fase() === 'pronto' && conta.temPlanner && $('#barra-salvar').hidden) localStorage.setItem('bookie-aparencia', JSON.stringify({ tema: c.tema, fonte: c.fonte, estilo: document.documentElement.style.cssText }));
   document.title = `${ROTAS[rota()][1]} · Bookie`;
 }

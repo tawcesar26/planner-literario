@@ -1,6 +1,7 @@
-// Tela de entrada e a seção Conta de Personalizar.
+// Entrada, tela Conta e o menu da conta no topo.
 import { logo } from './aparencia.js';
 import { Banco } from './dados/banco.js';
+import { cabeca } from './pecas.js';
 import { $, avisar, copiar, dataCurta, esc, hojeISO } from './util.js';
 
 export const Conta = (() => {
@@ -26,12 +27,24 @@ export const Conta = (() => {
   }
   const secao = () => {
     const c = Banco.conta(), lixo = Banco.lixeira();
-    return `<section class="cartao"><h2>${esc(c.nome)}</h2><p class="suave">${esc(c.email)}</p><div id="quadro-dados" aria-live="polite">${Banco.resumo()}</div>
+    return `${cabeca('Conta', 'Seu acesso e seus dados')}
+      <section class="cartao"><h2>${esc(c.nome)}</h2><p class="suave">${esc(c.email)}</p><div id="quadro-dados" aria-live="polite">${Banco.resumo()}</div>
         <div class="linha depois"><button class="botao perigo" type="button" data-acao="conta" data-faz="sair">Sair</button></div></section>
       <section class="cartao convite"><div><h2>Usar em outro aparelho</h2><p class="suave">Abra o site no outro aparelho e entre com a mesma conta Google.</p></div><button class="botao claro" type="button" data-acao="conta" data-faz="copiarLink">Copiar link</button></section>
       <section class="cartao convite"><div><h2>Cópia dos seus dados</h2><p class="suave">Baixa um arquivo com os livros, as capas enviadas, as metas, as citações e a aparência.</p></div><button class="botao claro" type="button" data-acao="conta" data-faz="exportar">Exportar meus dados</button></section>
       ${lixo.length ? `<section class="cartao"><h2>Livros excluídos</h2><ul class="lista-adm">${lixo.map((l) => `<li><span><strong>${esc(l.titulo)}</strong>${l.autor ? ` · ${esc(l.autor)}` : ''}${l.termino ? ` · ${dataCurta(l.termino)}/${l.termino.slice(0, 4)}` : ''}</span><span><button class="ligacao" type="button" data-acao="conta" data-faz="restaurar" data-id="${esc(l.id)}" aria-label="Restaurar ${esc(l.titulo)}">Restaurar</button> <button class="ligacao" type="button" data-acao="conta" data-faz="apagar" data-id="${esc(l.id)}" aria-label="Apagar ${esc(l.titulo)} de vez">Apagar de vez</button></span></li>`).join('')}</ul></section>` : ''}`;
   };
+
+  // Só redesenha quando muda, para uma novidade de outro aparelho não fechar o menu aberto.
+  let menuAtual = '';
+  function menu() {
+    const c = Banco.conta(), m = $('#menu-conta');
+    m.hidden = !c;
+    const html = c ? `<summary aria-label="Conta de ${esc(c.nome)}"><i class="avatar" aria-hidden="true">${esc(c.nome[0].toUpperCase())}</i></summary>
+      <div><p><strong>${esc(c.nome)}</strong><small>${esc(c.email)}</small></p>${c.temPlanner ? '<a href="#/metas">Metas e listas</a><a href="#/conta">Conta</a>' : ''}${c.temPlanner && c.papel === 'admin' ? '<a href="#/admin">Administração</a>' : ''}
+        <button type="button" data-acao="conta" data-faz="sair">Sair</button></div>` : '';
+    if (html !== menuAtual) m.innerHTML = menuAtual = html;
+  }
 
   /* ---------- ações ---------- */
   async function entrar() {
@@ -60,5 +73,5 @@ export const Conta = (() => {
     else if (faz === 'restaurar') { Banco.restaurarLivro(id); avisar('Livro de volta à estante.'); }
     else if (faz === 'apagar') { if (confirm('Apagar este livro de vez? Não dá para desfazer.')) Banco.apagarLivro(id); }
   }
-  return { entrada, secao, acao };
+  return { entrada, secao, menu, acao };
 })();

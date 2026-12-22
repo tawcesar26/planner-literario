@@ -39,7 +39,7 @@ export function avisoCores() {
 export const FONTES = { classica: 'Clássica', moderna: 'Moderna', maquina: 'Máquina' };
 export const CANTOS = { redondos: 'Redondos', retos: 'Retos' };
 export const CORES_MESES = {
-  planilha: ['Da planilha', [...estado.config.coresMeses]],
+  planilha: ['Vivas', [...estado.config.coresMeses]],
   suaves: ['Suaves', ['#a9d6f5', '#f7c1c1', '#e3a2b8', '#b5e3c6', '#dfbdf0', '#c9e3a5', '#f8dc92', '#f5c3e6', '#f3a6a0', '#c0d8f0', '#e0dd9a', '#a5cfb8']],
   tema: ['Cor do tema', Array(12).fill('')],
 };

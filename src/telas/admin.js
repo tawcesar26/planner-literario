@@ -62,7 +62,7 @@ export const Admin = (() => {
   const TELAS = { visao, pessoas: () => (achar(v.aberto) ? pessoa(achar(v.aberto)) : lista()), dados };
   function tela() {
     Pessoas.ouvir();
-    const topo = cabeca('Administração', 'Quem pode entrar e como vão os planners', Banco.conta().temPlanner ? '' : '<button class="botao claro" type="button" data-acao="conta" data-faz="sair">Sair</button>');
+    const topo = cabeca('Administração', 'Quem pode entrar e como vão os planners');
     if (Pessoas.falhou()) return `${topo}<section class="cartao convite" role="alert"><p>Não consegui buscar os dados.</p>${botao('tentar', 'Tentar de novo')}</section>`;
     if (!Pessoas.lista()) return `${topo}<div class="nada" role="status"><h2>Buscando os dados…</h2></div>`;
     return `${topo}<div class="abas" role="group" aria-label="Seções da administração">${Object.entries(SECOES).map(([k, t]) => `<button type="button" data-acao="adm" data-faz="secao" data-id="${k}" aria-pressed="${k === v.secao}">${t}</button>`).join('')}</div>${TELAS[v.secao]()}`;
