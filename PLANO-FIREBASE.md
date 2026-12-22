@@ -9,7 +9,8 @@ Troca a planilha e o Apps Script por um banco de dados (Firestore), com entrada 
 | Plano do Firebase | Spark, gratuito, sem cartão | Decidido |
 | Entrada | Conta Google | Decidido |
 | Quem pode entrar | Só e-mails liberados pelo administrador | Proposto |
-| Administrador | A mesma conta pode ter planner e administrar | **A confirmar** |
+| Contas | Um e-mail Google por pessoa. A Emilia é leitora; quem administra é outra pessoa, com o próprio e-mail | Decidido |
+| Planner do administrador | Opcional: a conta abre na Administração e pode ativar um planner próprio quando quiser | Proposto |
 | Região do banco | São Paulo (`southamerica-east1`); não dá para mudar depois | Proposto |
 | Endereço | O gratuito do Firebase, `nome-do-projeto.web.app` | Proposto; falta o nome |
 | Montagem do site | Vite, com JavaScript puro em módulos | Proposto |
@@ -36,14 +37,14 @@ Deixam de existir: senhas, links de convite, bloqueio por tentativas e a chave a
 
 - **Suspender:** muda a situação do e-mail, e as regras passam a recusar os pedidos.
 - **Excluir:** tira o e-mail da lista. Os livros ficam guardados até alguém apagar pelo painel do Firebase.
-- **Primeiro administrador:** cadastrado à mão, uma vez, no painel do Firebase.
+- **Primeiro administrador:** cadastrado à mão, uma vez, no painel do Firebase. Nenhum e-mail vai para o repositório, que é público.
 - A janela do Google abre como pop-up. O redirecionamento falha em navegadores que bloqueiam dados de terceiros.
 
 ## Banco de dados
 
 | Caminho | Conteúdo | Quem lê | Quem grava |
 |---|---|---|---|
-| `acessos/{email}` | nome, papel, situação, criado em | A própria pessoa e o administrador | Administrador |
+| `acessos/{email}` | nome, papel (leitor ou administrador), tem planner, situação, criado em | A própria pessoa e o administrador | Administrador |
 | `usuarios/{uid}/livros/{id}` | título, autor, início, término, gênero, formato, nota, favorito, link da capa, atualizado em, excluído em | Só a própria pessoa | Só a própria pessoa |
 | `usuarios/{uid}/capas/{id do livro}` | imagem enviada | Só a própria pessoa | Só a própria pessoa |
 | `usuarios/{uid}/ajustes/{parte}` | quatro documentos: `aparencia`, `metas`, `listas`, `citacoes` | Só a própria pessoa | Só a própria pessoa |
@@ -88,7 +89,7 @@ Cada etapa termina com algo que dá para conferir.
 4. **Entrada e dados:** Google, livros, capas, ajustes e uso sem internet.
    *Pronto quando:* uma mudança feita em um aparelho aparece no outro, e uma feita sem internet chega depois.
 5. **Administração:** liberar, suspender e excluir acessos; números por leitor.
-6. **Importação:** uma tela temporária entra com o usuário e a senha antigos, lê a planilha pelo script atual e grava no Firestore. Os livros não passam pelo repositório, e a planilha não é alterada.
+6. **Importação:** cada leitor importa os próprios livros. A Emilia entra com o Google dela, abre uma tela temporária e informa o usuário e a senha antigos; o site lê a planilha pelo script atual e grava no planner dela. O administrador não precisa da senha dela. Os livros não passam pelo repositório, e a planilha não é alterada.
    *Pronto quando:* total de livros, total por ano, metas, citações e capas batem com a planilha.
 7. **Troca:** publicar, avisar no site antigo o endereço novo e impedir gravações nele. Guardar a planilha como cópia por alguns meses.
 
