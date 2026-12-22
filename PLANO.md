@@ -53,7 +53,7 @@ Inspirada na ideia do KOReader: cada pessoa escolhe o que aparece.
 - O livro conta no mês e no ano da **data de término**.
 - Sem data de término, ele está em leitura: aparece na aba Lendo, com a data de início, e não entra nos totais.
 - Sem data nenhuma, ele está em Quero ler: não tem nota e não entra em nenhum total nem nos números da administração. Pode ter o ano em que a pessoa quer ler (`quando`); a escolha continua no livro depois de lido.
-- O histórico de leitura nunca se perde: voltar um livro para Quero ler, ou reler, guarda a leitura registrada em `leituras`. Ela continua contando no ano em que terminou, e só é apagada a pedido, na página do livro.
+- O histórico de leitura nunca se perde: voltar um livro para Quero ler, ou reler, guarda a leitura registrada em `leituras`. Ela continua contando no ano em que terminou, e só é apagada a pedido, na página do livro. Uma leitura interrompida é retomada com o mesmo início e página. A meta de um ano se escolhe na página do livro, sem mudar a situação.
 - Nota de 0,5 a 5, com meia estrela, opcional. Livro sem nota não entra na média.
 - Gênero e formato são opcionais: a planilha original só passou a prevê-los em 2027.
 - Cada mês tem uma cor, que começa com a da planilha original e pode ser trocada em Personalizar.

@@ -7,7 +7,7 @@ import { estado, guardarVisao, semFiltros, ui } from './dados/estado.js';
 import { Banco } from './dados/banco.js';
 import { abrir, achar, comecar, escolha, escolher, fechar, fim, lerImagem, terminar, usarAchado } from './formulario.js';
 import { cabecalho, desenhar, rota } from './navegacao.js';
-import { abrirLivro, anotar, apagarLeitura, favoritar, guardarAnotacao, mudarProgresso, passo, reler, voltar, voltarLeitura } from './telas/livro.js';
+import { abrirLivro, anotar, apagarLeitura, favoritar, guardarAnotacao, mudarMeta, mudarProgresso, passo, reler, voltar, voltarLeitura } from './telas/livro.js';
 import { buscar } from './telas/estante.js';
 import { Admin } from './telas/admin.js';
 import { Importar } from './telas/importar.js';
@@ -88,6 +88,7 @@ tela.addEventListener('submit', (e) => {
 });
 tela.addEventListener('change', (e) => {
   if (e.target.id === 'anotacoes') return guardarAnotacao();
+  if (e.target.id === 'meta-livro') return mudarMeta(e.target);
   if (e.target.dataset.progresso) return mudarProgresso(e.target);
   if (e.target.id === 'arquivo-copia') return Importar.abrirArquivo(e.target.files[0]);
   if (e.target.id === 'novo-mascote') return lerImagem(e.target.files[0], 400, true, (d) => { estado.config.mascotes = [...estado.config.mascotes.filter((m) => m[0] !== 'Meu mascote'), ['Meu mascote', d]]; estado.config.mascote = d; desenhar(); });

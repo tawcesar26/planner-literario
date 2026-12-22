@@ -52,3 +52,11 @@ export function numeros() {
     },
   };
 }
+// Anos que um livro pode ter como meta: para ler, deste ano em diante; para quem já leu ou está lendo, também os passados.
+export function anosDaMeta(quer, atual, lidoEm) {
+  const hoje = new Date().getFullYear(), primeiro = quer ? hoje : Math.min(...anos(), lidoEm || hoje), lista = [];
+  for (let a = hoje + 3; a >= primeiro; a--) lista.push(a);
+  if (quer) lista.reverse();
+  if (atual && !lista.includes(Number(atual))) lista.push(Number(atual));
+  return [['', quer ? 'Sem previsão' : 'Nenhum ano'], ...lista.map((a) => [a, a])].map(([v, t]) => `<option value="${v}" ${String(v) === String(atual || '') ? 'selected' : ''}>${t}</option>`).join('');
+}

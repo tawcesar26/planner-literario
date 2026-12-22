@@ -70,7 +70,7 @@ try { const a = JSON.parse(localStorage.getItem('bookie-aparencia')); if (a) { O
           <label><input type="radio" name="situacao" value="lendo" checked><span>Estou lendo</span></label>
           <label><input type="radio" name="situacao" value="lido"><span>Já li</span></label>
         </div>
-        <p class="dica largo" id="aviso-historico" hidden>As datas e a nota da leitura registrada ficam guardadas no histórico do livro.</p>
+        <p class="dica largo" id="aviso-historico" hidden></p>
         <label class="largo">Livro<input name="titulo" maxlength="500" required autocomplete="off"></label>
         <label class="largo">Autor<input name="autor" maxlength="500" autocomplete="off"></label>
         <label>Data de início<input type="date" name="inicio" required></label>

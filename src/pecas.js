@@ -3,7 +3,7 @@ import { corMes } from './aparencia.js';
 import { anos, porMes } from './calculos.js';
 import { ui } from './dados/estado.js';
 import { enderecoDaCapa, idDaCapa } from './dados/capas.js';
-import { dataComAno, esc, livros, MESES } from './util.js';
+import { dataComAno, esc, interrompida, livros, MESES } from './util.js';
 
 const icone = (d) => `<svg class="icone" viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`;
 export const ICONES = {
@@ -26,7 +26,7 @@ export const notaTexto = (n) => n.toLocaleString('pt-BR');
 export const estrelas = (n) => (n ? `<span class="estrelas" style="--parte:${n * 20}%" role="img" aria-label="Nota ${notaTexto(n)} de 5">★★★★★</span>` : '<span class="suave">Sem nota</span>');
 export const barraLeitura = (l) => { const parte = Math.round(((l.pagina || 0) / l.paginas) * 100); return `<div class="leitura"><div class="progresso" role="progressbar" aria-label="Progresso da leitura" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${parte}"><b style="width:${parte}%"></b></div><span>${parte}%</span></div>`; };
 export const cartaoLivro = (l) => `<button class="livro" type="button" data-acao="livro" data-id="${esc(l.id)}" title="${esc(l.titulo)}">${capa(l)}${l.favorito ? '<span class="coracao" role="img" aria-label="Favorito">♥</span>' : ''}<strong>${esc(l.titulo)}</strong><span class="suave">${esc(l.autor)}</span>${l.termino ? estrelas(l.nota) : l.inicio ? `<span class="etiqueta">Desde ${dataComAno(l.inicio)}</span>` : l.quando ? `<span class="etiqueta">Para ${esc(l.quando)}</span>` : ''}</button>`;
-export const botaoComecar = (l) => `<button class="botao claro" type="button" data-acao="comecar" data-id="${esc(l.id)}" aria-label="Começar ${esc(l.titulo)}">Começar</button>`;
+export const botaoComecar = (l) => `<button class="botao claro" type="button" data-acao="comecar" data-id="${esc(l.id)}" aria-label="${interrompida(l) ? 'Continuar' : 'Começar'} ${esc(l.titulo)}">${interrompida(l) ? 'Continuar' : 'Começar'}</button>`;
 // Quem está em Quero ler ganha o botão Começar embaixo da capa.
 export const itemLivro = (l) => (l.inicio ? cartaoLivro(l) : `<div class="na-fila">${cartaoLivro(l)}${botaoComecar(l)}</div>`);
 export const indicador = (rotulo, valor, extra = '') => `<div class="indicador"><span>${rotulo}</span><strong>${esc(valor)}</strong>${extra ? `<small>${esc(extra)}</small>` : ''}</div>`;

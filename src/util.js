@@ -29,6 +29,12 @@ export function guardarLeitura(l) {
   const { inicio, termino, nota, quando, pagina } = l;
   l.leituras = [...(l.leituras || []), { inicio, termino, nota: nota || 0, ...(termino && quando && { quando }), ...(!termino && pagina && { pagina }) }].sort((a, b) => a.inicio.localeCompare(b.inicio));
 }
+// A leitura que ficou pela metade, se foi a última: é ela que Continuar retoma, com o início e a página de antes.
+export const interrompida = (l) => { const r = l?.leituras?.at(-1); return !l?.inicio && r && !r.termino ? r : null; };
+export function retomar(l) {
+  const r = interrompida(l); if (!r) return false;
+  l.leituras = l.leituras.filter((x) => x !== r); l.inicio = r.inicio; l.pagina = r.pagina || 0; return true;
+}
 export const decimal = (n) => n.toLocaleString('pt-BR', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
 export const dias = (l) => Math.round((Date.parse(l.termino) - Date.parse(l.inicio)) / 864e5) + 1;
 export const hora = () => new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });

@@ -1,9 +1,10 @@
 // Página de um livro: capa, dados, progresso e anotações.
+import { anosDaMeta } from '../calculos.js';
 import { estado, ui } from '../dados/estado.js';
 import { Banco } from '../dados/banco.js';
 import { desenhar } from '../navegacao.js';
 import { barraLeitura, capa, estrelas, ICONES, notaTexto } from '../pecas.js';
-import { $, avisar, dataComAno, dias, esc, guardarLeitura, hojeISO, plural, tela } from '../util.js';
+import { $, anoDe, avisar, dataComAno, dias, esc, guardarLeitura, hojeISO, interrompida, plural, tela } from '../util.js';
 
 const achar = (id) => estado.livros.find((l) => l.id === id);
 export const livroAberto = () => achar(location.hash.split('/')[2]);
@@ -12,13 +13,14 @@ export const voltar = () => { location.hash = ui.volta?.hash || '#/estante'; };
 
 const dado = (rotulo, valor) => (valor ? `<div><dt>${rotulo}</dt><dd>${valor}</dd></div>` : '');
 const paginas = (n) => plural(n.toLocaleString('pt-BR'), 'página', 'páginas');
+const meta = (l) => `<div><dt><label for="meta-livro">${l.inicio ? 'Livro da meta de' : 'Quando quer ler'}</label></dt><dd><select class="ano" id="meta-livro" data-livro="${esc(l.id)}">${anosDaMeta(!l.inicio, l.quando, anoDe(l.termino))}</select></dd></div>`;
 function progresso(l) {
   const campo = (k, rotulo) => `<input type="number" inputmode="numeric" min="${k === 'pagina' ? 0 : 1}" max="20000" data-progresso="${k}" aria-label="${rotulo}" value="${l[k] || (k === 'pagina' ? 0 : '')}" ${k === 'paginas' ? 'placeholder="total"' : ''}>`;
   const passo = (n, rotulo) => `<button class="botao claro" type="button" data-acao="andar" data-id="${n}" aria-label="${rotulo}">${n < 0 ? '−' : '+'}10</button>`;
   return `<section class="cartao"><h2>Progresso</h2>
     <div class="onde"><span>Página</span>${campo('pagina', 'Página em que você está')}<span>de</span>${campo('paginas', 'Total de páginas')}<span class="passos-pagina">${passo(-10, 'Voltar 10 páginas')}${passo(10, 'Avançar 10 páginas')}</span></div>
     ${l.paginas ? barraLeitura(l) : '<p class="dica">Preencha o total de páginas para ver quanto falta.</p>'}
-    <dl class="dados">${dado('Início', dataComAno(l.inicio))}${dado('Lendo há', plural(Math.max(1, dias({ inicio: l.inicio, termino: hojeISO() })), 'dia', 'dias'))}${dado('Faltam', l.paginas && l.pagina ? paginas(l.paginas - l.pagina) : '')}${dado('Livro da meta de', l.quando)}</dl></section>`;
+    <dl class="dados">${dado('Início', dataComAno(l.inicio))}${dado('Lendo há', plural(Math.max(1, dias({ inicio: l.inicio, termino: hojeISO() })), 'dia', 'dias'))}${dado('Faltam', l.paginas && l.pagina ? paginas(l.paginas - l.pagina) : '')}${meta(l)}</dl></section>`;
 }
 function historico(l) {
   if (!l.leituras?.length) return '';
@@ -30,12 +32,12 @@ export function livro() {
   const l = livroAberto(), volta = `<button class="ligacao volta" type="button" data-acao="voltar">${ICONES.esquerda}Voltar</button>`;
   if (!l) return `${volta}<div class="nada"><h2>Este livro não está mais na estante</h2><a class="botao" href="#/estante">Ver a estante</a></div>`;
   const etiquetas = [l.genero, l.formato, !l.inicio && l.quando ? `Para ${l.quando}` : ''].filter(Boolean);
-  const principal = l.termino ? `<button class="botao" type="button" data-acao="reler" data-id="${esc(l.id)}">Ler de novo</button>` : l.inicio ? `<button class="botao" type="button" data-acao="terminei" data-id="${esc(l.id)}">Terminei</button>` : `<button class="botao" type="button" data-acao="comecar" data-id="${esc(l.id)}">Começar</button>`;
+  const principal = l.termino ? `<button class="botao" type="button" data-acao="reler" data-id="${esc(l.id)}">Ler de novo</button>` : l.inicio ? `<button class="botao" type="button" data-acao="terminei" data-id="${esc(l.id)}">Terminei</button>` : `<button class="botao" type="button" data-acao="comecar" data-id="${esc(l.id)}">${interrompida(l) ? 'Continuar' : 'Começar'}</button>`;
   return `${volta}
   <header class="sobre-o-livro">${capa(l)}<div><span class="sobre">${l.termino ? 'Lido' : l.inicio ? 'Lendo' : 'Quero ler'}</span><h1>${esc(l.titulo)}</h1>${l.autor ? `<p class="suave">${esc(l.autor)}</p>` : ''}
     ${etiquetas.length ? `<p class="etiquetas">${etiquetas.map((e) => `<span class="etiqueta">${esc(e)}</span>`).join('')}</p>` : ''}${l.termino ? `<p>${estrelas(l.nota)}</p>` : ''}
     <div class="linha">${principal}<button class="botao claro" type="button" data-acao="editar" data-id="${esc(l.id)}">Editar</button><button class="filtro" type="button" data-acao="favoritar" data-id="${esc(l.id)}" aria-pressed="${!!l.favorito}"><span aria-hidden="true">♥</span> Favorito</button></div></div></header>
-  <div class="livro-partes">${l.inicio && !l.termino ? progresso(l) : `<section class="cartao"><h2>${l.termino ? 'Leitura' : 'Sobre o livro'}</h2><dl class="dados">${dado('Início', dataComAno(l.inicio))}${dado('Término', dataComAno(l.termino))}${dado('Tempo de leitura', l.termino && plural(dias(l), 'dia', 'dias'))}${dado('Tamanho', l.paginas && paginas(l.paginas))}${l.inicio ? dado('Livro da meta de', l.quando) : dado('Quando quer ler', l.quando || 'Sem previsão')}</dl></section>`}
+  <div class="livro-partes">${l.inicio && !l.termino ? progresso(l) : `<section class="cartao"><h2>${l.termino ? 'Leitura' : 'Sobre o livro'}</h2><dl class="dados">${dado('Início', dataComAno(l.inicio))}${dado('Término', dataComAno(l.termino))}${dado('Tempo de leitura', l.termino && plural(dias(l), 'dia', 'dias'))}${dado('Tamanho', l.paginas && paginas(l.paginas))}${meta(l)}</dl></section>`}
     <section class="cartao"><h2><label for="anotacoes">Minhas anotações</label></h2><textarea id="anotacoes" data-livro="${esc(l.id)}" rows="6" maxlength="5000" placeholder="${l.termino ? 'O que ficou desta leitura?' : 'O que você quer lembrar?'}">${esc(l.anotacoes)}</textarea><p class="dica" id="situacao-anotacoes" role="status">Salva sozinho enquanto você escreve.</p></section>${historico(l)}</div>`;
 }
 
@@ -61,12 +63,20 @@ export function reler(id) {
 // Troca a leitura atual pela escolhida; a atual, se houver, vai para o histórico.
 export function voltarLeitura(i) {
   const l = livroAberto(), r = l?.leituras?.[i]; if (!r) return;
+  // Uma leitura sem terminar continua na meta em que o livro está agora.
+  const quando = r.quando || (!r.termino && !l.termino && l.quando) || '';
   l.leituras = l.leituras.filter((x) => x !== r); guardarLeitura(l);
-  Object.assign(l, { inicio: r.inicio, termino: r.termino, nota: r.nota, quando: r.quando || '', pagina: r.pagina || 0 }); gravar(l); avisar('Leitura de volta, com as datas e a nota.');
+  Object.assign(l, { inicio: r.inicio, termino: r.termino, nota: r.nota, quando, pagina: r.pagina || 0 }); gravar(l); avisar(r.termino ? 'Leitura de volta, com as datas e a nota.' : 'Leitura de volta, de onde você parou.');
 }
 export function apagarLeitura(i) {
   const l = livroAberto(), r = l?.leituras?.[i]; if (!r || !confirm('Apagar esta leitura do histórico? Ela deixa de contar nos totais, e não dá para desfazer.')) return;
   l.leituras = l.leituras.filter((x) => x !== r); gravar(l);
+}
+// Só muda o ano da meta: a situação, as datas e a página continuam iguais.
+export function mudarMeta(campo) {
+  const l = achar(campo.dataset.livro); if (!l) return;
+  l.quando = campo.value; Banco.salvarLivro(l); desenhar(); $('#meta-livro')?.focus({ preventScroll: true });
+  avisar(l.quando ? `${l.titulo} está na meta de ${l.quando}.` : `${l.titulo} saiu da meta.`);
 }
 export const favoritar = (id) => { const l = achar(id); l.favorito = !l.favorito; Banco.salvarLivro(l); desenhar(); };
 

@@ -1,11 +1,11 @@
 // Janelas de livro: novo, editar, buscar e terminar.
 import { Busca } from './busca.js';
-import { anos, lendo, porPrazo, quero } from './calculos.js';
+import { anosDaMeta, lendo, porPrazo, quero } from './calculos.js';
 import { estado, semFiltros, ui } from './dados/estado.js';
 import { Banco } from './dados/banco.js';
 import { desenhar, rota } from './navegacao.js';
 import { capa, notaTexto } from './pecas.js';
-import { $, anoDe, avisar, dataComAno, esc, form, guardarLeitura, hojeISO, janela, livros, mesDe } from './util.js';
+import { $, anoDe, avisar, dataComAno, esc, form, guardarLeitura, hojeISO, interrompida, janela, livros, mesDe, retomar } from './util.js';
 
 // Reduz a imagem até caber em um documento do banco (ver firestore.rules). A capa vira JPEG; o mascote mantém a transparência.
 export async function reduzir(origem, lado, transparente) {
@@ -29,21 +29,18 @@ export const lerImagem = (arq, lado, transparente, pronto) => {
 // O navegador deixa digitar anos como 20244 ou 0202, e o banco recusa.
 const dataCerta = (d) => /^[12]\d{3}-\d{2}-\d{2}$/.test(d), ANO_ERRADO = 'Confira o ano: ele precisa ter 4 dígitos.';
 const previa = () => { $('#previa').innerHTML = capa({ capa: ui.capa, titulo: form.titulo.value, autor: form.autor.value }); };
-// O ano da meta: para ler, deste ano em diante; para quem já leu ou está lendo, também os anos passados.
 function opcoesAno(atual) {
   // Voltar um lido para Quero ler começa um plano novo; a meta antiga fica com a leitura antiga.
-  const antes = estado.livros.find((x) => x.id === ui.editando), quer = form.situacao.value === 'quero', hoje = new Date().getFullYear(), primeiro = quer ? hoje : Math.min(...anos(), anoDe(form.termino.value) || hoje), lista = [];
-  if (antes?.termino) atual = form.situacao.value === 'lido' ? atual || antes.quando || '' : Number(atual) < hoje ? '' : atual;
-  for (let a = hoje + 3; a >= primeiro; a--) lista.push(a);
-  if (quer) lista.reverse();
-  if (atual && !lista.includes(Number(atual))) lista.push(Number(atual));
+  const antes = estado.livros.find((x) => x.id === ui.editando), quer = form.situacao.value === 'quero';
+  if (antes?.termino) atual = form.situacao.value === 'lido' ? atual || antes.quando || '' : Number(atual) < new Date().getFullYear() ? '' : atual;
   $('#rotulo-quando').textContent = quer ? 'Quando quer ler' : 'Livro da meta de';
-  form.quando.innerHTML = [['', quer ? 'Sem previsão' : 'Nenhum ano'], ...lista.map((a) => [a, a])].map(([v, t]) => `<option value="${v}">${t}</option>`).join('');
-  form.quando.value = atual;
+  form.quando.innerHTML = anosDaMeta(quer, atual, anoDe(form.termino.value));
 }
 // A mudança encerra a leitura registrada? Então ela vai para o histórico.
 const volta = (l, situacao) => !!l?.inicio && (l.termino ? situacao !== 'lido' : situacao === 'quero');
-const situar = () => { const s = form.situacao.value, lido = s === 'lido'; $('#campo-termino').hidden = !lido; $('#campo-nota').hidden = !lido; opcoesAno(form.quando.value); $('#aviso-historico').hidden = !volta(estado.livros.find((x) => x.id === ui.editando), s); form.inicio.parentElement.hidden = s === 'quero'; form.inicio.parentElement.classList.toggle('largo', !lido); };
+const situar = () => { const s = form.situacao.value, lido = s === 'lido'; $('#campo-termino').hidden = !lido; $('#campo-nota').hidden = !lido; opcoesAno(form.quando.value); const l = estado.livros.find((x) => x.id === ui.editando), aviso = $('#aviso-historico'); aviso.hidden = !volta(l, s);
+  aviso.textContent = l?.termino ? 'As datas e a nota da leitura registrada ficam guardadas no histórico do livro.' : 'Isto tira o livro de Lendo. Para só colocar na meta, deixe em Estou lendo e escolha o ano em Livro da meta de.';
+  form.inicio.parentElement.hidden = s === 'quero'; form.inicio.parentElement.classList.toggle('largo', !lido); };
 // Cada estrela tem duas metades clicáveis, para notas como 4,5.
 const campoNota = (atual) => Array.from({ length: 11 }, (_, i) => i / 2).map((n) => {
   const r = n ? `${notaTexto(n)} ${n > 1 ? 'estrelas' : 'estrela'}` : 'Sem nota';
@@ -51,7 +48,8 @@ const campoNota = (atual) => Array.from({ length: 11 }, (_, i) => i / 2).map((n)
 }).join('');
 export function comecar(id) {
   const l = estado.livros.find((x) => x.id === id);
-  l.inicio = hojeISO(); Banco.salvarLivro(l); desenhar(); avisar(`${l.titulo} foi para Lendo. Boa leitura!`);
+  const seguiu = retomar(l); if (!seguiu) l.inicio = hojeISO();
+  Banco.salvarLivro(l); desenhar(); avisar(seguiu ? `${l.titulo} voltou para Lendo, de onde você parou.` : `${l.titulo} foi para Lendo. Boa leitura!`);
 }
 export const fim = $('#terminar'), formFim = $('#form-terminar');
 export function terminar(id) {
@@ -148,7 +146,8 @@ export function usarAchado(l) {
   if (l.paginas) por(l.paginas); else if (l.isbn) Busca.paginas(l.isbn).then(por, () => {});
 }
 form.achar.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); if (!$('[data-acao="achar"]').disabled) achar(); } });
-form.addEventListener('input', (e) => { if (['titulo', 'autor'].includes(e.target.name)) previa(); if (e.target.name === 'situacao') { situar(); ['inicio', 'termino'].forEach((k) => { if (!form[k].value) form[k].value = hojeISO(); });
+form.addEventListener('input', (e) => { if (['titulo', 'autor'].includes(e.target.name)) previa(); if (e.target.name === 'situacao') { const parada = interrompida(estado.livros.find((x) => x.id === ui.editando)); if (parada && !form.inicio.value) form.inicio.value = parada.inicio;
+    situar(); ['inicio', 'termino'].forEach((k) => { if (!form[k].value) form[k].value = hojeISO(); });
     // Reler é uma leitura nova, com início hoje; voltar para Já li devolve as datas que estavam lá.
     const l = estado.livros.find((x) => x.id === ui.editando); if (l?.termino) form.inicio.value = form.situacao.value === 'lendo' ? hojeISO() : l.inicio; } });
 form.arquivo.addEventListener('change', (e) => lerImagem(e.target.files[0], 300, false, (d) => { ui.capa = d; previa(); }));
@@ -165,6 +164,8 @@ form.addEventListener('submit', (e) => {
   if (falha) { $('#erro').textContent = falha[1]; form[falha[0]].focus(); return; }
   const antes = { ...estado.livros.find((x) => x.id === ui.editando) }, guardou = volta(antes, form.situacao.value);
   if (guardou) { guardarLeitura(antes); antes.pagina = 0; }
+  // Voltar com a mesma data de início é a mesma leitura, não uma nova.
+  if (v.inicio && v.inicio === interrompida(antes)?.inicio) retomar(antes);
   const l = { ...antes, ...v, nota: v.termino ? Number(form.nota.value) : 0, favorito: form.favorito.checked, capa: ui.capa, id: ui.editando || `n${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}` };
   if (ui.editando) estado.livros = estado.livros.map((x) => (x.id === l.id ? l : x)); else estado.livros.push(l);
   Banco.salvarLivro(l);
