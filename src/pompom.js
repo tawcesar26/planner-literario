@@ -1,4 +1,6 @@
 // O Conde Pompom em movimento: o desenho separado em partes (img/pompom-partes.webp) e o que ele sabe fazer com elas.
+import { gestoDe } from './dialogos.js';
+
 // Cada parte: x, y, largura e altura no desenho de 622 x 500, e a posição dela no arquivo.
 const FOLHA = [1024, 626], PARTES = {
   lua: [90, 13, 206, 282, 0, 0],
@@ -71,8 +73,8 @@ const ATOS = {
   pular: () => Promise.all([mover('tudo', [{ transform: 'none' }, { transform: 'scale(1.05, .92)', offset: 0.18 }, { transform: 'translateY(-46px) scale(.97, 1.04)', offset: 0.5 }, { transform: 'scale(1.06, .93)', offset: 0.8 }, { transform: 'none' }], 700), orelhas([0, -4, 26, -6, 0], 800), gira('peE', [0, 0, -14, 0], 700), gira('peD', [0, 0, 14, 0], 700)]),
 };
 const NOMES = Object.keys(ATOS);
-// O gesto que combina com a fala; sem um certo, qualquer um dos tranquilos.
-const COMBINA = [[/vela/, 'vela'], [/Shhh|Spoiler/, 'esconder'], [/[Vv]ampiro|não mordo|castelo|vilões/, 'morcego'], [/orelhas/, 'orelhas'], [/capítulo|página|Reler/, 'ler'], [/ritmo|manta|espera/, 'cochilar'], [/penso em|orgulho|petisco|é sua|alcançou|linda/, 'rir'], [/Au!|Dez|dispor/, 'pes'], [/chorar|chato|\?/, 'curioso']];
+// O gesto das falas sobre as leituras; as outras já dizem qual é o delas.
+const COMBINA = [[/penso em|orgulho|é sua|alcançou|petisco/, 'rir'], [/esperando|espera/, 'cochilar'], [/Falta/, 'ler'], [/charme/, 'olhar'], [/\?/, 'curioso']];
 const calmo = matchMedia('(prefers-reduced-motion: reduce)');
 async function agir(nome) {
   raiz = document.querySelector('.companhia .vivo');
@@ -82,7 +84,7 @@ async function agir(nome) {
   await ATOS[nome](); if (minha === vez) ocupado = false;
 }
 export async function dizer(fala, toque) {
-  const ato = COMBINA.find(([r]) => r.test(fala))?.[1] || 'olhar';
+  const ato = gestoDe.get(fala) || COMBINA.find(([r]) => r.test(fala))?.[1] || 'olhar';
   if (toque) await agir('pular');
   await Promise.all([agir(ato), ato === 'rir' || calmo.matches || !raiz ? null : falar(Math.min(1800, 500 + fala.length * 16))]);
 }
