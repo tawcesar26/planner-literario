@@ -28,6 +28,8 @@
 * { box-sizing:border-box; }
 [hidden] { display:none !important; }
 body { margin:0; background:var(--fundo); color:var(--tinta); font:400 15px/1.5 Inter, system-ui, sans-serif; }
+/* Celular deitado: nada fica atrás do recorte da câmera. */
+body { padding-inline:env(safe-area-inset-left) env(safe-area-inset-right); }
 h1, h2 { font-family:var(--titulo); line-height:1.15; margin:0; }
 h1 { font-size:clamp(28px, 3.4vw, 38px); font-weight:700; }
 h2 { font-size:19px; font-weight:600; margin-bottom:18px; }

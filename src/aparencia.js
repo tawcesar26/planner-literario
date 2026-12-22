@@ -28,6 +28,8 @@ export function aplicarCores(cores) {
   // O texto dos botões e das etiquetas acompanha a cor escolhida, para continuar legível.
   por('sobre-cor', cores.cor && legivel(cores.cor)); por('apoio-tinta', cores.apoio && legivel(cores.apoio));
   e.colorScheme = cores.papel ? (legivel(cores.papel) === '#ffffff' ? 'dark' : 'light') : '';
+  // No app instalado, a barra do celular acompanha o fundo.
+  document.querySelector('meta[name="theme-color"]').content = corAtual('fundo');
   document.querySelectorAll('.logo').forEach((i) => { if (i.getAttribute('src') !== logo()) i.src = logo(); });
 }
 // Pares que aparecem juntos no site. Abaixo de 4,5 a leitura fica difícil.
