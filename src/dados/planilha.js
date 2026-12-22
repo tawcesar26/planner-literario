@@ -1,5 +1,11 @@
 // Ligação com a planilha do Google Drive. O acesso de cada conta fica só neste navegador.
-const Planilha = (() => {
+import { CANTOS, CORES, corValida, FONTES, TEMAS } from '../aparencia.js';
+import { BLOCOS } from '../blocos.js';
+import { estado, ui } from './estado.js';
+import { desenhar } from '../navegacao.js';
+import { $, avisar, esc, plural } from '../util.js';
+
+export const Planilha = (() => {
   const GUARDADO = 'planner-conexao';
   const SITUACOES = {
     salvo: 'Salvo', pendente: 'Alterações não salvas', salvando: 'Salvando…', atualizando: 'Atualizando…', internet: 'Sem internet',

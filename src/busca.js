@@ -1,6 +1,8 @@
 // Busca de livros na Open Library, só em edições publicadas no Brasil (ISBN 978-85 e 978-65).
 // Vai para fora apenas o texto digitado na busca: nenhum dado da conta ou das leituras.
-const Busca = (() => {
+import { estado } from './dados/estado.js';
+
+export const Busca = (() => {
   const LIMITE = 6;
   const chave = (t) => String(t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
   const pegar = async (url, espera = 20000) => {

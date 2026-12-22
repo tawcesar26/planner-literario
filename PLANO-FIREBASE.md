@@ -70,8 +70,8 @@ Deixam de existir: senhas, links de convite, bloqueio por tentativas e a chave a
 | `planilha/Codigo.gs` | `firestore.rules` e os testes das regras |
 | `js/planilha.js`: fila, cópia e sincronização próprias | `src/dados/`: Firestore, que já guarda uma cópia e envia quando a conexão volta |
 | `js/conta.js`: senha e convites | `src/conta.js`: entrada com Google |
-| `js/admin.js` | `src/admin.js`: acessos e resumos |
-| `js/app.js`, 614 linhas | `src/telas/`, `src/blocos/`, `src/formulario.js`, `src/util.js` |
+| `js/admin.js` | `src/telas/admin.js`: acessos e resumos |
+| `js/app.js`, 614 linhas | `src/telas/`, `src/blocos.js`, `src/formulario.js`, `src/acoes.js` e outros módulos menores |
 | `js/busca.js`, `css/`, `img/` | Quase sem mudança |
 | `?v=11` mudado à mão | O Vite troca o nome dos arquivos a cada versão |
 
@@ -87,7 +87,7 @@ Cada etapa termina com algo que dá para conferir.
    *Pronto quando:* o site de teste abre no endereço novo.
 2. **Banco e regras** (pronta, falta publicar no projeto): `firestore.rules`, `firestore.indexes.json` e `testes/regras.test.js`.
    *Pronto quando:* os testes provam que uma pessoa não lê nem grava os dados de outra, que o administrador não lê livros e que suspensos e não cadastrados não entram.
-3. **Base do código:** Vite e divisão do `app.js`, sem mudar nenhuma tela.
+3. **Base do código** (pronta): Vite e divisão do `app.js`, sem mudar nenhuma tela. Ainda usa a planilha.
    *Pronto quando:* as telas estão iguais às atuais no computador e no celular.
 4. **Entrada e dados:** Google, livros, capas, ajustes e uso sem internet.
    *Pronto quando:* uma mudança feita em um aparelho aparece no outro, e uma feita sem internet chega depois.
@@ -95,6 +95,19 @@ Cada etapa termina com algo que dá para conferir.
 6. **Importação:** cada leitor importa os próprios livros. A Emilia entra com o Google dela, abre uma tela temporária e informa o usuário e a senha antigos; o site lê a planilha pelo script atual e grava no planner dela. O administrador não precisa da senha dela. Os livros não passam pelo repositório, e a planilha não é alterada.
    *Pronto quando:* total de livros, total por ano, metas, citações e capas batem com a planilha.
 7. **Troca:** publicar, avisar no site antigo o endereço novo e impedir gravações nele. Guardar a planilha como cópia por alguns meses.
+
+## Trabalhar no código
+
+**Não juntar esta branch à `main` antes da etapa 7.** O site atual é publicado a partir da `main`, sem montagem, e pararia de funcionar.
+
+| Comando | O que faz |
+|---|---|
+| `npm install` | Instala os pacotes; precisa de Node 24 |
+| `npm run dev` | Abre o site no computador e atualiza a cada mudança |
+| `npm run build` | Monta o site em `dist/` |
+| `npm run testar:regras` | Testa as regras do banco |
+
+Em `src/`: `main.js` é a partida; `navegacao.js` escolhe a tela; `telas/` tem uma tela por arquivo; `acoes.js` responde aos toques; `dados/` fala com o banco.
 
 ## Testar as regras
 

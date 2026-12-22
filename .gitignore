@@ -4,3 +4,4 @@ js/livros.local.js
 node_modules/
 *-debug.log
 .firebase/
+dist/

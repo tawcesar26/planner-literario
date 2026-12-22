@@ -1,0 +1,38 @@
+// Pedaços de tela usados em mais de um lugar.
+import { corMes } from './aparencia.js';
+import { anos, porMes } from './calculos.js';
+import { ui } from './dados/estado.js';
+import { esc, livros, MESES } from './util.js';
+
+const icone = (d) => `<svg class="icone" viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`;
+export const ICONES = {
+  esquerda: icone('<path d="m15 5-7 7 7 7"/>'), direita: icone('<path d="m9 5 7 7-7 7"/>'), abaixo: icone('<path d="m6 9 6 6 6-6"/>'),
+  grade: icone('<rect x="4" y="4" width="6.500" height="6.500" rx="1.500"/><rect x="13.500" y="4" width="6.500" height="6.500" rx="1.500"/><rect x="4" y="13.500" width="6.500" height="6.500" rx="1.500"/><rect x="13.500" y="13.500" width="6.500" height="6.500" rx="1.500"/>'),
+  lupa: icone('<circle cx="11" cy="11" r="6.500"/><path d="m16 16 4.500 4.500"/>'),
+  alca: icone('<path d="M9 6h.01M15 6h.01M9 12h.01M15 12h.01M9 18h.01M15 18h.01"/>'),
+  tabela: icone('<path d="M4 6h16M4 12h16M4 18h16"/>'),
+};
+export const cabeca = (titulo, sub, controles = '') => `<header class="cabeca"><div><h1>${titulo}</h1><p class="suave">${sub}</p></div>${controles ? `<div class="controles">${controles}</div>` : ''}</header>`;
+export const segmentos = (acao, rotulo, itens, atual) => `<div class="alternar" role="group" aria-label="${rotulo}">${itens.map(([k, t, nome]) => `<button type="button" data-acao="${acao}" data-id="${k}" aria-pressed="${k === atual}" ${nome ? `aria-label="${nome}" title="${nome}"` : ''}>${t}</button>`).join('')}</div>`;
+// Sem imagem, a capa mostra a inicial do título, sem contar o artigo.
+const inicial = (t) => (t.replace(/^(os?|as?|uma?)\s+/i, '').trim()[0] || '?').toUpperCase();
+export const capa = (l) => (l.capa ? `<img class="capa" src="${esc(l.capa)}" data-titulo="${esc(l.titulo)}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer">`
+  : `<span class="capa tom${[...l.titulo].reduce((s, c) => (s * 31 + c.charCodeAt(0)) % 9973, 7) % 4}" aria-hidden="true">${esc(inicial(l.titulo))}</span>`);
+// Capa que não carrega (link que saiu do ar, por exemplo) volta a mostrar a inicial.
+document.addEventListener('error', (e) => { if (e.target.matches?.('img.capa')) e.target.outerHTML = capa({ titulo: e.target.dataset.titulo || '' }); }, true);
+export const notaTexto = (n) => n.toLocaleString('pt-BR');
+export const estrelas = (n) => (n ? `<span class="estrelas" style="--parte:${n * 20}%" role="img" aria-label="Nota ${notaTexto(n)} de 5">★★★★★</span>` : '<span class="suave">Sem nota</span>');
+export const cartaoLivro = (l, marca, mes) => `<button class="livro" type="button" data-acao="editar" data-id="${esc(l.id)}">${marca === undefined ? '' : `<span class="marca-mes ${mes === undefined ? '' : 'colorida'}" ${mes === undefined ? '' : `style="${corMes(mes)}"`}>${marca}</span>`}${capa(l)}<strong>${esc(l.titulo)}</strong><span class="suave">${esc(l.autor)}</span>${l.termino ? estrelas(l.nota) : '<span class="etiqueta">Lendo</span>'}</button>`;
+export const indicador = (rotulo, valor, extra = '') => `<div class="indicador"><span>${rotulo}</span><strong>${esc(valor)}</strong>${extra ? `<small>${esc(extra)}</small>` : ''}</div>`;
+export const vazio = (t) => `<p class="suave">${t}</p>`;
+export const barras = (itens, aviso = 'Ainda não há informação para mostrar.') => {
+  if (!itens.some(([, n]) => n)) return vazio(aviso);
+  const max = Math.max(...itens.map(([, n]) => n));
+  return `<ul class="barras">${itens.map(([r, n]) => `<li><span>${esc(r)}</span><span>${n}</span><i><b style="width:${(n / max) * 100}%"></b></i></li>`).join('')}</ul>`;
+};
+export const colunas = () => {
+  const v = porMes(), max = Math.max(...v, 1);
+  return `<ol class="colunas">${v.map((n, i) => `<li style="${corMes(i)}" data-dica="${MESES[i]}: ${livros(n)}"><span class="valor">${n || ''}</span><i style="height:${(n / max) * 150}px"></i><span class="rotulo" aria-label="${MESES[i]}: ${livros(n)}"><b>${MESES[i][0]}</b>${MESES[i].slice(1, 3)}</span></li>`).join('')}</ol>`;
+};
+export const fileira = (ls, aviso) => (ls.length ? `<div class="fileira">${ls.map((l) => cartaoLivro(l)).join('')}</div>` : vazio(aviso));
+export const seletorAno = (todos) => `<select class="ano" data-ano aria-label="Ano">${todos ? `<option value="0" ${ui.todos ? 'selected' : ''}>Todos os anos</option>` : ''}${anos().map((a) => `<option ${a === ui.ano && !(todos && ui.todos) ? 'selected' : ''}>${a}</option>`).join('')}</select>`;

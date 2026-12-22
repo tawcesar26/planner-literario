@@ -1,5 +1,11 @@
 // Entrada com usuário e senha, convites e a seção Conta de Personalizar.
-const Conta = (() => {
+import { logo } from './aparencia.js';
+import { ENDERECO } from './dados/estado.js';
+import { Planilha } from './dados/planilha.js';
+import { desenhar } from './navegacao.js';
+import { $, avisar, esc } from './util.js';
+
+export const Conta = (() => {
   const ERROS = {
     senha: 'Usuário ou senha incorretos.', bloqueado: 'Muitas tentativas. Espere 15 minutos e tente de novo.', convite: 'Este convite já foi usado ou venceu. Peça outro ao administrador.',
     suspenso: 'Esta conta está suspensa. Fale com o administrador.', chave: 'O script da planilha ainda é o antigo. Cole a versão nova e implante de novo.', acesso: 'Seu acesso terminou. Entre de novo.',
@@ -120,6 +126,5 @@ const Conta = (() => {
     else if (faz === 'copiarLink') copiar(site(), location.hostname === 'localhost' ? 'Copiado. Este link só abre neste computador até o site ser publicado.' : 'Link copiado.');
     else if (faz === 'sair') Planilha.desconectar();
   }
-  lerDaBarra(); addEventListener('hashchange', lerDaBarra);
-  return { entrada, secao, formSenha, enviar, acao, link, copiar, texto };
+  return { lerDaBarra, entrada, secao, formSenha, enviar, acao, link, copiar, texto };
 })();

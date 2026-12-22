@@ -1,5 +1,11 @@
 // Administração: usuários, atividade e saúde dos dados. O script só manda números, nunca os títulos dos livros.
-const Admin = (() => {
+import { Conta } from '../conta.js';
+import { Planilha } from '../dados/planilha.js';
+import { desenhar } from '../navegacao.js';
+import { barras, cabeca, ICONES, indicador, vazio } from '../pecas.js';
+import { $, avisar, dataCurta, decimal, esc, livros, plural, semAcento } from '../util.js';
+
+export const Admin = (() => {
   const SECOES_ADM = { visao: 'Visão geral', usuarios: 'Usuários', atividade: 'Atividade', dados: 'Dados' };
   const PAPEIS = { leitor: 'Leitor', admin: 'Administrador' };
   const SITUACOES = { ativo: 'Ativo', convidado: 'Sem senha ainda', suspenso: 'Suspenso' };

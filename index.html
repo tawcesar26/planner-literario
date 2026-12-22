@@ -5,17 +5,17 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Bookie</title>
 <meta name="description" content="Planner pessoal de leituras">
-<link rel="icon" href="img/icone.png">
-<link rel="apple-touch-icon" href="img/icone.png">
+<link rel="icon" href="/img/icone.png">
+<link rel="apple-touch-icon" href="/img/icone.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Inter:wght@400;500;600&display=swap">
-<link rel="preload" as="image" href="img/abertura.webp" type="image/webp">
+<link rel="preload" as="image" href="/img/abertura.webp" type="image/webp">
 <script>
 // Pinta a abertura já com as cores da última visita, antes de a planilha responder.
 try { const a = JSON.parse(localStorage.getItem('bookie-aparencia')); if (a) { Object.assign(document.documentElement.dataset, { tema: a.tema, fonte: a.fonte }); document.documentElement.style.cssText = a.estilo; } } catch { /* primeira visita */ }
 </script>
-<link rel="stylesheet" href="css/style.css?v=11">
+<link rel="stylesheet" href="/src/estilo.css">
 </head>
 <body>
 <div class="abertura" id="abertura" role="status">
@@ -24,7 +24,7 @@ try { const a = JSON.parse(localStorage.getItem('bookie-aparencia')); if (a) { O
     <circle class="brilho" cx="163" cy="256" r="70" fill="url(#brilho)"/>
     <g class="estrela "><path d="M106 174q4 23 24 28-20 5-24 28-4-23-24-28 20-5 24-28z"/></g><g class="estrela outra"><path d="M627 69q4 23 24 28-20 5-24 28-4-23-24-28 20-5 24-28z"/></g>
     <g class="cao">
-      <image href="img/abertura.webp" x="50" y="14" width="622" height="500" onload="this.ownerSVGElement.classList.add('pronto')"/>
+      <image href="/img/abertura.webp" x="50" y="14" width="622" height="500" onload="this.ownerSVGElement.classList.add('pronto')"/>
       <g class="palpebras"><ellipse cx="378" cy="202" rx="30" ry="31"/><ellipse cx="493" cy="202" rx="27" ry="31"/><path d="M354 206q24 18 48 0M471 206q22 18 44 0"/></g>
       <path class="folha" d="M443 364Q490 343 538 330L530 318Q486 322 443 347Z"><animate attributeName="d" dur="2.6s" repeatCount="indefinite" calcMode="linear" keyTimes="0;.28;.38;.46;.53;.6;.68;.78;1" values="M443 364Q490 343 538 330L530 318Q486 322 443 347Z;M443 364Q490 343 538 330L530 318Q486 322 443 347Z;M443 364Q484 346 525 337L521 284Q482 290 443 322Z;M443 364Q465 353 487 351L485 286Q464 294 443 314Z;M443 364Q445 359 447 363L447 288Q445 300 443 312Z;M443 364Q421 353 399 351L401 286Q422 294 443 314Z;M443 364Q402 346 361 337L365 284Q404 290 443 322Z;M443 364Q395 343 348 330L356 318Q399 322 443 347Z;M443 364Q395 343 348 330L356 318Q399 322 443 347Z"/><animate attributeName="opacity" dur="2.6s" repeatCount="indefinite" calcMode="discrete" keyTimes="0;.28;.78" values="0;1;0"/></path>
       <g class="chama"><path fill="#58150c" d="M163 226c3 14 22 26 22 42 0 12-10 18-22 18s-22-6-22-18c0-9 6-13 9-19l4 5c4-8 8-16 9-28z"/><path fill="#f79824" d="M163 238c3 11 16 20 16 31 0 9-7 13-16 13s-16-4-16-13c0-6 3-9 5-13l4 5c4-7 6-14 7-23z"/><path fill="#fedba5" d="M163 254c2 7 9 11 9 18 0 6-4 9-9 9s-9-3-9-9c0-7 7-11 9-18z"/><path fill="#3a1410" d="M160 272q3-4 6 0v14h-6z"/></g>
@@ -34,7 +34,7 @@ try { const a = JSON.parse(localStorage.getItem('bookie-aparencia')); if (a) { O
   <div class="demora" id="demora" hidden><p class="suave">A planilha está demorando mais que o normal.</p><button class="botao claro" type="button" data-acao="abrirCopia">Ver os dados salvos neste aparelho</button></div>
 </div>
 <header class="topo" inert>
-  <a class="marca" href="#/painel"><img class="logo" src="img/logo.webp" alt="Bookie" width="960" height="319"></a>
+  <a class="marca" href="#/painel"><img class="logo" src="/img/logo.webp" alt="Bookie" width="960" height="319"></a>
   <nav class="menu" aria-label="Principal">
     <a href="#/painel"><svg class="icone" viewBox="0 0 24 24" aria-hidden="true"><path d="m4 11 8-7 8 7v8a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1z"/></svg><span>Início</span></a>
     <a href="#/estante"><svg class="icone" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h4v16H5zM9 4h4v16H9zM14.500 5l3.800-1 3 15.200-3.800.8z"/></svg><span>Estante</span></a>
@@ -101,11 +101,6 @@ try { const a = JSON.parse(localStorage.getItem('bookie-aparencia')); if (a) { O
 </dialog>
 <div id="aviso" class="aviso" role="status"></div>
 <div id="dica-grafico" class="flutuante" hidden></div>
-<script src="js/dados.js?v=11"></script>
-<script src="js/planilha.js?v=11"></script>
-<script src="js/conta.js?v=11"></script>
-<script src="js/admin.js?v=11"></script>
-<script src="js/busca.js?v=11"></script>
-<script src="js/app.js?v=11"></script>
+<script type="module" src="/src/main.js"></script>
 </body>
 </html>
