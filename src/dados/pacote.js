@@ -27,7 +27,7 @@ async function prepararLivros(origem, capas = {}) {
     if (!titulo || !inicio) { p.fora.push(titulo || 'Livro sem título'); continue; }
     if (termino && inicio > termino) { inicio = termino; p.avisos.datas++; }
     // O ID continua o mesmo: importar de novo atualiza o livro, em vez de repetir.
-    const id = /^[A-Za-z0-9][\w-]{0,99}$/.test(l.id) && !p.livros.has(l.id) ? l.id : `i${await resumir(JSON.stringify([l.id, titulo, l.autor, inicio, termino]))}`;
+    const id = /^[A-Za-z0-9][\w-]{0,99}$/.test(l.id ?? '') && !p.livros.has(l.id) ? l.id : `i${await resumir(JSON.stringify([l.id, titulo, l.autor, inicio, termino]))}`;
     let capa = '';
     const enviada = idDaCapa(l.capa), bruta = enviada ? capas[enviada] : String(l.capa || '');
     if (/^https:\/\/./.test(bruta) && bruta.length <= 1000) capa = bruta;

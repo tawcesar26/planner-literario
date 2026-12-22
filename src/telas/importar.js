@@ -28,7 +28,7 @@ export const Importar = (() => {
         ${extras ? `<label class="marcar"><input type="checkbox" id="tirar-extras">Mandar para os excluídos ${extras === 1 ? 'o livro que está' : `os ${extras} livros que estão`} aqui e não ${extras === 1 ? 'veio' : 'vieram'} agora</label>` : ''}</div>
         <p class="erro" id="erro-importar" role="alert"></p><div class="linha"><button class="botao" type="button" data-acao="importar" data-faz="gravar">Gravar ${livros(n)}</button><button class="botao claro" type="button" data-acao="importar" data-faz="voltar">Cancelar</button></div></section>`;
     },
-    gravando: () => `<div class="nada" role="status"><h2 id="andamento">${esc(andamento)}</h2><p class="suave">Não feche a página.</p></div>`,
+    gravando: () => `<div class="nada" role="status"><h2 id="andamento">${esc(andamento)}</h2><p class="suave">Não feche a página. Se a internet cair, a gravação continua quando ela voltar.</p></div>`,
     falhou: () => `<section class="cartao" role="alert"><h2>A gravação parou no meio</h2><p>${navigator.onLine ? 'O banco não aceitou uma parte.' : 'A internet caiu.'} O que já foi gravado continua no planner, e tentar de novo completa o resto, sem repetir.</p><div class="linha depois"><button class="botao" type="button" data-acao="importar" data-faz="repetir">Tentar de novo</button></div></section>`,
     pronto: () => `<section class="cartao" role="status"><h2>${diferentes.length ? 'Gravado, mas com diferenças' : 'Tudo no lugar'}</h2>
         <p>${diferentes.length ? `${plural(diferentes.length, 'item não ficou igual', 'itens não ficaram iguais')} ao que veio:` : `Li o banco de novo e comparei cada livro: ${livros(ativos().length)}, com datas, notas e capas iguais ao que veio.`}</p>
@@ -46,10 +46,11 @@ export const Importar = (() => {
   }
   async function abrirArquivo(arq) {
     if (!arq) return;
-    try { pacote = await daCopia(await arq.text()); mudar('conferir'); } catch (e) { erro(e.message); }
+    try { pacote = await daCopia(await arq.text().catch(() => { throw new Error('Não consegui ler o arquivo. Escolha de novo.'); })); mudar('conferir'); } catch (e) { erro(e.message); }
   }
   async function gravarTudo() {
     const dizer = (t) => { andamento = t; const e = $('#andamento'); if (e) e.textContent = t; };
+    // Sem internet, o banco espera a conexão voltar e continua de onde estava.
     dizer('Gravando…'); mudar('gravando');
     try {
       await gravar(pacote, escolha, (n, total) => dizer(`Gravando ${n} de ${total}…`));
