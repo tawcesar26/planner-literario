@@ -3,6 +3,7 @@ import { corMes } from './aparencia.js';
 import { anoPlano, anos, concluidos, contar, favoritosDe, leituras, lendo, lidos, media, metaDe, planejados, porAno, porMes, porPrazo, quero, ritmoHoje, semMeta } from './calculos.js';
 import { estado, ui } from './dados/estado.js';
 import { Banco } from './dados/banco.js';
+import { ehBookie, falaAtual, temOutras } from './falas.js';
 import { barraLeitura, barras, capa, cartaoLivro, colunas, fileira, indicador, itemLivro, parteLida, vazio } from './pecas.js';
 import { anoDe, dataComAno, esc, hora, livros, mesDe, MESES, plural } from './util.js';
 
@@ -13,17 +14,6 @@ export const MODELOS = {
   aconchego: ['Aconchego', 'Mascote, citação e favoritos', [['pessoa', 'inteira'], ['mascote', 'inteira'], ['citacao', 'inteira'], ['lendo', 'meia'], ['calendario', 'meia'], ['favoritos', 'inteira']]],
   numeros: ['Números', 'Meta, gráficos e calendário', [['pessoa', 'inteira'], ['meta', 'inteira'], ['indicadores', 'inteira'], ['meses', 'meia'], ['calendario', 'meia'], ['generos', 'inteira']]],
 };
-// O que o mascote tem a dizer, em ordem. Tocar nele passa para a próxima; a fala escrita em Personalizar vale sozinha.
-function falas() {
-  if (estado.config.fala) return [estado.config.fala];
-  const [l, ...outros] = lendo(), [proximo] = quero().sort(porPrazo), meta = metaDe(ui.ano), falta = meta - lidos().length, parado = outros.findLast((x) => Date.now() - Date.parse(x.inicio) > 60 * 864e5);
-  return [
-    l?.pagina && l.paginas > l.pagina ? `${l.paginas - l.pagina === 1 ? 'Falta 1 página' : `Faltam ${l.paginas - l.pagina} páginas`} para terminar ${l.titulo}!` : l ? `Como está a leitura de ${l.titulo}?` : proximo ? `Que tal começar ${proximo.titulo}?` : 'Que tal começar um livro?',
-    meta && (falta > 0 ? `Mais ${livros(falta)} e a meta de ${ui.ano} é sua.` : 'Você alcançou a meta do ano!'),
-    parado && `${parado.titulo} espera desde ${MESES[mesDe(parado.inicio)].toLowerCase()} de ${anoDe(parado.inicio)}. Vamos voltar?`,
-  ].filter(Boolean);
-}
-export const falaAtual = () => { const f = falas(); return f[ui.fala % f.length]; };
 // Número do dia no fuso da pessoa, para a citação trocar à meia-noite.
 const diaDeHoje = () => Math.floor(Date.now() / 864e5 - new Date().getTimezoneOffset() / 1440);
 function calendario() {
@@ -34,6 +24,8 @@ function calendario() {
   const lista = Array.from({ length: total }, (_, i) => i + 1), n = lista.filter((d) => lido(iso(d))).length;
   return `<h2>${MESES[m]}</h2><div class="calendario" style="${corMes(m)}" role="img" aria-label="${plural(n, 'dia', 'dias')} com leitura em ${MESES[m].toLowerCase()}">${['D', 'S', 'T', 'Q', 'Q', 'S', 'S'].map((x) => `<b>${x}</b>`).join('')}${lista.map((d) => `<span class="${lido(iso(d)) ? 'lido' : ''} ${iso(d) === hoje ? 'hoje' : ''}" ${d === 1 ? `style="grid-column:${new Date(a, m, 1).getDay() + 1}"` : ''}>${d}</span>`).join('')}</div><p class="suave">${plural(n, 'dia', 'dias')} com leitura em andamento</p>`;
 }
+// O Bookie animado é o mesmo desenho da tela de abertura (index.html).
+const vivo = (noBotao) => `<svg class="vivo" viewBox="50 14 622 500" ${noBotao ? 'aria-hidden="true"' : 'role="img" aria-label="Mascote"'}>${document.querySelector('#abertura svg').innerHTML.replace(/ onload="[^"]*"/, '')}</svg>`;
 export const BLOCOS = {
   pessoa: ['Seu nome', () => `<div class="cartao pessoa"><img src="${esc(estado.config.mascote)}" alt=""><div><h2>Olá, ${esc(Banco.conta().nome)}!</h2><p class="suave">${esc(estado.config.nome)}</p></div></div>`],
   relogio: ['Relógio', () => {
@@ -41,9 +33,9 @@ export const BLOCOS = {
     return `<div class="cartao relogio"><strong id="hora">${hora()}</strong><div><h2>${h < 5 || h >= 18 ? 'Boa noite' : h < 12 ? 'Bom dia' : 'Boa tarde'}</h2><p class="suave">${new Date().toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric', month: 'long' })}</p></div></div>`;
   }],
   mascote: ['Mascote', () => {
-    const [, src, inteiro] = estado.config.mascotes.find((m) => m[1] === estado.config.mascote);
-    const img = `<img ${inteiro ? 'class="inteiro"' : ''} src="${esc(inteiro || src)}" alt="Mascote">`;
-    return `<div class="cartao companhia">${falas().length > 1 ? `<button type="button" data-acao="conversar" aria-label="Ouvir outra fala do mascote">${img}</button>` : img}<p role="status">${esc(falaAtual())}</p></div>`;
+    const [, src, inteiro] = estado.config.mascotes.find((m) => m[1] === estado.config.mascote), conversa = temOutras();
+    const img = ehBookie() ? vivo(conversa) : `<img ${inteiro ? 'class="inteiro"' : ''} src="${esc(inteiro || src)}" alt="Mascote">`;
+    return `<div class="cartao companhia">${conversa ? `<button type="button" data-acao="conversar" aria-label="Ouvir outra fala do mascote">${img}</button>` : img}<p role="status">${esc(falaAtual())}</p></div>`;
   }],
   citacao: ['Citação', () => {
     const c = estado.citacoes, q = c[(diaDeHoje() + ui.pulo) % c.length];

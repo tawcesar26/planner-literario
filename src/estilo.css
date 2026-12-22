@@ -341,6 +341,11 @@ tbody td { border-top:1px solid var(--borda); }
 .companhia button { flex:none; border-radius:14px; }
 .companhia img { display:block; width:76px; aspect-ratio:1; object-fit:cover; border-radius:50%; flex:none; background:var(--faixa); }
 .companhia img.inteiro { width:96px; aspect-ratio:auto; object-fit:contain; border-radius:0; background:none; }
+.companhia .vivo { display:block; width:128px; height:auto; overflow:visible; flex:none; }
+.companhia .vivo.pulou { animation:pular .5s ease-out; }
+.companhia p.falou { animation:falar .3s ease-out; }
+@keyframes pular { 35% { transform:translateY(-9px) rotate(-2deg); } 70% { transform:translateY(0) scale(1.03, .97); } }
+@keyframes falar { from { opacity:0; transform:translateX(-6px) scale(.97); } }
 .companhia p { position:relative; background:var(--faixa); border-radius:14px; padding:12px 18px; font-weight:500; min-width:0; overflow-wrap:anywhere; }
 .companhia p::before { content:""; position:absolute; left:-9px; top:calc(50% - 9px); border:solid transparent; border-width:9px 10px 9px 0; border-right-color:var(--faixa); }
 .editar-fim { display:none; }
@@ -557,7 +562,7 @@ dialog:has(.janela-pe.fixo) { scroll-padding-bottom:110px; }
   .passos li { grid-template-columns:44px minmax(0,1fr); gap:10px 14px; }
   .passos li .botao { grid-column:2; justify-self:start; }
 }
-@media (prefers-reduced-motion:reduce) { * { transition:none !important; } .abertura * { animation:none !important; } .palpebras, .folha { display:none; } }
+@media (prefers-reduced-motion:reduce) { * { transition:none !important; } :is(.abertura, .companhia) * { animation:none !important; } .palpebras, .folha { display:none; } }
 
 @media (max-width:900px) {
   .menu { position:fixed; z-index:5; inset:auto 0 0; gap:0; background:var(--papel); border-top:1px solid var(--borda); padding:6px 6px calc(6px + env(safe-area-inset-bottom)); }
@@ -660,6 +665,8 @@ dialog:has(.janela-pe.fixo) { scroll-padding-bottom:110px; }
   .colunas .rotulo { font-size:0; }
   .colunas .rotulo b { font-size:12px; }
   .relogio, .companhia { gap:18px; }
+  .companhia .vivo { width:112px; }
+  .companhia:has(.vivo) { min-height:150px; }
   .atual .capa { width:88px; }
   .cores-meses { grid-template-columns:repeat(3, minmax(0,1fr)); }
   .cores-livres { grid-template-columns:repeat(2, minmax(0,1fr)); gap:16px 10px; }
@@ -752,5 +759,7 @@ dialog:has(.janela-pe.fixo) { scroll-padding-bottom:110px; }
   .companhia { gap:14px; }
   .menu a, body:not(.sem-planner) .menu-conta summary { font-size:11px; }
   .companhia img.inteiro { width:76px; }
+  .companhia .vivo { width:92px; }
+  .companhia:has(.vivo) { min-height:173px; }
   .pessoas .etiqueta { grid-column:2; grid-row:3; }
 }
