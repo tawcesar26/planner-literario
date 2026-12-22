@@ -10,6 +10,25 @@ export const anoDe = (d) => Number(d.slice(0, 4));
 export const dataCurta = (d) => (d ? `${d.slice(8)}/${d.slice(5, 7)}` : '');
 // Com o ano quando não é o atual: 10/12 ou 20/12/2025.
 export const dataComAno = (d) => (d && anoDe(d) !== new Date().getFullYear() ? `${dataCurta(d)}/${d.slice(0, 4)}` : dataCurta(d));
+// Campos que só são gravados quando têm valor, já conferidos (ver livroValido em firestore.rules).
+export function opcionais(l) {
+  const numero = (v) => Number.isInteger(v) && v > 0 && v <= 20000, o = {}, notas = String(l.anotacoes ?? '').trim().slice(0, 5000);
+  if (/^[12]\d{3}$/.test(l.quando)) o.quando = l.quando;
+  if (numero(l.paginas)) o.paginas = l.paginas;
+  // A página atual só faz sentido durante a leitura.
+  if (l.inicio && !l.termino && numero(l.pagina)) o.pagina = Math.min(l.pagina, o.paginas || 20000);
+  if (notas) o.anotacoes = notas;
+  const data = (d) => /^[12]\d{3}-\d{2}-\d{2}$/.test(d), passadas = (Array.isArray(l.leituras) ? l.leituras : []).filter((r) => data(r?.inicio) && (!r.termino || (data(r.termino) && r.termino >= r.inicio))).slice(-100)
+    .map((r) => ({ inicio: r.inicio, termino: r.termino || '', nota: Math.min(5, Math.max(0, Math.round(Number(r.nota) * 2) / 2 || 0)), ...(/^[12]\d{3}$/.test(r.quando) && { quando: r.quando }), ...(numero(r.pagina) && !r.termino && { pagina: r.pagina }) }));
+  if (passadas.length) o.leituras = passadas;
+  return o;
+}
+// Guarda a leitura atual entre as anteriores. Nada que troque a situação de um livro pode apagar datas ou nota sem passar por aqui.
+export function guardarLeitura(l) {
+  if (!l.inicio) return;
+  const { inicio, termino, nota, quando, pagina } = l;
+  l.leituras = [...(l.leituras || []), { inicio, termino, nota: nota || 0, ...(termino && quando && { quando }), ...(!termino && pagina && { pagina }) }].sort((a, b) => a.inicio.localeCompare(b.inicio));
+}
 export const decimal = (n) => n.toLocaleString('pt-BR', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
 export const dias = (l) => Math.round((Date.parse(l.termino) - Date.parse(l.inicio)) / 864e5) + 1;
 export const hora = () => new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });

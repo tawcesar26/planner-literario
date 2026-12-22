@@ -21,4 +21,4 @@ try { const v = JSON.parse(localStorage.getItem(GUARDADO)); if (['grade', 'tabel
 export const guardarVisao = () => { try { localStorage.setItem(GUARDADO, JSON.stringify({ modo: ui.modo, tamanho: ui.tamanho })); } catch { /* sem espaço ou bloqueado: vale só até fechar */ } };
 export const semFiltros = () => ({ genero: '', formato: '', nota: '', favorito: false });
 // Escolhas da tela que não são guardadas: ano, mês, busca, livro em edição.
-export const ui = { ano: new Date().getFullYear(), todos: false, mes: -1, periodo: false, busca: '', aba: null, filtros: semFiltros(), filtrosAbertos: false, ordem: 'recentes', ...visao, anoPlano: null, terminando: null, secao: 'inicio', fala: 0, editando: null, capa: '', editarHome: false, pulo: 0 };
+export const ui = { ano: new Date().getFullYear(), todos: false, mes: -1, periodo: false, busca: '', aba: null, filtros: semFiltros(), filtrosAbertos: false, ordem: 'recentes', ...visao, anoPlano: null, volta: null, terminando: null, secao: 'inicio', fala: 0, editando: null, capa: '', editarHome: false, pulo: 0 };

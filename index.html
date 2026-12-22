@@ -70,13 +70,15 @@ try { const a = JSON.parse(localStorage.getItem('bookie-aparencia')); if (a) { O
           <label><input type="radio" name="situacao" value="lendo" checked><span>Estou lendo</span></label>
           <label><input type="radio" name="situacao" value="lido"><span>Já li</span></label>
         </div>
+        <p class="dica largo" id="aviso-historico" hidden>As datas e a nota da leitura registrada ficam guardadas no histórico do livro.</p>
         <label class="largo">Livro<input name="titulo" maxlength="500" required autocomplete="off"></label>
         <label class="largo">Autor<input name="autor" maxlength="500" autocomplete="off"></label>
         <label>Data de início<input type="date" name="inicio" required></label>
         <label id="campo-termino">Data de término<input type="date" name="termino"></label>
         <label>Gênero<select name="genero"></select></label>
         <label>Formato<select name="formato"></select></label>
-        <label class="largo" id="campo-quando">Quando quer ler<select name="quando"></select></label>
+        <label id="campo-paginas">Páginas<input type="number" name="paginas" min="1" max="20000" inputmode="numeric" placeholder="Total"></label>
+        <label id="campo-quando"><span id="rotulo-quando">Quando quer ler</span><select name="quando"></select></label>
         <fieldset class="largo" id="campo-nota"><legend>Nota</legend><div class="notas" id="notas"></div></fieldset>
         <label class="largo favorito"><input type="checkbox" name="favorito" class="oculto"><b aria-hidden="true">♥</b>Favorito</label>
       </div>

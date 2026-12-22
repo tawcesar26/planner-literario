@@ -18,6 +18,11 @@ export const Importar = (() => {
           <p class="erro largo" id="erro-importar" role="alert"></p><div class="largo"><button class="botao">Buscar meus livros</button></div></form></section>
       <section class="cartao convite"><div><h2>De uma cópia</h2><p class="suave">Um arquivo baixado em Conta, no botão Exportar meus dados.</p></div><label class="botao claro">Escolher arquivo<input type="file" id="arquivo-copia" accept=".json,application/json" class="oculto"></label></section>`,
     conferir: () => {
+      if (pacote.completar) {
+        const ls = ativos(), com = (k) => ls.filter((l) => l[k]).length;
+        return `<section class="cartao"><h2>Completar ${livros(ls.length)}</h2><p>Este arquivo só preenche o que está vazio: o total de páginas e as anotações. Datas, notas, capas e o que você já escreveu continuam iguais.</p>
+          <p class="suave">Depois de gravar, ${com('anotacoes')} deles terão anotações e ${com('paginas')} terão o total de páginas.</p>${ls.some((l) => !l.inicio) ? `<p>Leituras devolvidas ao histórico de livros que estavam sem datas: ${ls.filter((l) => !l.inicio && l.leituras).map((l) => `<strong>${esc(l.titulo)}</strong>`).join(', ')}.</p>` : ''}<p class="erro" id="erro-importar" role="alert"></p><div class="linha depois"><button class="botao" type="button" data-acao="importar" data-faz="gravar">Completar ${livros(ls.length)}</button><button class="botao claro" type="button" data-acao="importar" data-faz="voltar">Cancelar</button></div></section>`;
+      }
       const n = ativos().length, quer = ativos().filter((l) => !l.inicio).length, extras = sobrando(pacote).length, { datas, capas } = pacote.avisos, a = pacote.ajustes;
       return `<section class="cartao resumo" aria-label="O que foi encontrado">${indicador('Livros', n, `${ativos().filter((l) => l.inicio && !l.termino).length} em leitura${quer ? `, ${quer} em Quero ler` : ''}`)}${indicador('Capas enviadas', Object.keys(pacote.capas).length)}${indicador('Metas', a ? Object.keys(a.metas.anos).length : 0, 'anos com meta')}${indicador('Citações', a ? a.citacoes.itens.length : 0)}</section>
       <section class="cartao"><h2>Concluídos por ano</h2>${barras(porAno())}<p class="dica depois">Compare com os totais do site antigo antes de gravar.</p></section>

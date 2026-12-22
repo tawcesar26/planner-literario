@@ -7,12 +7,13 @@ import { Admin } from './telas/admin.js';
 import { estante } from './telas/estante.js';
 import { estatisticas } from './telas/estatisticas.js';
 import { Importar } from './telas/importar.js';
+import { livro } from './telas/livro.js';
 import { metas } from './telas/metas.js';
 import { painel } from './telas/painel.js';
 import { personalizar } from './telas/personalizar.js';
 import { $, tela } from './util.js';
 
-const ROTAS = { painel: [painel, 'Início'], estante: [estante, 'Estante'], estatisticas: [estatisticas, 'Estatísticas'], personalizar: [personalizar, 'Personalizar'], metas: [metas, 'Metas e listas'], conta: [() => Conta.secao(), 'Conta'], importar: [() => Importar.tela(), 'Trazer livros'], admin: [() => Admin.tela(), 'Administração'], entrar: [() => Conta.entrada(), 'Entrar'] };
+const ROTAS = { painel: [painel, 'Início'], estante: [estante, 'Estante'], livro: [livro, 'Livro'], estatisticas: [estatisticas, 'Estatísticas'], personalizar: [personalizar, 'Personalizar'], metas: [metas, 'Metas e listas'], conta: [() => Conta.secao(), 'Conta'], importar: [() => Importar.tela(), 'Trazer livros'], admin: [() => Admin.tela(), 'Administração'], entrar: [() => Conta.entrada(), 'Entrar'] };
 // Sem conta liberada, só existe a entrada. Só o administrador abre a administração; sem planner próprio, é tudo o que ele vê.
 // Esconder a tela não é proteção: as regras do banco conferem cada pedido.
 export const rota = () => {
@@ -41,7 +42,7 @@ export function desenhar() {
   const espera = Banco.fase() === 'abrindo';
   $('#abertura').classList.toggle('fora', !espera); $('.topo').inert = espera;
   tela.innerHTML = espera ? '' : Banco.fase() === 'semContato' ? '<div class="nada" role="alert"><h2>Não consegui buscar suas leituras</h2><p class="suave">Confira a internet deste aparelho.</p><button class="botao" type="button" data-acao="tentar">Tentar de novo</button></div>' : ROTAS[rota()][0]();
-  document.querySelectorAll('.menu a').forEach((a) => (a.hash === `#/${rota()}` ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current')));
+  document.querySelectorAll('.menu a').forEach((a) => (a.hash === `#/${rota() === 'livro' ? 'estante' : rota()}` ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current')));
   if (rolagem) $('.abas') && ($('.abas').scrollLeft = rolagem);
   // A aba aberta fica sempre inteira à vista, mesmo quando as abas não cabem na tela.
   const abas = $('.abas'), aba = abas?.querySelector('[aria-pressed="true"]');
@@ -51,7 +52,8 @@ export function desenhar() {
 // Novidades de outro aparelho não podem apagar o que a pessoa está digitando ou arrastando: a tela espera ela terminar.
 const ocupada = () => ui.escolhendo || !!tela.querySelector('.arrastando') || (tela.contains(document.activeElement) && document.activeElement.matches('textarea, input:not([type="checkbox"])')) || [...tela.querySelectorAll('form [name]')].some((e) => e.value);
 export function redesenhar() { if (ocupada()) { ui.adiado = true; Banco.observar(); } else desenhar(); }
-const liberar = () => setTimeout(() => { if (ui.adiado) redesenhar(); });
+// A espera deixa terminar o toque que tirou o foco: redesenhar antes disso faria o botão tocado sumir.
+const liberar = () => setTimeout(() => { if (ui.adiado) redesenhar(); }, 250);
 tela.addEventListener('focusout', liberar);
 // Enquanto a janela de escolher arquivo está aberta, trocar a tela faria a escolha se perder.
 tela.addEventListener('click', (e) => { if (e.target.type === 'file') ui.escolhendo = true; });

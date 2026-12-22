@@ -57,10 +57,16 @@ service cloud.firestore {
     /* ---------- dados de cada pessoa: nem o administrador lê ---------- */
 
     function livroValido() {
-      return novo().keys().hasOnly(['titulo', 'autor', 'inicio', 'termino', 'genero', 'formato', 'nota', 'favorito', 'capa', 'quando', 'atualizadoEm', 'excluidoEm'])
+      return novo().keys().hasOnly(['titulo', 'autor', 'inicio', 'termino', 'genero', 'formato', 'nota', 'favorito', 'capa', 'quando', 'paginas', 'pagina', 'anotacoes', 'leituras', 'atualizadoEm', 'excluidoEm'])
         && novo().keys().hasAll(['titulo', 'autor', 'inicio', 'termino', 'genero', 'formato', 'nota', 'favorito', 'capa', 'atualizadoEm', 'excluidoEm'])
         // Quando a pessoa quer ler: só existe se ela escolheu. O ano, com 4 dígitos.
         && (!('quando' in novo()) || (novo().quando is string && novo().quando.matches('^[12][0-9]{3}$')))
+        // Também só existem se foram preenchidos: total de páginas, página atual e anotações.
+        && (!('paginas' in novo()) || (novo().paginas is int && novo().paginas >= 1 && novo().paginas <= 20000))
+        && (!('pagina' in novo()) || (novo().pagina is int && novo().pagina >= 1 && novo().pagina <= novo().get('paginas', 20000)))
+        && (!('anotacoes' in novo()) || (texto(novo().anotacoes, 5000) && novo().anotacoes.size() > 0))
+        // Leituras anteriores do mesmo livro: datas e nota de cada uma.
+        && (!('leituras' in novo()) || (novo().leituras is list && novo().leituras.size() >= 1 && novo().leituras.size() <= 100))
         && texto(novo().titulo, 500) && novo().titulo.size() > 0
         && texto(novo().autor, 500) && texto(novo().genero, 100) && texto(novo().formato, 100)
         // Sem nenhuma data nem nota, o livro está em Quero ler.

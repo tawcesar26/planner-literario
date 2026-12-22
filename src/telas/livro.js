@@ -1,0 +1,87 @@
+// Página de um livro: capa, dados, progresso e anotações.
+import { estado, ui } from '../dados/estado.js';
+import { Banco } from '../dados/banco.js';
+import { desenhar } from '../navegacao.js';
+import { barraLeitura, capa, estrelas, ICONES, notaTexto } from '../pecas.js';
+import { $, avisar, dataComAno, dias, esc, guardarLeitura, hojeISO, plural, tela } from '../util.js';
+
+const achar = (id) => estado.livros.find((l) => l.id === id);
+export const livroAberto = () => achar(location.hash.split('/')[2]);
+export const abrirLivro = (id) => { ui.volta = { hash: location.hash || '#/painel', y: scrollY, id }; location.hash = `#/livro/${id}`; };
+export const voltar = () => { location.hash = ui.volta?.hash || '#/estante'; };
+
+const dado = (rotulo, valor) => (valor ? `<div><dt>${rotulo}</dt><dd>${valor}</dd></div>` : '');
+const paginas = (n) => plural(n.toLocaleString('pt-BR'), 'página', 'páginas');
+function progresso(l) {
+  const campo = (k, rotulo) => `<input type="number" inputmode="numeric" min="${k === 'pagina' ? 0 : 1}" max="20000" data-progresso="${k}" aria-label="${rotulo}" value="${l[k] || (k === 'pagina' ? 0 : '')}" ${k === 'paginas' ? 'placeholder="total"' : ''}>`;
+  const passo = (n, rotulo) => `<button class="botao claro" type="button" data-acao="andar" data-id="${n}" aria-label="${rotulo}">${n < 0 ? '−' : '+'}10</button>`;
+  return `<section class="cartao"><h2>Progresso</h2>
+    <div class="onde"><span>Página</span>${campo('pagina', 'Página em que você está')}<span>de</span>${campo('paginas', 'Total de páginas')}<span class="passos-pagina">${passo(-10, 'Voltar 10 páginas')}${passo(10, 'Avançar 10 páginas')}</span></div>
+    ${l.paginas ? barraLeitura(l) : '<p class="dica">Preencha o total de páginas para ver quanto falta.</p>'}
+    <dl class="dados">${dado('Início', dataComAno(l.inicio))}${dado('Lendo há', plural(Math.max(1, dias({ inicio: l.inicio, termino: hojeISO() })), 'dia', 'dias'))}${dado('Faltam', l.paginas && l.pagina ? paginas(l.paginas - l.pagina) : '')}${dado('Livro da meta de', l.quando)}</dl></section>`;
+}
+function historico(l) {
+  if (!l.leituras?.length) return '';
+  const linha = (r, i) => `<li><div><strong>${dataComAno(r.inicio)}${r.termino ? ` a ${dataComAno(r.termino)}` : ''}</strong><small>${[r.termino ? plural(dias(r), 'dia', 'dias') : `Interrompida${r.pagina ? ` na página ${Number(r.pagina)}` : ''}`, r.nota && `★ ${notaTexto(r.nota)}`, r.quando && `Meta de ${esc(r.quando)}`].filter(Boolean).join(' · ')}</small></div>
+    <span><button class="ligacao" type="button" data-acao="voltarLeitura" data-id="${i}" aria-label="Voltar para esta leitura, de ${dataComAno(r.inicio)}">Voltar para esta</button> <button class="ligacao" type="button" data-acao="apagarLeitura" data-id="${i}" aria-label="Apagar a leitura de ${dataComAno(r.inicio)}">Apagar</button></span></li>`;
+  return `<section class="cartao historico"><h2>Leituras anteriores</h2><ul>${l.leituras.map(linha).reverse().join('')}</ul></section>`;
+}
+export function livro() {
+  const l = livroAberto(), volta = `<button class="ligacao volta" type="button" data-acao="voltar">${ICONES.esquerda}Voltar</button>`;
+  if (!l) return `${volta}<div class="nada"><h2>Este livro não está mais na estante</h2><a class="botao" href="#/estante">Ver a estante</a></div>`;
+  const etiquetas = [l.genero, l.formato, !l.inicio && l.quando ? `Para ${l.quando}` : ''].filter(Boolean);
+  const principal = l.termino ? `<button class="botao" type="button" data-acao="reler" data-id="${esc(l.id)}">Ler de novo</button>` : l.inicio ? `<button class="botao" type="button" data-acao="terminei" data-id="${esc(l.id)}">Terminei</button>` : `<button class="botao" type="button" data-acao="comecar" data-id="${esc(l.id)}">Começar</button>`;
+  return `${volta}
+  <header class="sobre-o-livro">${capa(l)}<div><span class="sobre">${l.termino ? 'Lido' : l.inicio ? 'Lendo' : 'Quero ler'}</span><h1>${esc(l.titulo)}</h1>${l.autor ? `<p class="suave">${esc(l.autor)}</p>` : ''}
+    ${etiquetas.length ? `<p class="etiquetas">${etiquetas.map((e) => `<span class="etiqueta">${esc(e)}</span>`).join('')}</p>` : ''}${l.termino ? `<p>${estrelas(l.nota)}</p>` : ''}
+    <div class="linha">${principal}<button class="botao claro" type="button" data-acao="editar" data-id="${esc(l.id)}">Editar</button><button class="filtro" type="button" data-acao="favoritar" data-id="${esc(l.id)}" aria-pressed="${!!l.favorito}"><span aria-hidden="true">♥</span> Favorito</button></div></div></header>
+  <div class="livro-partes">${l.inicio && !l.termino ? progresso(l) : `<section class="cartao"><h2>${l.termino ? 'Leitura' : 'Sobre o livro'}</h2><dl class="dados">${dado('Início', dataComAno(l.inicio))}${dado('Término', dataComAno(l.termino))}${dado('Tempo de leitura', l.termino && plural(dias(l), 'dia', 'dias'))}${dado('Tamanho', l.paginas && paginas(l.paginas))}${l.inicio ? dado('Livro da meta de', l.quando) : dado('Quando quer ler', l.quando || 'Sem previsão')}</dl></section>`}
+    <section class="cartao"><h2><label for="anotacoes">Minhas anotações</label></h2><textarea id="anotacoes" data-livro="${esc(l.id)}" rows="6" maxlength="5000" placeholder="${l.termino ? 'O que ficou desta leitura?' : 'O que você quer lembrar?'}">${esc(l.anotacoes)}</textarea><p class="dica" id="situacao-anotacoes" role="status">Salva sozinho enquanto você escreve.</p></section>${historico(l)}</div>`;
+}
+
+/* ---------- ações ---------- */
+export function andar(id, muda) {
+  const l = achar(id); if (!l) return;
+  Object.assign(l, muda);
+  if (l.paginas) l.pagina = Math.min(l.pagina || 0, l.paginas);
+  Banco.salvarLivro(l); desenhar();
+  if (l.paginas && l.pagina === l.paginas) avisar('Última página! Toque em Terminei para dar a nota.');
+}
+export const mudarProgresso = (campo) => {
+  const l = livroAberto(), n = Math.round(Number(campo.value));
+  if (!campo.checkValidity() || !Number.isFinite(n)) { avisar('Confira o número de páginas.'); return desenhar(); }
+  andar(l?.id, { [campo.dataset.progresso]: n });
+};
+export const passo = (n) => { const l = livroAberto(); if (l) andar(l.id, { pagina: Math.min(20000, Math.max(0, (l.pagina || 0) + n)) }); };
+const gravar = (l) => { Banco.salvarLivro(l); desenhar(); tela.focus({ preventScroll: true }); };
+export function reler(id) {
+  const l = achar(id); guardarLeitura(l);
+  Object.assign(l, { inicio: hojeISO(), termino: '', nota: 0, quando: '', pagina: 0 }); gravar(l); avisar('Boa releitura! A leitura de antes está no histórico.');
+}
+// Troca a leitura atual pela escolhida; a atual, se houver, vai para o histórico.
+export function voltarLeitura(i) {
+  const l = livroAberto(), r = l?.leituras?.[i]; if (!r) return;
+  l.leituras = l.leituras.filter((x) => x !== r); guardarLeitura(l);
+  Object.assign(l, { inicio: r.inicio, termino: r.termino, nota: r.nota, quando: r.quando || '', pagina: r.pagina || 0 }); gravar(l); avisar('Leitura de volta, com as datas e a nota.');
+}
+export function apagarLeitura(i) {
+  const l = livroAberto(), r = l?.leituras?.[i]; if (!r || !confirm('Apagar esta leitura do histórico? Ela deixa de contar nos totais, e não dá para desfazer.')) return;
+  l.leituras = l.leituras.filter((x) => x !== r); gravar(l);
+}
+export const favoritar = (id) => { const l = achar(id); l.favorito = !l.favorito; Banco.salvarLivro(l); desenhar(); };
+
+// A anotação espera uma pausa na escrita para ser salva. Sair da tela, do campo ou do site salva na hora.
+let espera = null;
+export function guardarAnotacao() {
+  if (!espera) return;
+  const { id, texto, relogio } = espera, l = achar(id); clearTimeout(relogio); espera = null;
+  if (!l || (l.anotacoes || '') === texto) return;
+  l.anotacoes = texto; Banco.salvarLivro(l);
+  const s = $('#situacao-anotacoes'); if (s) s.textContent = navigator.onLine ? 'Anotação salva.' : 'Sem internet: será salva quando a conexão voltar.';
+}
+export function anotar(campo) {
+  clearTimeout(espera?.relogio);
+  espera = { id: campo.dataset.livro, texto: campo.value.trim(), relogio: setTimeout(guardarAnotacao, 1200) };
+  $('#situacao-anotacoes').textContent = 'Escrevendo…';
+}
+addEventListener('beforeunload', (e) => { if (espera) { guardarAnotacao(); e.preventDefault(); } });

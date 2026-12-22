@@ -17,6 +17,7 @@ Site pessoal para registrar e acompanhar livros lidos, inspirado na planilha "PL
 |---|---|---|
 | Início | `#/painel` | Página montada com blocos escolhidos por quem usa |
 | Estante | `#/estante` | Abas Lidos, Lendo e Quero ler. Lidos mostra o ano todo (abre assim) ou um mês, do mais recente ao mais antigo; setas e um menu único trocam mês e ano. Filtros, ordem, capas em três tamanhos ou lista (a escolha fica no aparelho). Busca por título, autor ou gênero em todos os anos |
+| Página do livro | `#/livro/id` | Capa, dados, nota, progresso (página atual e total) e anotações, que são salvas sozinhas. Tocar num livro abre esta página; o formulário fica em Editar |
 | Estatísticas | `#/estatisticas` | Um ano ou todos: ritmo ou livros por ano, notas, formatos, autores e favoritos |
 | Personalizar | `#/personalizar` | Três seções: Página inicial, Mascote e citações, Aparência. Abre pelo menu da conta, abaixo de Metas e listas |
 | Entrar | `#/entrar` | Usuário e senha; primeiro acesso pelo convite. É a única tela para quem não entrou |
@@ -32,7 +33,7 @@ Inspirada na ideia do KOReader: cada pessoa escolhe o que aparece.
 - **Modelos prontos:** Companhia (o ponto de partida de quem nunca salvou a página), Completo, Leitor, Aconchego e Números. Aplicar um modelo substitui a arrumação atual.
 - **Terminei:** no bloco Lendo agora, registra término e nota sem abrir o formulário completo.
 - **Começar:** no bloco Quero ler e na Estante, passa o livro para Lendo com a data de hoje.
-- **Livros da meta:** os livros escolhidos para o ano atual ou o próximo. **Escolher livros** marca vários de uma vez; o que já foi lido continua no quadro, marcado.
+- **Livros da meta:** os livros escolhidos para um ano, inclusive anos passados. **Escolher livros** marca vários de uma vez; o que já foi lido continua no quadro, marcado.
 - **Mascote:** galeria com imagens próprias; a fala é automática, e muda ao tocar nele, ou escrita pela pessoa.
 - **Citações:** coleção própria; uma por dia, com botão para trocar.
 - **Calendário:** marca os dias entre o início e o término de cada livro, não os dias em que a leitura de fato aconteceu.
@@ -52,6 +53,7 @@ Inspirada na ideia do KOReader: cada pessoa escolhe o que aparece.
 - O livro conta no mês e no ano da **data de término**.
 - Sem data de término, ele está em leitura: aparece na aba Lendo, com a data de início, e não entra nos totais.
 - Sem data nenhuma, ele está em Quero ler: não tem nota e não entra em nenhum total nem nos números da administração. Pode ter o ano em que a pessoa quer ler (`quando`); a escolha continua no livro depois de lido.
+- O histórico de leitura nunca se perde: voltar um livro para Quero ler, ou reler, guarda a leitura registrada em `leituras`. Ela continua contando no ano em que terminou, e só é apagada a pedido, na página do livro.
 - Nota de 0,5 a 5, com meia estrela, opcional. Livro sem nota não entra na média.
 - Gênero e formato são opcionais: a planilha original só passou a prevê-los em 2027.
 - Cada mês tem uma cor, que começa com a da planilha original e pode ser trocada em Personalizar.
@@ -59,7 +61,7 @@ Inspirada na ideia do KOReader: cada pessoa escolhe o que aparece.
 
 ## Dados de um livro
 
-`id`, `titulo`, `autor`, `inicio` (AAAA-MM-DD, ou vazio em Quero ler), `termino` (AAAA-MM-DD ou vazio), `genero`, `formato`, `nota` (0,5 a 5, de meia em meia, ou vazio), `favorito`, `capa` (imagem ou vazio), `quando` (ano, AAAA; só existe se foi escolhido)
+`id`, `titulo`, `autor`, `inicio` (AAAA-MM-DD, ou vazio em Quero ler), `termino` (AAAA-MM-DD ou vazio), `genero`, `formato`, `nota` (0,5 a 5, de meia em meia, ou vazio), `favorito`, `capa` (imagem ou vazio), `quando` (ano, AAAA, em que a pessoa quer ler ou de cuja meta o livro fez parte), `paginas`, `pagina` (só durante a leitura) e `anotacoes` (até 5 mil caracteres); `leituras` (leituras anteriores, com datas e nota); os cinco só existem se foram preenchidos
 
 ## Tecnologia
 

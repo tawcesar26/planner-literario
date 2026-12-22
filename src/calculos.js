@@ -2,10 +2,12 @@
 import { estado, ui } from './dados/estado.js';
 import { anoDe, decimal, hojeISO, mesDe, MESES, semAcento } from './util.js';
 
-export const concluidos = () => estado.livros.filter((l) => l.termino);
+// Toda vez que um livro foi lido, contando as leituras anteriores: um livro relido, ou de volta a Quero ler, continua valendo no ano em que foi lido.
+export const leituras = () => estado.livros.flatMap((l) => [...(l.leituras || []).map((r) => ({ ...l, quando: '', ...r })), ...(l.inicio ? [l] : [])]);
+export const concluidos = () => leituras().filter((l) => l.termino);
 export const lidos = () => concluidos().filter((l) => anoDe(l.termino) === ui.ano);
 // Do mais recente ao mais antigo: anos com livros ou meta, o atual e o que está na tela.
-export const anos = () => [...new Set([...estado.livros.filter((l) => l.inicio).map((l) => anoDe(l.termino || l.inicio)), ...Object.keys(estado.config.metas).map(Number), new Date().getFullYear(), ui.ano])].sort((a, b) => b - a);
+export const anos = () => [...new Set([...leituras().map((l) => anoDe(l.termino || l.inicio)), ...concluidos().filter((l) => l.quando).map((l) => Number(l.quando)), ...Object.keys(estado.config.metas).map(Number), new Date().getFullYear(), ui.ano])].sort((a, b) => b - a);
 // Ano sem meta própria usa a do ano anterior mais próximo.
 export const semMeta = (ano) => estado.config.semMeta.includes(Number(ano)); // marcado como ano que não teve meta
 export const metaDe = (ano) => { if (semMeta(ano)) return 0; const m = estado.config.metas, k = Object.keys(m).map(Number).filter((a) => a <= ano); return k.length ? m[Math.max(...k)] : 0; }; // 0 = nenhuma meta definida
@@ -16,7 +18,7 @@ export const chegada = (a, b) => (a.id < b.id ? -1 : 1);
 export const quero = () => estado.livros.filter((l) => !l.inicio).sort((a, b) => chegada(b, a));
 // Pelo ano em que a pessoa quer ler; sem previsão, por último.
 export const porPrazo = (a, b) => (a.quando || '9999').localeCompare(b.quando || '9999');
-export const planejados = (ano) => estado.livros.filter((l) => l.quando === String(ano)).sort((a, b) => !!a.termino - !!b.termino || !a.inicio - !b.inicio || chegada(b, a));
+export const planejados = (ano) => [...concluidos(), ...estado.livros.filter((l) => !l.termino)].filter((l) => l.quando === String(ano)).sort((a, b) => !!a.termino - !!b.termino || !a.inicio - !b.inicio || chegada(b, a));
 // O quadro abre no ano atual; no fim do ano, se só o próximo tem livros escolhidos, abre nele.
 export const anoPlano = () => { const a = new Date().getFullYear(); return ui.anoPlano || (!planejados(a).length && planejados(a + 1).length ? a + 1 : a); };
 export const lendo = () => estado.livros.filter((l) => l.inicio && !l.termino).sort((a, b) => b.inicio.localeCompare(a.inicio));
@@ -40,13 +42,13 @@ export function ritmoHoje(ano) {
 export const favoritosDe = (ls) => ls.filter((l) => l.favorito || l.nota === 5).sort((a, b) => (b.favorito || 0) - (a.favorito || 0) || b.termino.localeCompare(a.termino));
 // O que a administração vê desta conta: só contagens, sem nenhum título (ver resumos em firestore.rules).
 export function numeros() {
-  const ls = estado.livros.filter((l) => l.inicio), hoje = hojeISO(), notas = ls.filter((l) => l.nota), vistos = new Set(), quantos = (f) => ls.filter(f).length;
+  const ls = estado.livros.filter((l) => l.inicio || l.leituras), hoje = hojeISO(), notas = concluidos().filter((l) => l.nota), vistos = new Set(), quantos = (f) => ls.filter(f).length;
   return {
     livros: ls.length, lendo: lendo().length, media: notas.length ? notas.reduce((s, l) => s + l.nota, 0) / notas.length : 0, porAno: Object.fromEntries(porAno()),
     revisar: {
       autor: quantos((l) => !l.autor), nota: quantos((l) => l.termino && !l.nota), genero: quantos((l) => !l.genero), formato: quantos((l) => !l.formato),
       repetido: quantos((l) => { const k = `${semAcento(l.titulo)}|${l.inicio}`; return vistos.has(k) || !vistos.add(k); }),
-      futuro: quantos((l) => l.inicio > hoje || l.termino > hoje), parado: quantos((l) => !l.termino && Date.parse(hoje) - Date.parse(l.inicio) > 60 * 864e5),
+      futuro: quantos((l) => l.inicio > hoje || l.termino > hoje), parado: quantos((l) => l.inicio && !l.termino && Date.parse(hoje) - Date.parse(l.inicio) > 60 * 864e5),
     },
   };
 }

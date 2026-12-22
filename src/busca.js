@@ -55,7 +55,7 @@ export const Busca = (() => {
     const [aberta, oficial] = await Promise.allSettled([naOpenLibrary(`isbn:${isbn}`), registro(isbn, 8000)]);
     const a = aberta.value?.[0], r = oficial.value;
     if (!a && !r?.title) { if (aberta.status === 'rejected') throw aberta.reason; return []; }
-    return [{ ...a, titulo: a?.titulo || r.title, autor: (a?.autorCerto && a.autor) || nomeDireto(r?.authors?.[0]) || a?.autor || '', editora: a?.editora || r?.publisher || '', isbn, miniatura: a?.miniatura || '', capa: a?.capa || '' }];
+    return [{ ...a, titulo: a?.titulo || r.title, autor: (a?.autorCerto && a.autor) || nomeDireto(r?.authors?.[0]) || a?.autor || '', editora: a?.editora || r?.publisher || '', isbn, miniatura: a?.miniatura || '', capa: a?.capa || '', paginas: Math.round(Number(r?.page_count)) || 0 }];
   }
   async function porTexto(texto) {
     const palavras = chave(texto).split(' ').filter((p) => p.length > 2);
@@ -72,5 +72,6 @@ export const Busca = (() => {
     await Promise.all(lista.filter((l) => !l.autorCerto).map(async (l) => { try { l.autor = nomeDireto((await registro(l.isbn, 2500)).authors?.[0]) || l.autor; } catch { /* fica o nome da Open Library */ } }));
     return lista;
   }
-  return { procurar: (texto) => { const i = isbn13(texto); return i ? porISBN(i) : porTexto(texto); } };
+  const paginas = async (isbn) => Math.round(Number((await registro(isbn, 5000)).page_count)) || 0;
+  return { paginas, procurar: (texto) => { const i = isbn13(texto); return i ? porISBN(i) : porTexto(texto); } };
 })();

@@ -5,8 +5,16 @@ import { Banco } from './dados/banco.js';
 import { ui } from './dados/estado.js';
 import { desenhar } from './navegacao.js';
 import { Importar } from './telas/importar.js';
+import { guardarAnotacao } from './telas/livro.js';
 import { $, hora, tela } from './util.js';
 
-addEventListener('hashchange', () => { ui.busca = ''; Importar.recomecar(); desenhar(); scrollTo(0, 0); tela.focus({ preventScroll: true }); });
+addEventListener('hashchange', (e) => {
+  guardarAnotacao();
+  // Abrir um livro e voltar devolve a pessoa ao mesmo ponto, com a mesma busca.
+  const v = ui.volta, noLivro = location.hash.startsWith('#/livro/'), voltou = v && e.oldURL.includes('#/livro/') && location.hash === v.hash;
+  if (!noLivro && !voltou) ui.busca = '';
+  Importar.recomecar(); desenhar(); scrollTo(0, voltou ? v.y : 0);
+  ((voltou && [...tela.querySelectorAll('[data-acao="livro"]')].find((x) => x.dataset.id === v.id)) || tela).focus({ preventScroll: true });
+});
 Banco.abrir();
 setInterval(() => { const h = $('#hora'); if (h) h.textContent = hora(); }, 10000);

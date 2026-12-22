@@ -5,7 +5,7 @@ import { CANTOS, CORES, corValida, FONTES, TEMAS } from '../aparencia.js';
 import { BLOCOS } from '../blocos.js';
 import { numeros } from '../calculos.js';
 import { desenhar, redesenhar } from '../navegacao.js';
-import { $, avisar } from '../util.js';
+import { $, avisar, opcionais } from '../util.js';
 import { capaEnviada, guardarCapa, idDaCapa, refDaCapa } from './capas.js';
 import { estado } from './estado.js';
 import { auth, db } from './firebase.js';
@@ -123,7 +123,9 @@ export const Banco = (() => {
     aplicar(juntar(PADRAO, noBanco)); ultima = partes();
     if (r) aplicar(juntar(ultima, r));
   }
-  const retrato = () => JSON.stringify([estado.livros, partes(), lixeira().map((l) => l.id)]);
+  // Compara só o que tem valor, em ordem fixa: a confirmação do que acabou de ser salvo aqui não é novidade.
+  const limpo = (k, v) => (v && typeof v === 'object' && !Array.isArray(v) ? Object.fromEntries(Object.keys(v).sort().filter((c) => v[c] || v[c] === false).map((c) => [c, v[c]])) : v);
+  const retrato = () => JSON.stringify([estado.livros, partes(), lixeira().map((l) => l.id)], limpo);
   const lixeira = () => [...brutos.values()].filter((l) => l.excluidoEm).sort((a, b) => b.excluidoEm.toMillis() - a.excluidoEm.toMillis());
   const chegou = () => recebido.livros && recebido.ajustes;
   const sincronizado = () => chegou() && !recebido.livros.fromCache && !recebido.ajustes.fromCache;
@@ -148,8 +150,8 @@ export const Banco = (() => {
       guardarCapa(id, l.capa); lote.set(refDaCapa(id), { imagem: l.capa, atualizadoEm: agora() }); l.capa = capaEnviada(id);
     }
     if (antiga && antiga !== idDaCapa(l.capa)) lote.delete(refDaCapa(antiga));
-    const { titulo, autor, inicio, termino, genero, formato, nota, capa, quando } = l;
-    lote.set(meu('livros', l.id), { titulo, autor, inicio, termino, genero, formato, nota, favorito: !!l.favorito, capa, ...(quando && { quando }), atualizadoEm: agora(), excluidoEm: null });
+    const { titulo, autor, inicio, termino, genero, formato, nota, capa } = l;
+    lote.set(meu('livros', l.id), { titulo, autor, inicio, termino, genero, formato, nota, favorito: !!l.favorito, capa, ...opcionais(l), atualizadoEm: agora(), excluidoEm: null });
     enviar(lote);
   }
   const marcarExcluido = (id, quando) => enviar(writeBatch(db).update(meu('livros', id), { excluidoEm: quando, atualizadoEm: agora() }));

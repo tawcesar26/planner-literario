@@ -6,7 +6,8 @@ import { Conta } from './conta.js';
 import { estado, guardarVisao, semFiltros, ui } from './dados/estado.js';
 import { Banco } from './dados/banco.js';
 import { abrir, achar, comecar, escolha, escolher, fechar, fim, lerImagem, terminar, usarAchado } from './formulario.js';
-import { cabecalho, desenhar } from './navegacao.js';
+import { cabecalho, desenhar, rota } from './navegacao.js';
+import { abrirLivro, anotar, apagarLeitura, favoritar, guardarAnotacao, mudarProgresso, passo, reler, voltar, voltarLeitura } from './telas/livro.js';
 import { buscar } from './telas/estante.js';
 import { Admin } from './telas/admin.js';
 import { Importar } from './telas/importar.js';
@@ -18,10 +19,10 @@ function mover(id, passo) {
 }
 const ACOES = {
   achar, usarAchado: (d) => usarAchado(ui.achados[d.id]),
-  novo: (d) => abrir(null, d.id), editar: (d) => abrir(d.id), fechar: () => { fechar(); fim.close(); escolha.close(); }, terminei: (d) => terminar(d.id), comecar: (d) => { comecar(d.id); tela.focus({ preventScroll: true }); },
-  anoPlano: (d) => { ui.anoPlano = Number(d.id); desenhar(); }, escolherPlano: (d) => escolher(Number(d.id)),
+  novo: (d) => abrir(null, d.id), editar: (d) => abrir(d.id), livro: (d) => abrirLivro(d.id), voltar, andar: (d) => passo(Number(d.id)), favoritar: (d) => favoritar(d.id), reler: (d) => reler(d.id), voltarLeitura: (d) => voltarLeitura(Number(d.id)), apagarLeitura: (d) => apagarLeitura(Number(d.id)), fechar: () => { fechar(); fim.close(); escolha.close(); }, terminei: (d) => terminar(d.id), comecar: (d) => { comecar(d.id); tela.focus({ preventScroll: true }); },
+  escolherPlano: (d) => escolher(Number(d.id)),
   verQuero: () => { ui.busca = ''; ui.filtros = semFiltros(); ui.aba = 'quero'; location.hash = '#/estante'; },
-  excluir: () => { if (confirm('Excluir este livro?')) { estado.livros = estado.livros.filter((l) => l.id !== ui.editando); Banco.excluirLivro(ui.editando); janela.close(); desenhar(); avisar('Livro excluído. Dá para recuperar em Conta.'); } },
+  excluir: () => { if (confirm('Excluir este livro?')) { estado.livros = estado.livros.filter((l) => l.id !== ui.editando); Banco.excluirLivro(ui.editando); janela.close(); if (rota() === 'livro') voltar(); else desenhar(); avisar('Livro excluído. Dá para recuperar em Conta.'); } },
   mes: (d) => { ui.mes = Number(d.id); desenhar(); tela.querySelector('summary')?.focus(); },
   limparBusca: () => { ui.busca = ''; desenhar(); $('#busca').focus(); },
   aba: (d) => { ui.aba = d.id; ui.filtros = semFiltros(); desenhar(); },
@@ -69,6 +70,7 @@ document.addEventListener('keydown', (e) => { if (e.key === 'Escape') (fecharPer
 document.addEventListener('click', (e) => { if (!e.target.closest('.periodo details')) fecharPeriodo(); if (!e.target.closest('#menu-conta') || e.target.closest('#menu-conta a')) fecharConta(); const b = e.target.closest('[data-acao]'); if (b) ACOES[b.dataset.acao](b.dataset); });
 tela.addEventListener('input', (e) => {
   if (e.target.id === 'busca') return buscar(e.target.value);
+  if (e.target.id === 'anotacoes') return anotar(e.target);
   // Mostra a cor no site inteiro enquanto ela é escolhida.
   const k = e.target.dataset.cor;
   if (k) { estado.config.cores = { ...estado.config.cores, [k]: e.target.value }; aplicarCores(estado.config.cores); $('#aviso-cores').textContent = avisoCores(); }
@@ -85,8 +87,11 @@ tela.addEventListener('submit', (e) => {
   if (v && !estado.config[campo].some((x) => x.toLowerCase() === v.toLowerCase())) { estado.config[campo].push(v); desenhar(); tela.querySelector(`form[data-campo="${campo}"] input`).focus(); }
 });
 tela.addEventListener('change', (e) => {
+  if (e.target.id === 'anotacoes') return guardarAnotacao();
+  if (e.target.dataset.progresso) return mudarProgresso(e.target);
   if (e.target.id === 'arquivo-copia') return Importar.abrirArquivo(e.target.files[0]);
   if (e.target.id === 'novo-mascote') return lerImagem(e.target.files[0], 400, true, (d) => { estado.config.mascotes = [...estado.config.mascotes.filter((m) => m[0] !== 'Meu mascote'), ['Meu mascote', d]]; estado.config.mascote = d; desenhar(); });
+  if ('plano' in e.target.dataset) { ui.anoPlano = Number(e.target.value); desenhar(); tela.querySelector('[data-plano]').focus({ preventScroll: true }); return; }
   if ('ano' in e.target.dataset) {
     const a = Number(e.target.value); ui.todos = !a; if (a) ui.ano = a;
     desenhar(); tela.querySelector('[data-ano]').focus(); return;
