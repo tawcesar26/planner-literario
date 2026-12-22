@@ -1,5 +1,5 @@
 // Estatísticas de um ano ou de todos.
-import { concluidos, contar, favoritosDe, lidos, metaTotal, porAno, porMes } from '../calculos.js';
+import { concluidos, contar, favoritosDe, lidos, metaDe, porAno, porMes } from '../calculos.js';
 import { ui } from '../dados/estado.js';
 import { desenhar, rota } from '../navegacao.js';
 import { barras, cabeca, fileira, indicador, notaTexto, seletorAno } from '../pecas.js';
@@ -7,7 +7,7 @@ import { dias, livros, MESES, plural } from '../util.js';
 
 const larguraGrafico = () => (innerWidth <= 640 ? 340 : innerWidth <= 900 ? 700 : 960);
 function ritmo() {
-  const { ano } = ui, meta = metaTotal(ano), hoje = new Date();
+  const { ano } = ui, meta = metaDe(ano), hoje = new Date();
   const ate = ano < hoje.getFullYear() ? 12 : ano > hoje.getFullYear() ? 0 : hoje.getMonth() + 1;
   let s = 0; const ac = porMes().map((n) => (s += n)), max = Math.max(meta, s, 1);
   // Em telas menores o desenho é mais estreito, para o ano caber inteiro com letras legíveis.

@@ -76,8 +76,9 @@ export function apagarLeitura(i) {
 export function mudarMeta(campo) {
   const l = achar(campo.dataset.livro); if (!l) return;
   l.quando = campo.value; if (l.quando) ui.anoPlano = Number(l.quando); // o quadro abre no ano em que a pessoa acabou de mexer
-  Banco.salvarLivro(l); desenhar(); $('#meta-livro')?.focus({ preventScroll: true });
-  avisar(l.quando ? `${l.titulo} está na meta de ${l.quando}.` : `${l.titulo} saiu da meta.`);
+  Banco.salvarLivro(l);
+  const maior = l.quando && Banco.aumentarMeta(Number(l.quando)); desenhar(); $('#meta-livro')?.focus({ preventScroll: true });
+  avisar(l.quando ? `${l.titulo} está na meta de ${l.quando}${maior ? `, que agora é de ${maior} livros` : ''}.` : `${l.titulo} saiu da meta.`);
 }
 export const favoritar = (id) => { const l = achar(id); l.favorito = !l.favorito; Banco.salvarLivro(l); desenhar(); };
 

@@ -3,7 +3,7 @@ import { GoogleAuthProvider, onAuthStateChanged, signInWithPopup, signOut } from
 import { collection, doc, getDocsFromServer, onSnapshot, serverTimestamp, setDoc, updateDoc, writeBatch } from 'firebase/firestore';
 import { CANTOS, CORES, corValida, FONTES, TEMAS } from '../aparencia.js';
 import { BLOCOS } from '../blocos.js';
-import { numeros } from '../calculos.js';
+import { metaMaior, numeros } from '../calculos.js';
 import { desenhar, redesenhar } from '../navegacao.js';
 import { $, avisar, opcionais } from '../util.js';
 import { capaEnviada, guardarCapa, idDaCapa, refDaCapa } from './capas.js';
@@ -171,6 +171,15 @@ export const Banco = (() => {
     }
     observar();
   }
+  /** Colocar livros na meta aumenta o número guardado, se ele ficar pequeno. Grava só isso: o que falta salvar em Metas continua esperando. Devolve o número novo, ou 0. */
+  function aumentarMeta(ano) {
+    const n = metaMaior(ano); if (!n) return 0;
+    const anos = { ...ultima.metas.anos, [ano]: n }, lote = writeBatch(db);
+    if (noBanco.metas) lote.set(meu('ajustes', 'metas'), { anos, atualizadoEm: agora() }, { mergeFields: ['anos', 'atualizadoEm'] });
+    else lote.set(meu('ajustes', 'metas'), { ...ultima.metas, anos, atualizadoEm: agora() });
+    estado.config.metas[ano] = n; ultima.metas.anos = anos; enviar(lote);
+    return n;
+  }
   function descartar() {
     if (!rascunho() || !confirm('Descartar as alterações que não foram salvas?')) return observar();
     aplicar(ultima); desenhar(); avisar('Alterações descartadas.');
@@ -236,6 +245,6 @@ export const Banco = (() => {
     salvarLivro, apagarLivro, excluirLivro: (id) => marcarExcluido(id, agora()), restaurarLivro: (id) => marcarExcluido(id, null),
     lixeira,
     // observar roda a cada mudança de tela e mostra a barra se houver algo por salvar.
-    observar, salvar, descartar, exportar,
+    observar, salvar, aumentarMeta, descartar, exportar,
   };
 })();

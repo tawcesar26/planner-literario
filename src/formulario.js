@@ -85,7 +85,8 @@ $('#form-escolher').addEventListener('submit', (e) => {
     if (l && c.checked !== doAno(l, ano)) { l.quando = c.checked ? String(ano) : ''; Banco.salvarLivro(l); }
   });
   const n = document.querySelectorAll('#escolhas :checked').length;
-  escolha.close(); desenhar(); avisar(n ? `Meta de ${ano}: ${livros(n)}.` : `Nenhum livro escolhido para ${ano}.`);
+  const maior = Banco.aumentarMeta(ano);
+  escolha.close(); desenhar(); avisar(n ? `Livros na meta de ${ano}: ${n}.${maior ? ` O número da meta agora é ${maior}.` : ''}` : `Nenhum livro escolhido para ${ano}.`);
 });
 // O que está preenchido agora, sem contar a busca: se mudou desde a abertura, fechar pede confirmação.
 let aoAbrir = '';
@@ -166,14 +167,16 @@ form.addEventListener('submit', (e) => {
   if (guardou) { guardarLeitura(antes); antes.pagina = 0; }
   // Voltar com a mesma data de início é a mesma leitura, não uma nova.
   if (v.inicio && v.inicio === interrompida(antes)?.inicio) retomar(antes);
-  if (v.quando && v.quando !== antes.quando) ui.anoPlano = Number(v.quando);
+  const entrou = v.quando && v.quando !== antes.quando ? Number(v.quando) : 0;
+  if (entrou) ui.anoPlano = entrou;
   const l = { ...antes, ...v, nota: v.termino ? Number(form.nota.value) : 0, favorito: form.favorito.checked, capa: ui.capa, id: ui.editando || `n${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}` };
   if (ui.editando) estado.livros = estado.livros.map((x) => (x.id === l.id ? l : x)); else estado.livros.push(l);
   Banco.salvarLivro(l);
+  const maior = entrou && Banco.aumentarMeta(entrou), metaNova = maior ? ` A meta de ${entrou} agora é de ${maior} livros.` : '';
   const novo = !ui.editando, d = l.termino || l.inicio;
   janela.close();
   // A estante abre onde o livro novo está.
-  avisar(novo ? `${l.titulo} está ${quer ? 'em Quero ler' : 'na estante'}.` : guardou ? 'Livro salvo. A leitura de antes está no histórico dele.' : 'Livro salvo.');
+  avisar((novo ? `${l.titulo} está ${quer ? 'em Quero ler' : 'na estante'}.` : guardou ? 'Livro salvo. A leitura de antes está no histórico dele.' : 'Livro salvo.') + metaNova);
   if (novo) { ui.busca = ''; ui.filtros = semFiltros(); ui.aba = lido ? 'lidos' : form.situacao.value; if (d) { if (ui.mes >= 0) ui.mes = mesDe(d); ui.ano = anoDe(d); } if (rota() !== 'estante') { location.hash = '#/estante'; return; } }
   desenhar();
 });

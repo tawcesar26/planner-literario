@@ -1,6 +1,6 @@
 // Blocos da página inicial e os modelos prontos.
 import { corMes } from './aparencia.js';
-import { anoPlano, anos, concluidos, contar, favoritosDe, leituras, lendo, lidos, media, metaTotal, metaDe, planejados, porAno, porMes, porPrazo, quero, ritmoHoje, semMeta } from './calculos.js';
+import { anoPlano, anos, concluidos, contar, favoritosDe, leituras, lendo, lidos, media, metaDe, planejados, porAno, porMes, porPrazo, quero, ritmoHoje, semMeta } from './calculos.js';
 import { estado, ui } from './dados/estado.js';
 import { Banco } from './dados/banco.js';
 import { barraLeitura, barras, capa, cartaoLivro, colunas, fileira, indicador, itemLivro, vazio } from './pecas.js';
@@ -16,7 +16,7 @@ export const MODELOS = {
 // O que o mascote tem a dizer, em ordem. Tocar nele passa para a próxima; a fala escrita em Personalizar vale sozinha.
 function falas() {
   if (estado.config.fala) return [estado.config.fala];
-  const [l, ...outros] = lendo(), [proximo] = quero().sort(porPrazo), meta = metaTotal(ui.ano), falta = meta - lidos().length, parado = outros.findLast((x) => Date.now() - Date.parse(x.inicio) > 60 * 864e5);
+  const [l, ...outros] = lendo(), [proximo] = quero().sort(porPrazo), meta = metaDe(ui.ano), falta = meta - lidos().length, parado = outros.findLast((x) => Date.now() - Date.parse(x.inicio) > 60 * 864e5);
   return [
     l?.pagina && l.paginas > l.pagina ? `${l.paginas - l.pagina === 1 ? 'Falta 1 página' : `Faltam ${l.paginas - l.pagina} páginas`} para terminar ${l.titulo}!` : l ? `Como está a leitura de ${l.titulo}?` : proximo ? `Que tal começar ${proximo.titulo}?` : 'Que tal começar um livro?',
     meta && (falta > 0 ? `Mais ${livros(falta)} e a meta de ${ui.ano} é sua.` : 'Você alcançou a meta do ano!'),
@@ -58,7 +58,7 @@ export const BLOCOS = {
       : `<div class="atual sem cartao"><strong>Nenhuma leitura em andamento</strong><button class="botao" type="button" data-acao="novo">Começar um livro</button></div>`;
   }],
   plano: ['Livros da meta', () => {
-    const ano = anoPlano(), proximo = new Date().getFullYear() + 1, lista = [...new Set([proximo, ano, ...estado.livros.filter((l) => l.quando).map((l) => Number(l.quando)), ...anos()])].sort((a, b) => b - a), ls = planejados(ano), n = ls.filter((l) => l.termino).length, meta = metaTotal(ano);
+    const ano = anoPlano(), proximo = new Date().getFullYear() + 1, lista = [...new Set([proximo, ano, ...estado.livros.filter((l) => l.quando).map((l) => Number(l.quando)), ...anos()])].sort((a, b) => b - a), ls = planejados(ano), n = ls.filter((l) => l.termino).length, meta = metaDe(ano);
     // O que já foi lido continua no quadro, marcado e no fim da fila.
     const item = (l) => (l.termino ? `<div class="na-fila feito">${cartaoLivro(l)}<span class="etiqueta">✓ Lido</span></div>` : itemLivro(l));
     return `<div class="cartao"><div class="titulo-bloco"><div><h2>Livros da meta de ${ano}</h2>${ls.length ? `<p class="suave">${meta ? `${ls.length} de ${livros(meta)} já ${ls.length === 1 ? 'escolhido' : 'escolhidos'}` : `${livros(ls.length)} ${ls.length === 1 ? 'escolhido' : 'escolhidos'}`} · ${plural(n, 'lido', 'lidos')}</p>` : ''}</div><select class="ano" data-plano aria-label="Ano da meta">${lista.map((a) => `<option ${a === ano ? 'selected' : ''}>${a}</option>`).join('')}</select></div>
@@ -69,10 +69,10 @@ export const BLOCOS = {
     return `<div class="cartao"><div class="titulo-bloco"><h2>Quero ler</h2>${ls.length ? `<button class="ligacao" type="button" data-acao="verQuero">${ls.length === 1 ? 'Ver na estante' : `Ver os ${ls.length}`}</button>` : ''}</div>${ls.length ? fileira(ls.slice(0, 8)) : `${vazio('Guarde aqui os livros que você ainda vai ler.')}<button class="botao claro depois" type="button" data-acao="novo" data-id="quero">Adicionar livro</button>`}</div>`;
   }],
   meta: ['Meta do ano', () => {
-    const n = lidos().length, meta = metaTotal(ui.ano), falta = meta - n, ritmo = falta > 0 ? ritmoHoje(ui.ano) : 0;
+    const n = lidos().length, meta = metaDe(ui.ano), falta = meta - n, ritmo = falta > 0 ? ritmoHoje(ui.ano) : 0;
     if (!meta) return `<div class="cartao metas"><h2>Leituras de ${ui.ano}</h2><p class="numero"><strong>${n}</strong> ${n === 1 ? 'livro' : 'livros'}</p>${semMeta(ui.ano) ? '<p class="suave">Ano sem meta</p>' : '<button class="botao claro" type="button" data-acao="irMetas">Definir meta do ano</button>'}</div>`;
     return `<div class="cartao metas"><h2>Meta de ${ui.ano}</h2><p class="numero"><strong>${n}</strong> de ${livros(meta)}</p>
-      <div class="progresso" role="progressbar" aria-label="Progresso da meta" aria-valuemin="0" aria-valuemax="${meta}" aria-valuenow="${Math.min(n, meta)}"><b style="width:${Math.min(100, (n / meta) * 100)}%"></b>${ritmo ? `<i style="left:${(ritmo / meta) * 100}%"></i>` : ''}</div><p class="suave">${falta > 0 ? `${falta === 1 ? 'Falta' : 'Faltam'} ${falta}.${ritmo ? ` O traço mostra onde a meta pedia estar hoje: ${ritmo}.` : ''}` : 'Meta alcançada!'}</p>${meta > metaDe(ui.ano) ? `<p class="suave">Sua meta era de ${metaDe(ui.ano)} e cresceu com os livros que você escolheu.</p>` : ''}</div>`;
+      <div class="progresso" role="progressbar" aria-label="Progresso da meta" aria-valuemin="0" aria-valuemax="${meta}" aria-valuenow="${Math.min(n, meta)}"><b style="width:${Math.min(100, (n / meta) * 100)}%"></b>${ritmo ? `<i style="left:${(ritmo / meta) * 100}%"></i>` : ''}</div><p class="suave">${falta > 0 ? `${falta === 1 ? 'Falta' : 'Faltam'} ${falta}.${ritmo ? ` O traço mostra onde a meta pedia estar hoje: ${ritmo}.` : ''}` : 'Meta alcançada!'}</p></div>`;
   }],
   indicadores: ['Resumo do ano', () => {
     const ls = lidos();
