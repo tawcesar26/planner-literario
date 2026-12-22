@@ -84,13 +84,13 @@ Regras que continuam: livros são gravados na hora; Personalizar, metas e listas
 
 Cada etapa termina com algo que dá para conferir.
 
-1. **Projeto no Firebase** (dono do projeto): criado, com o banco e a entrada com Google respondendo. Configuração em `src/dados/configuracao.js`. Falta publicar o site de teste, com `npm run publicar`.
+1. **Projeto no Firebase** (pronta): criado, com o banco e a entrada com Google respondendo. Configuração em `src/dados/configuracao.js`. O site de teste é publicado com `npm run publicar`.
    *Pronto quando:* o site de teste abre no endereço novo.
-2. **Banco e regras** (pronta; `npm run publicar` envia as regras ao projeto): `firestore.rules`, `firestore.indexes.json` e `testes/regras.test.js`.
+2. **Banco e regras** (pronta e publicada no projeto): `firestore.rules`, `firestore.indexes.json` e `testes/regras.test.js`.
    *Pronto quando:* os testes provam que uma pessoa não lê nem grava os dados de outra, que o administrador não lê livros e que suspensos e não cadastrados não entram.
 3. **Base do código** (pronta): Vite e divisão do `app.js`, sem mudar nenhuma tela. Ainda usa a planilha.
    *Pronto quando:* as telas estão iguais às atuais no computador e no celular.
-4. **Entrada e dados** (pronta no emulador, falta conferir com uma conta real): Google, livros, capas, ajustes e livros excluídos.
+4. **Entrada e dados** (pronta, conferida com a conta do administrador no site de teste): Google, livros, capas, ajustes e livros excluídos.
    *Pronto quando:* uma mudança feita em um aparelho aparece no outro.
 5. **Administração:** liberar, suspender e excluir acessos; números por leitor.
 6. **Importação:** cada leitor importa os próprios livros. A Emilia entra com o Google dela, abre uma tela temporária e informa o usuário e a senha antigos; o site lê a planilha pelo script atual e grava no planner dela. O administrador não precisa da senha dela. Os livros não passam pelo repositório, e a planilha não é alterada.
