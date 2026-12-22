@@ -20,9 +20,11 @@ function progresso(l) {
   const passo = (n, rotulo) => `<button class="botao claro" type="button" data-acao="andar" data-id="${n}" aria-label="${rotulo}">${n < 0 ? '−' : '+'}${Math.abs(n)}</button>`, pct = ui.porcento;
   const forma = (id, nome, rotulo, ativa) => `<button type="button" data-acao="medir" data-id="${id}" aria-label="${rotulo}" aria-pressed="${ativa}">${nome}</button>`;
   return `<section class="cartao"><div class="titulo-bloco"><h2>Progresso</h2><div class="alternar" role="group" aria-label="Digitar o progresso em">${forma('pagina', 'Página', 'Digitar a página', !pct)}${forma('porcento', '%', 'Digitar a porcentagem', pct)}</div></div>
-    <div class="onde">${pct ? `<input type="number" inputmode="numeric" min="0" max="100" data-progresso="porcento" aria-label="Porcentagem lida" value="${parteLida(l)}" ${l.paginas ? '' : 'disabled'}><span>% de</span>` : `<span>Página</span>${campo('pagina', 'Página em que você está')}<span>de</span>`}${campo('paginas', 'Total de páginas')}<span class="passos-pagina">${pct ? l.paginas ? `${passo(-5, 'Voltar 5%')}${passo(5, 'Avançar 5%')}` : '' : `${passo(-10, 'Voltar 10 páginas')}${passo(10, 'Avançar 10 páginas')}`}</span></div>
-    ${l.paginas ? barraLeitura(l) : `<p class="dica">${pct ? 'Preencha o total de páginas para usar a porcentagem.' : 'Preencha o total de páginas para ver quanto falta.'}</p>`}
-    <dl class="dados">${dado('Início', dataComAno(l.inicio))}${dado('Lendo há', plural(Math.max(1, dias({ inicio: l.inicio, termino: hojeISO() })), 'dia', 'dias'))}${dado('Página', pct && l.paginas && l.pagina)}${dado('Faltam', l.paginas && l.pagina ? paginas(l.paginas - l.pagina) : '')}${meta(l)}</dl></section>`;
+    <div class="onde">${!pct ? `<span>Página</span>${campo('pagina', 'Página em que você está')}<span>de</span>${campo('paginas', 'Total de páginas')}<span class="passos-pagina">${passo(-10, 'Voltar 10 páginas')}${passo(10, 'Avançar 10 páginas')}</span>`
+    : l.paginas ? `<span>Já li</span><input type="number" inputmode="numeric" min="0" max="100" data-progresso="porcento" aria-label="Porcentagem lida" value="${parteLida(l)}"><span>%</span><span class="passos-pagina">${passo(-5, 'Voltar 5%')}${passo(5, 'Avançar 5%')}</span>`
+      : `<span>Páginas do livro</span>${campo('paginas', 'Total de páginas')}`}</div>
+    ${l.paginas ? barraLeitura(l) : `<p class="dica">${pct ? 'Preencha quantas páginas o livro tem, só uma vez, para usar a porcentagem.' : 'Preencha o total de páginas para ver quanto falta.'}</p>`}
+    <dl class="dados">${dado('Início', dataComAno(l.inicio))}${dado('Lendo há', plural(Math.max(1, dias({ inicio: l.inicio, termino: hojeISO() })), 'dia', 'dias'))}${dado('Página', pct && l.paginas && `${l.pagina || 0} de ${l.paginas}`)}${dado('Faltam', l.paginas && l.pagina ? paginas(l.paginas - l.pagina) : '')}${meta(l)}</dl></section>`;
 }
 function historico(l) {
   if (!l.leituras?.length) return '';
