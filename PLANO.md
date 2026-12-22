@@ -126,5 +126,5 @@ Entrada e conta em `js/conta.js`, administração em `js/admin.js`, permissões 
 2. **Dados**: script (`planilha/Codigo.gs`) e ligação do site prontos. Instalado na conta do Google em 21/12/2026, seguindo `planilha/CONECTAR.md`.
 3. **Planilha atual** (pronta): 331 livros de 2020 a 2026 passados para `Planner Literário - nova.xlsx`, com as correções listadas na aba `Ajustes`. Já está no Google Drive.
 4. **Usuários e administração**: prontos e em uso desde 21/12/2026, com as contas `emilia` e `admin`.
-5. **Publicação**: repositório e GitHub Pages.
+5. **Publicação** (pronta): https://tawcesar26.github.io/planner-literario/, publicado a cada envio para a branch `main`.
 6. **Depois, se fizer falta**: busca automática de capas, lista "quero ler".
