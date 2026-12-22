@@ -353,14 +353,18 @@ tbody td { border-top:1px solid var(--borda); }
 .vivo [data-b="peD"] { transform-origin:515px 487px; }
 .vivo [data-b="boca"] { transform-origin:393px 238px; }
 .vivo [data-b="sono"] { transform-origin:490px 40px; }
-.vivo :is([data-b="boca"], [data-b="felizes"], [data-b="sono"], [data-b="morcego"], [data-b="fumaca"], [data-b^="coracao"], .folha) { opacity:0; }
+.vivo :is([data-b="frente"], [data-b="costas"], [data-b="bumbum"], [data-b="bau"]) { transform-origin:390px 486px; }
+.vivo [data-b="tampa"] { transform-origin:390px 350px; }
+.vivo [data-b="nuca"] { transform-origin:388px 270px; }
+.vivo [data-b="pernaE"] { transform-origin:335px 385px; }
+.vivo [data-b="pernaD"] { transform-origin:445px 385px; }
+.vivo [data-b="rabo"] { transform-origin:390px 332px; }
+.vivo :is([data-b="costas"], [data-b="bumbum"], [data-b="bau"], [data-b^="coisa"], [data-b="osso"], [data-b="boca"], [data-b="felizes"], [data-b="sono"], [data-b="morcego"], [data-b="fumaca"], [data-b^="coracao"], .folha) { opacity:0; }
 .vivo [data-b="felizes"] { animation:none; }
 .vivo [data-b="sono"] path { fill:none; stroke:var(--suave); stroke-width:9; stroke-linecap:round; stroke-linejoin:round; }
 .vivo [data-b="fumaca"] path { fill:none; stroke:var(--suave); stroke-width:7; stroke-linecap:round; }
 .vivo .coracaozinho { fill:#ff7d8c; stroke:#2e0d12; stroke-width:4; }
-.vivo .asas { animation:voar .22s ease-in-out infinite alternate; }
 @keyframes balancar { from { transform:rotate(-2deg); } to { transform:rotate(2deg); } }
-@keyframes voar { from { transform:scaleY(1.1); } to { transform:scaleY(.25); } }
 .companhia p.falou { animation:falar .3s ease-out; }
 @keyframes falar { from { opacity:0; transform:translateX(-6px) scale(.97); } }
 .companhia p { position:relative; background:var(--faixa); border-radius:14px; padding:12px 18px; font-weight:500; min-width:0; overflow-wrap:anywhere; }

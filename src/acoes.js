@@ -1,7 +1,7 @@
 // O que acontece ao tocar, digitar e enviar. Cada data-acao da página é uma função de ACOES.
 import { aplicarCores, avisoCores, CORES_MESES } from './aparencia.js';
 import { MODELOS } from './blocos.js';
-import { dizer, vidaPropria } from './pompom.js';
+import { dizer, emAto, vidaPropria } from './pompom.js';
 import { ehPompom, falaAtual, outraFala } from './falas.js';
 import { passadosEmBranco } from './calculos.js';
 import { Conta } from './conta.js';
@@ -32,7 +32,11 @@ function falar(pedida) {
 const INTERVALO = 15000, calmo = matchMedia('(prefers-reduced-motion: reduce)');
 let proxima = Date.now() + INTERVALO;
 // Espera quem está com o cursor ou o foco nele, com outra aba aberta, ou arrumando a página.
-setInterval(() => { if (ehPompom()) vidaPropria(); if (Date.now() > proxima && ehPompom() && !estado.config.fala && !ui.editarHome && !document.hidden && !calmo.matches && !document.querySelector('dialog[open]') && !tela.querySelector('.companhia:is(:hover, :focus-within)')) falar(false); }, 1000);
+setInterval(() => {
+  if (!ehPompom()) return;
+  const hora = Date.now() > proxima && !estado.config.fala && !ui.editarHome && !document.hidden && !calmo.matches && !document.querySelector('dialog[open]') && !tela.querySelector('.companhia:is(:hover, :focus-within)');
+  if (!hora) vidaPropria(); else if (!emAto()) falar(false);
+}, 1000);
 const ACOES = {
   achar, usarAchado: (d) => usarAchado(ui.achados[d.id]),
   novo: (d) => abrir(null, d.id), editar: (d) => abrir(d.id), livro: (d) => abrirLivro(d.id), voltar, andar: (d) => passo(Number(d.id)), medir: (d) => medir(d.id), buscarTotal: (_, b) => buscarTotal(b), favoritar: (d) => favoritar(d.id), reler: (d) => reler(d.id), voltarLeitura: (d) => voltarLeitura(Number(d.id)), apagarLeitura: (d) => apagarLeitura(Number(d.id)), fechar: () => { fechar(); fim.close(); escolha.close(); }, terminei: (d) => terminar(d.id), comecar: (d) => { comecar(d.id); tela.focus({ preventScroll: true }); },

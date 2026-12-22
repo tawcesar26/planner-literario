@@ -49,6 +49,10 @@ const SEMPRE = {
     'Você é de marcador ou de papelzinho qualquer?', 'Livro primeiro ou filme primeiro?', 'Em qual livro você moraria por uma semana?', 'Você também dá voz diferente para cada personagem?', 'Qual vilão você perdoaria?',
     'Lê a última página antes? Prometo não julgar.', 'Que livro você daria de presente para um conde?', 'Dia de chuva pede mistério ou romance?', 'Você arruma a estante por cor, por autor ou por milagre?', 'Qual livro você queria ler de novo pela primeira vez?',
   ],
+  procurar: [
+    'Deixei uma coisa no baú. Já volto!', 'Cadê aquele osso... quer dizer, aquele livro?', 'Não repare na bagunça. Nem no meu bumbum.', 'Aposto que meu marcador está no fundo do baú.',
+    'Um minutinho. Preciso achar meu tesouro.', 'Todo castelo tem um baú. O meu só tem bagunça.',
+  ],
   olhar: [
     'Você viu meu marcador? Estava aqui agora mesmo.', 'Emprestei um livro em 1820 e ainda não devolveram.', 'Comprar livro e ler livro são dois hobbies diferentes.', 'Não conte para a estante, mas cabe mais um.', 'Alguém mexeu na minha pilha de livros?',
     'Tem um livro me olhando. Acho que é a vez dele.', 'Se perguntarem, este livro sempre esteve aqui.', 'Estou vigiando seus livros. Nenhum fugiu hoje.', 'Procuro um livro de capa azul. Não lembro mais nada dele.', 'Livro emprestado é igual a gato: volta quando quer.',
