@@ -4,21 +4,21 @@ import { gestoDe } from './dialogos.js';
 import folha from './img/pompom-partes.webp';
 
 // Cada parte: x, y, largura e altura no desenho de 622 x 500, e a posição dela no arquivo.
-const FOLHA = [1024, 554], PARTES = {
-  lua: [90, 13, 206, 282, 0, 0],
-  corpo: [105, 236, 509, 256, 210, 0],
-  cabeca: [248, 37, 263, 243, 723, 0],
-  pilha: [8, 255, 212, 204, 0, 286],
-  orelhaE: [150, 66, 177, 201, 216, 286],
-  orelhaD: [439, 70, 149, 190, 397, 286],
-  livro: [268, 300, 267, 165, 550, 286],
-  peE: [236, 397, 85, 95, 821, 286],
-  peD: [473, 397, 86, 93, 910, 286],
-  olhoE: [302, 158, 58, 60, 0, 494],
-  olhoD: [416, 157, 53, 60, 62, 494],
-  medalha: [364, 264, 50, 55, 119, 494],
-  sobE: [307, 129, 42, 25, 173, 494],
-  sobD: [424, 129, 39, 24, 219, 494],
+const FOLHA = [1024, 698], PARTES = {
+  lua: [90, 13, 270, 282, 0, 0],
+  corpo: [105, 236, 509, 256, 274, 0],
+  cabeca: [248, 37, 263, 243, 0, 286],
+  pilha: [8, 255, 213, 204, 267, 286],
+  orelhaE: [150, 66, 177, 201, 484, 286],
+  orelhaD: [439, 70, 149, 190, 665, 286],
+  livro: [268, 300, 267, 165, 0, 533],
+  peE: [236, 397, 85, 95, 271, 533],
+  peD: [473, 397, 86, 93, 360, 533],
+  olhoE: [302, 158, 58, 60, 450, 533],
+  olhoD: [416, 157, 53, 60, 512, 533],
+  medalha: [364, 264, 50, 55, 569, 533],
+  sobE: [307, 129, 42, 25, 623, 533],
+  sobD: [424, 129, 39, 24, 669, 533],
 };
 const p = (n) => { const [x, y, w, h, a, b] = PARTES[n]; return `<svg x="${x}" y="${y}" width="${w}" height="${h}" viewBox="${a} ${b} ${w} ${h}"><image href="${folha}" width="${FOLHA[0]}" height="${FOLHA[1]}"/></svg>`; };
 const g = (nome, dentro) => `<g data-b="${nome}">${dentro}</g>`;
