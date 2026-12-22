@@ -446,7 +446,7 @@ const ACOES = {
     desenhar();
   },
   anoMenu: (d) => { ui.ano += Number(d.id); ui.periodo = true; desenhar(); },
-  secao: (d) => { ui.secao = d.id; desenhar(); },
+  secao: (d) => { ui.secao = d.id; desenhar(); scrollTo(0, 0); },
   modo: (d) => { ui.modo = d.id; desenhar(); },
   coresMeses: (d) => { estado.config.coresMeses = [...CORES_MESES[d.id][1]]; desenhar(); },
   tema: (d) => { estado.config.tema = d.id; estado.config.cores = {}; desenhar(); },

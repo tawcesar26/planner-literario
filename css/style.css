@@ -368,6 +368,10 @@ dialog::backdrop { background:rgb(30 15 25 / .45); }
   .menu a { flex:1; display:grid; justify-items:center; gap:2px; font-size:12px; padding:6px 2px; border:0; }
   .menu .icone { display:block; width:24px; height:24px; }
   main { padding-bottom:110px; }
+  /* Abas presas no topo ao rolar, de ponta a ponta. Em coluna flexível, porque numa grade elas só ficariam presas na própria linha. */
+  main:has(> .abas) { display:flex; flex-direction:column; }
+  .abas { position:sticky; top:0; z-index:4; margin-inline:-24px; padding:env(safe-area-inset-top) 24px 0; background:var(--fundo); }
+  html:has(.abas) { scroll-padding-top:64px; }
   /* Toque: áreas de pelo menos 44px e campos de 16px, para o iPhone não ampliar a página ao digitar. */
   .alternar { padding:2px; }
   .alternar button { min-height:44px; }
@@ -429,7 +433,7 @@ dialog::backdrop { background:rgb(30 15 25 / .45); }
   .marca-mes.colorida { padding:4px 6px; }
   .campos.metas-ano { grid-template-columns:repeat(2, minmax(0,1fr)); }
   .nova-citacao { grid-template-columns:minmax(0,1fr); }
-  .abas { gap:22px; }
+  .abas { gap:22px; margin-inline:-16px; padding-inline:16px; }
   .barra-salvar { width:calc(100% - 24px); padding-left:16px; border-radius:20px; }
   .barra-salvar span { flex:1; margin:0; font-size:13px; line-height:1.3; }
   .barra-salvar .botao { padding-inline:16px; }
