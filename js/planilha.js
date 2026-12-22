@@ -44,7 +44,7 @@ const Planilha = (() => {
   function partes() {
     const c = estado.config, atual = c.mascotes.find((m) => m[1] === c.mascote), proprio = c.mascotes.find((m) => m[0] === 'Meu mascote');
     return {
-      config: { nome: c.nome, mascote: atual[0], mascoteImagem: proprio ? proprio[1] : '', fala: c.fala, tema: c.tema, cores: Object.keys(CORES).filter((k) => c.cores[k]).map((k) => `${k}:${c.cores[k]}`).join(','), fonte: c.fonte, cantos: c.cantos, coresMeses: c.coresMeses.join(','), semMeta: [...c.semMeta].sort().join(','), home: JSON.stringify(c.home) },
+      config: { nome: c.nome, mascote: atual[0], mascoteImagem: proprio ? proprio[1] : '', fala: c.fala, tema: c.tema, cores: Object.keys(CORES).filter((k) => c.cores[k]).map((k) => `${k}:${c.cores[k]}`).join(','), fonte: c.fonte, cantos: c.cantos, coresMeses: c.coresMeses.join(','), semMeta: [...c.semMeta].sort().join(','), home: JSON.stringify(c.home.some(([b]) => b === 'pessoa') ? c.home : [...c.home, ['pessoa', 'oculta']]) },
       metas: { ...c.metas }, citacoes: estado.citacoes.map((q) => ({ ...q })), listas: { generos: [...c.generos], formatos: [...c.formatos] },
     };
   }
@@ -79,6 +79,8 @@ const Planilha = (() => {
     c.mascote = (c.mascotes.find((m) => m[0] === g.mascote) || c.mascotes[0])[1];
     try {
       const h = JSON.parse(g.home), vistos = new Set();
+      // Páginas arrumadas antes de o card existir passam a mostrá-lo; quem o ocultou tem a marca 'oculta'.
+      if (!h.some(([b]) => b === 'pessoa')) h.unshift(['pessoa', 'inteira']);
       c.home = h.filter(([b, w]) => Object.hasOwn(BLOCOS, b) && ['meia', 'inteira'].includes(w) && !vistos.has(b) && vistos.add(b));
     } catch { /* mantém a arrumação atual */ }
     ultima = partes();

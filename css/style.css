@@ -28,7 +28,7 @@
 * { box-sizing:border-box; }
 [hidden] { display:none !important; }
 body { margin:0; background:var(--fundo); color:var(--tinta); font:400 15px/1.5 Inter, system-ui, sans-serif; }
-h1, h2, .marca { font-family:var(--titulo); line-height:1.15; margin:0; }
+h1, h2 { font-family:var(--titulo); line-height:1.15; margin:0; }
 h1 { font-size:clamp(28px, 3.4vw, 38px); font-weight:700; }
 h2 { font-size:19px; font-weight:600; margin-bottom:18px; }
 p { margin:0; }
@@ -48,9 +48,8 @@ small { font-size:13px; }
 /* ---------- topo ---------- */
 .topo, main { width:min(1136px, 100% - 48px); margin-inline:auto; }
 .topo { display:flex; align-items:center; gap:28px; padding:20px 0; }
-.marca { display:flex; align-items:center; gap:12px; margin-right:auto; font-size:20px; font-weight:700; text-decoration:none; color:var(--tinta); min-width:0; }
-.marca span { overflow-wrap:anywhere; }
-.marca img { border-radius:50%; object-fit:cover; background:var(--faixa); flex:none; }
+.marca { flex:none; margin-right:auto; }
+.logo { display:block; width:auto; height:60px; }
 .menu { display:flex; gap:26px; }
 .menu a { padding:10px 0; color:var(--suave); font-weight:500; text-decoration:none; border-bottom:2px solid transparent; }
 .menu .icone { display:none; }
@@ -215,6 +214,10 @@ tbody td { border-top:1px solid var(--borda); }
 .relogio { display:flex; align-items:center; gap:28px; }
 .relogio strong { font:700 clamp(44px, 9cqi, 72px)/1 var(--titulo); color:var(--cor); font-variant-numeric:tabular-nums; }
 .relogio h2 { margin:0 0 4px; }
+.pessoa { display:flex; align-items:center; gap:18px; }
+.pessoa img { width:64px; height:64px; border-radius:50%; object-fit:cover; background:var(--faixa); flex:none; }
+.pessoa div { min-width:0; overflow-wrap:anywhere; }
+.pessoa h2 { margin:0 0 2px; font-size:24px; }
 .companhia { display:flex; align-items:center; gap:24px; }
 .companhia img { width:clamp(92px, 27cqi, 140px); aspect-ratio:1; object-fit:cover; border-radius:50%; flex:none; background:var(--faixa); }
 .companhia img.inteiro { width:clamp(110px, 30cqi, 160px); aspect-ratio:auto; object-fit:contain; border-radius:0; background:none; }
@@ -291,11 +294,11 @@ tbody td { border-top:1px solid var(--borda); }
 .conferencia tbody th { color:var(--tinta); font-size:14px; font-weight:400; border-top:1px solid var(--borda); }
 .conferencia :is(td, thead th:not(:first-child)) { text-align:right; font-variant-numeric:tabular-nums; }
 .espaco { align-content:start; }
-.entrada { display:grid; justify-items:center; gap:12px; width:min(420px, 100%); margin:12px auto; padding:32px; text-align:center; }
-.entrada > img { width:130px; }
+.entrada { display:grid; justify-items:center; gap:12px; width:min(420px, 100%); margin:32px auto; padding:32px; text-align:center; }
+.entrada .logo { width:min(340px, 100%); height:auto; }
 .entrada form { width:100%; margin-top:12px; text-align:left; }
 .entrada .erro { margin:0; }
-:is([data-rota="entrar"], [data-rota="admin"]) .topo > :is(.menu, button) { display:none; }
+[data-rota="entrar"] .topo, [data-rota="admin"] .topo > :is(.menu, button) { display:none; }
 #form-entrar .botao { width:100%; }
 .situacao-linha + .suave { margin-top:4px; }
 
@@ -377,8 +380,7 @@ dialog::backdrop { background:rgb(30 15 25 / .45); }
   .pessoas .etiqueta { grid-column:3; grid-row:1; }
   .topo, main { width:calc(100% - 32px); }
   .topo { padding:14px 0; }
-  .marca { font-size:18px; }
-  .marca img { width:38px; height:38px; }
+  .marca .logo { height:48px; }
   .topo { gap:12px; }
   .situacao-planilha { min-width:32px; justify-content:center; white-space:normal; text-align:right; line-height:1.2; }
   .situacao-planilha:not([data-estado="erro"]) span { display:none; }

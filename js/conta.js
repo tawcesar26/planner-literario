@@ -50,7 +50,7 @@ const Conta = (() => {
     const campos = !convite ? `<label>Usuário<input name="usuario" autocomplete="username" autocapitalize="off" spellcheck="false" value="${esc(atual?.usuario || '')}"></label><label>Senha<input type="password" name="senha" autocomplete="current-password"></label>`
       : v.quem ? `<input name="usuario" autocomplete="username" value="${esc(v.quem.usuario)}" hidden>${novas}`
         : `<label>Link ou código do convite<input name="convite" autocomplete="off" autocapitalize="off" spellcheck="false" value="${esc(v.convite)}"></label>`;
-    return `<section class="cartao entrada"><img src="img/mascote-inteira.png" alt=""><h1>${titulo}</h1><p class="suave">${sub}</p>
+    return `<section class="cartao entrada">${atual ? `<a href="#/painel"><img class="logo" src="${logo()}" alt="Bookie" width="960" height="319"></a>` : `<img class="logo" src="${logo()}" alt="Bookie" width="960" height="319">`}<h1>${titulo}</h1><p class="suave">${sub}</p>
       ${atual?.usuario ? `<p class="faixa-previa">Este aparelho está na conta de <strong>${esc(atual.nome)}</strong>.</p>` : ''}
       <form id="form-entrar" class="campos uma" novalidate>${campos}<p class="erro" id="erro-entrar" role="alert"></p><button class="botao">${!convite ? 'Entrar' : v.quem ? 'Salvar senha e entrar' : 'Continuar'}</button></form>
       <button class="ligacao" type="button" data-acao="conta" data-faz="${convite ? 'modoEntrar' : 'modoConvite'}">${convite ? 'Já tenho senha' : 'Tenho um convite'}</button>

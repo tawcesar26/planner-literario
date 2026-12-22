@@ -1,4 +1,4 @@
-# Planner Literário: plano do projeto
+# Bookie: plano do projeto
 
 Site pessoal para registrar e acompanhar livros lidos, inspirado na planilha "PLANNER LITERÁRIO". Roda no GitHub Pages, sem servidor.
 
@@ -27,7 +27,7 @@ Site pessoal para registrar e acompanhar livros lidos, inspirado na planilha "PL
 
 Inspirada na ideia do KOReader: cada pessoa escolhe o que aparece.
 
-- **Blocos:** relógio, mascote, citação, lendo agora, meta do ano, resumo do ano, livros por mês, por gênero, calendário, últimos lidos, favoritos e todos os anos.
+- **Blocos:** seu nome (quem está na conta, com o mascote e o nome do planner), relógio, mascote, citação, lendo agora, meta do ano, resumo do ano, livros por mês, por gênero, calendário, últimos lidos, favoritos e todos os anos.
 - **Editar página:** mostrar, ocultar, arrastar (ou usar as setas) para mudar a ordem e escolher largura meia ou inteira. No celular, todos ocupam a largura inteira.
 - **Modelos prontos:** Completo, Leitor, Aconchego e Números. Aplicar um modelo substitui a arrumação atual.
 - **Terminei:** no bloco Lendo agora, registra término e nota sem abrir o formulário completo.

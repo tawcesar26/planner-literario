@@ -20,12 +20,15 @@ const contraste = (a, b) => {
 };
 const corAtual = (k) => { const v = getComputedStyle(document.documentElement).getPropertyValue(`--${k}`).trim(); return v.length === 4 ? v.replace(/[0-9a-f]/gi, '$&$&') : v; };
 const legivel = (fundo) => (contraste('#ffffff', fundo) >= contraste('#1f151b', fundo) ? '#ffffff' : '#1f151b');
+// Em fundo escuro, o nome da logomarca fica claro.
+const logo = () => (legivel(corAtual('fundo')) === '#ffffff' ? 'img/logo-escura.webp' : 'img/logo.webp');
 function aplicarCores(cores) {
   const e = document.documentElement.style, por = (k, v) => (v ? e.setProperty(`--${k}`, v) : e.removeProperty(`--${k}`));
   Object.keys(CORES).forEach((k) => por(k, cores[k]));
   // O texto dos botões e das etiquetas acompanha a cor escolhida, para continuar legível.
   por('sobre-cor', cores.cor && legivel(cores.cor)); por('apoio-tinta', cores.apoio && legivel(cores.apoio));
   e.colorScheme = cores.papel ? (legivel(cores.papel) === '#ffffff' ? 'dark' : 'light') : '';
+  document.querySelectorAll('.logo').forEach((i) => { if (i.getAttribute('src') !== logo()) i.src = logo(); });
 }
 // Pares que aparecem juntos no site. Abaixo de 4,5 a leitura fica difícil.
 const PARES = [['tinta', 'papel'], ['tinta', 'fundo'], ['suave', 'papel'], ['suave', 'fundo'], ['cor', 'papel'], ['cor', 'fundo'], ['cor', 'faixa']];
@@ -42,10 +45,10 @@ const CORES_MESES = {
 };
 const corMes = (i) => `--mes:${/^#[0-9a-f]{6}$/i.test(estado.config.coresMeses[i]) ? estado.config.coresMeses[i] : 'var(--cor)'}`;
 const MODELOS = {
-  completo: ['Completo', 'Um pouco de tudo', [['mascote', 'meia'], ['citacao', 'meia'], ['lendo', 'meia'], ['meta', 'meia'], ['indicadores', 'inteira'], ['meses', 'meia'], ['generos', 'meia']]],
-  leitor: ['Leitor', 'Relógio, leitura atual e capas', [['relogio', 'inteira'], ['lendo', 'meia'], ['citacao', 'meia'], ['recentes', 'inteira']]],
-  aconchego: ['Aconchego', 'Mascote, citação e favoritos', [['mascote', 'inteira'], ['citacao', 'inteira'], ['lendo', 'meia'], ['calendario', 'meia'], ['favoritos', 'inteira']]],
-  numeros: ['Números', 'Meta, gráficos e calendário', [['meta', 'inteira'], ['indicadores', 'inteira'], ['meses', 'meia'], ['calendario', 'meia'], ['generos', 'inteira']]],
+  completo: ['Completo', 'Um pouco de tudo', [['pessoa', 'inteira'], ['mascote', 'meia'], ['citacao', 'meia'], ['lendo', 'meia'], ['meta', 'meia'], ['indicadores', 'inteira'], ['meses', 'meia'], ['generos', 'meia']]],
+  leitor: ['Leitor', 'Relógio, leitura atual e capas', [['pessoa', 'inteira'], ['relogio', 'inteira'], ['lendo', 'meia'], ['citacao', 'meia'], ['recentes', 'inteira']]],
+  aconchego: ['Aconchego', 'Mascote, citação e favoritos', [['pessoa', 'inteira'], ['mascote', 'inteira'], ['citacao', 'inteira'], ['lendo', 'meia'], ['calendario', 'meia'], ['favoritos', 'inteira']]],
+  numeros: ['Números', 'Meta, gráficos e calendário', [['pessoa', 'inteira'], ['meta', 'inteira'], ['indicadores', 'inteira'], ['meses', 'meia'], ['calendario', 'meia'], ['generos', 'inteira']]],
 };
 const ui = { ano: new Date().getFullYear(), todos: false, mes: -1, ultimoMes: new Date().getMonth(), periodo: false, busca: '', terminando: null, secao: 'inicio', modo: 'grade', editando: null, capa: '', editarHome: false, pulo: 0 };
 
@@ -127,6 +130,7 @@ function calendario() {
   return `<h2>${MESES[m]}</h2><div class="calendario" style="${corMes(m)}" role="img" aria-label="${plural(n, 'dia', 'dias')} com leitura em ${MESES[m].toLowerCase()}">${['D', 'S', 'T', 'Q', 'Q', 'S', 'S'].map((x) => `<b>${x}</b>`).join('')}${lista.map((d) => `<span class="${lido(iso(d)) ? 'lido' : ''} ${iso(d) === hoje ? 'hoje' : ''}" ${d === 1 ? `style="grid-column:${new Date(a, m, 1).getDay() + 1}"` : ''}>${d}</span>`).join('')}</div><p class="suave">${plural(n, 'dia', 'dias')} com leitura em andamento</p>`;
 }
 const BLOCOS = {
+  pessoa: ['Seu nome', () => `<div class="cartao pessoa"><img src="${esc(estado.config.mascote)}" alt=""><div><h2>Olá, ${esc(Planilha.conta().nome || 'leitor')}!</h2><p class="suave">${esc(estado.config.nome)}</p></div></div>`],
   relogio: ['Relógio', () => {
     const h = new Date().getHours();
     return `<div class="cartao relogio"><strong id="hora">${hora()}</strong><div><h2>${h < 5 || h >= 18 ? 'Boa noite' : h < 12 ? 'Bom dia' : 'Boa tarde'}</h2><p class="suave">${new Date().toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric', month: 'long' })}</p></div></div>`;
@@ -299,7 +303,7 @@ function personalizar() {
     planner: ['Metas e listas', () => `<section class="cartao"><h2>Metas por ano</h2><div class="campos metas-ano">${[...new Set([new Date().getFullYear() + 1, ...anos()])].sort((a, b) => b - a).map((a) => `<div class="meta-ano"><label>${a}<input type="number" data-meta="${a}" min="1" max="999" value="${c.metas[a] ?? ''}" placeholder="${metaDe(a) || ''}" ${semMeta(a) ? 'disabled' : ''}></label><label class="marcar"><input type="checkbox" data-semmeta="${a}" aria-label="${a} sem meta" ${semMeta(a) ? 'checked' : ''}>Sem meta</label></div>`).join('')}</div>
       <p class="dica depois">Um ano em branco usa a meta do ano anterior. Marque “Sem meta” nos anos que não tiveram uma.</p>${passadosEmBranco().length > 1 ? `<button class="ligacao" type="button" data-acao="semMetaPassados">Marcar “Sem meta” nos ${passadosEmBranco().length} anos passados em branco</button>` : ''}</section>
       <section class="dois">${lista('generos', 'Gêneros', 'Novo gênero')}${lista('formatos', 'Formatos', 'Novo formato')}</section>
-      <section><div class="cartao"><h2>Nome do planner</h2><div class="campos uma"><label><input data-config="nome" aria-label="Nome do planner" value="${esc(c.nome)}" maxlength="40"></label></div></div></section>`],
+      <section><div class="cartao"><h2>Nome do planner</h2><div class="campos uma"><label><input data-config="nome" aria-label="Nome do planner" value="${esc(c.nome)}" maxlength="40"></label></div><p class="dica depois">Aparece abaixo do seu nome, na página inicial.</p></div></section>`],
     planilha: ['Conta', () => Conta.secao()],
   };
   return `${cabeca('Personalizar', 'Deixe o planner com a sua cara')}
@@ -321,10 +325,9 @@ function cabecalho() {
   const c = estado.config;
   document.documentElement.dataset.tema = c.tema; aplicarCores(c.cores);
   document.documentElement.dataset.fonte = c.fonte; document.documentElement.dataset.cantos = c.cantos;
-  $('#nome').textContent = c.nome; $('#mascote').src = c.mascote;
   document.body.dataset.rota = rota();
   Planilha.observar();
-  document.title = `${ROTAS[rota()][1]} · ${c.nome}`;
+  document.title = `${ROTAS[rota()][1]} · Bookie`;
 }
 function desenhar() {
   const foco = tela.contains(document.activeElement) ? document.activeElement.dataset : null;
