@@ -1,0 +1,8 @@
+{
+  "indexes": [],
+  "fieldOverrides": [
+    { "collectionGroup": "capas", "fieldPath": "imagem", "indexes": [] },
+    { "collectionGroup": "ajustes", "fieldPath": "mascoteImagem", "indexes": [] },
+    { "collectionGroup": "ajustes", "fieldPath": "itens", "indexes": [] }
+  ]
+}

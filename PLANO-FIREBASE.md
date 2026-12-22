@@ -48,8 +48,11 @@ Deixam de existir: senhas, links de convite, bloqueio por tentativas e a chave a
 | `usuarios/{uid}/livros/{id}` | título, autor, início, término, gênero, formato, nota, favorito, link da capa, atualizado em, excluído em | Só a própria pessoa | Só a própria pessoa |
 | `usuarios/{uid}/capas/{id do livro}` | imagem enviada | Só a própria pessoa | Só a própria pessoa |
 | `usuarios/{uid}/ajustes/{parte}` | quatro documentos: `aparencia`, `metas`, `listas`, `citacoes` | Só a própria pessoa | Só a própria pessoa |
-| `resumos/{uid}` | total de livros, concluídos por ano, itens a revisar, último acesso | A própria pessoa e o administrador | Só a própria pessoa |
+| `resumos/{email}` | total de livros, concluídos por ano, itens a revisar, último acesso | A própria pessoa e o administrador | Só a própria pessoa |
 
+- O `{email}` é sempre em minúsculas; o `{uid}` é o identificador que o Google dá a cada conta.
+- Em `capa`, o livro guarda vazio, um link `https://` ou `enviada`, quando a imagem está em `capas`.
+- O Firestore não aceita lista dentro de lista: em `aparencia`, `home` passa de `["pessoa", "inteira"]` para `{ bloco: "pessoa", largura: "inteira" }`.
 - As datas continuam como texto `AAAA-MM-DD`, para o fuso horário não mudar o dia.
 - As capas ficam fora do livro: a lista abre leve, e a imagem só é buscada quando aparece na tela.
 - Livro excluído recebe a data em `excluído em` e pode ser recuperado por uma lixeira no site.
@@ -82,7 +85,7 @@ Cada etapa termina com algo que dá para conferir.
 
 1. **Projeto no Firebase** (dono do projeto): seguir a lista abaixo.
    *Pronto quando:* o site de teste abre no endereço novo.
-2. **Banco e regras:** estrutura, regras e testes no emulador.
+2. **Banco e regras** (pronta, falta publicar no projeto): `firestore.rules`, `firestore.indexes.json` e `testes/regras.test.js`.
    *Pronto quando:* os testes provam que uma pessoa não lê nem grava os dados de outra, que o administrador não lê livros e que suspensos e não cadastrados não entram.
 3. **Base do código:** Vite e divisão do `app.js`, sem mudar nenhuma tela.
    *Pronto quando:* as telas estão iguais às atuais no computador e no celular.
@@ -92,6 +95,18 @@ Cada etapa termina com algo que dá para conferir.
 6. **Importação:** cada leitor importa os próprios livros. A Emilia entra com o Google dela, abre uma tela temporária e informa o usuário e a senha antigos; o site lê a planilha pelo script atual e grava no planner dela. O administrador não precisa da senha dela. Os livros não passam pelo repositório, e a planilha não é alterada.
    *Pronto quando:* total de livros, total por ano, metas, citações e capas batem com a planilha.
 7. **Troca:** publicar, avisar no site antigo o endereço novo e impedir gravações nele. Guardar a planilha como cópia por alguns meses.
+
+## Testar as regras
+
+Precisa de Node 24 e Java 25. Tudo roda no computador, com dados fictícios, sem acessar o projeto real.
+
+```bash
+npm install
+```
+
+```bash
+npm run testar:regras
+```
 
 ## Para criar o projeto (etapa 1)
 

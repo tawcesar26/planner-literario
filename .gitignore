@@ -1,3 +1,6 @@
 # Dados pessoais: ficam só neste computador.
 js/livros.local.js
 *.xlsx
+node_modules/
+*-debug.log
+.firebase/
