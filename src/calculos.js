@@ -1,6 +1,6 @@
 // Contas feitas a partir dos livros e das metas. Nada aqui é guardado.
 import { estado, ui } from './dados/estado.js';
-import { anoDe, decimal, mesDe, MESES } from './util.js';
+import { anoDe, decimal, hojeISO, mesDe, MESES, semAcento } from './util.js';
 
 export const concluidos = () => estado.livros.filter((l) => l.termino);
 export const lidos = () => concluidos().filter((l) => anoDe(l.termino) === ui.ano);
@@ -24,3 +24,15 @@ export const contar = (ls, campo) => {
 export const porMes = () => MESES.map((_, i) => lidos().filter((l) => mesDe(l.termino) === i).length);
 // Os marcados como favoritos vêm primeiro; depois, os 5 estrelas mais recentes.
 export const favoritosDe = (ls) => ls.filter((l) => l.favorito || l.nota === 5).sort((a, b) => (b.favorito || 0) - (a.favorito || 0) || b.termino.localeCompare(a.termino));
+// O que a administração vê desta conta: só contagens, sem nenhum título (ver resumos em firestore.rules).
+export function numeros() {
+  const ls = estado.livros, hoje = hojeISO(), notas = ls.filter((l) => l.nota), vistos = new Set(), quantos = (f) => ls.filter(f).length;
+  return {
+    livros: ls.length, lendo: lendo().length, media: notas.length ? notas.reduce((s, l) => s + l.nota, 0) / notas.length : 0, porAno: Object.fromEntries(porAno()),
+    revisar: {
+      autor: quantos((l) => !l.autor), nota: quantos((l) => l.termino && !l.nota), genero: quantos((l) => !l.genero), formato: quantos((l) => !l.formato),
+      repetido: quantos((l) => { const k = `${semAcento(l.titulo)}|${l.inicio}`; return vistos.has(k) || !vistos.add(k); }),
+      futuro: quantos((l) => l.inicio > hoje || l.termino > hoje), parado: quantos((l) => !l.termino && Date.parse(hoje) - Date.parse(l.inicio) > 60 * 864e5),
+    },
+  };
+}

@@ -3,14 +3,14 @@ import { aplicarCores } from './aparencia.js';
 import { Conta } from './conta.js';
 import { estado, ui } from './dados/estado.js';
 import { Banco } from './dados/banco.js';
-import { admin } from './telas/admin.js';
+import { Admin } from './telas/admin.js';
 import { estante } from './telas/estante.js';
 import { estatisticas } from './telas/estatisticas.js';
 import { painel } from './telas/painel.js';
 import { personalizar } from './telas/personalizar.js';
 import { $, tela } from './util.js';
 
-const ROTAS = { painel: [painel, 'Início'], estante: [estante, 'Estante'], estatisticas: [estatisticas, 'Estatísticas'], personalizar: [personalizar, 'Personalizar'], admin: [admin, 'Administração'], entrar: [() => Conta.entrada(), 'Entrar'] };
+const ROTAS = { painel: [painel, 'Início'], estante: [estante, 'Estante'], estatisticas: [estatisticas, 'Estatísticas'], personalizar: [personalizar, 'Personalizar'], admin: [() => Admin.tela(), 'Administração'], entrar: [() => Conta.entrada(), 'Entrar'] };
 // Sem conta liberada, só existe a entrada. Só o administrador abre a administração; sem planner próprio, é tudo o que ele vê.
 // Esconder a tela não é proteção: as regras do banco conferem cada pedido.
 export const rota = () => {

@@ -1,8 +1,9 @@
 // Conta e dados no Firestore. Quem confere as permissões são as regras (firestore.rules), não este arquivo.
 import { GoogleAuthProvider, onAuthStateChanged, signInWithPopup, signOut } from 'firebase/auth';
-import { collection, doc, onSnapshot, serverTimestamp, updateDoc, writeBatch } from 'firebase/firestore';
+import { collection, doc, getDocsFromServer, onSnapshot, serverTimestamp, setDoc, updateDoc, writeBatch } from 'firebase/firestore';
 import { CANTOS, CORES, corValida, FONTES, TEMAS } from '../aparencia.js';
 import { BLOCOS } from '../blocos.js';
+import { numeros } from '../calculos.js';
 import { desenhar, redesenhar } from '../navegacao.js';
 import { $, avisar } from '../util.js';
 import { capaEnviada, guardarCapa, idDaCapa, refDaCapa } from './capas.js';
@@ -92,10 +93,10 @@ export const Banco = (() => {
       if (igual(nova, conta) && fase !== 'semContato') return;
       const ouvindo = conta?.temPlanner;
       conta = nova;
-      if (!temPlanner) { pararDeOuvir(); mudarFase('pronto'); } else if (!ouvindo) ouvirDados(); else redesenhar();
+      if (!temPlanner) { pararDeOuvir(); mudarFase('pronto'); anotar(); } else if (!ouvindo) ouvirDados(); else redesenhar();
     }, (e) => (saindo ? null : e.code === 'permission-denied' ? negar('regras', email) : mudarFase('semContato')));
   }
-  function negar(porque, email) { pararDeOuvir(); conta = null; negado = email; mudarFase('negado', porque); }
+  function negar(porque, email) { pararDeOuvir(); conta = null; anotado = ''; negado = email; document.querySelectorAll('dialog[open]').forEach((d) => d.close()); mudarFase('negado', porque); }
 
   /* ---------- leitura ---------- */
   function pararDeOuvir() { pararDados.forEach((f) => f()); pararDados = []; recebido.livros = recebido.ajustes = null; ultima = null; brutos = new Map(); noBanco = {}; }
@@ -129,8 +130,8 @@ export const Banco = (() => {
   // A página só abre com os dados do servidor. Sem internet, o Firestore avisa com uma lista vazia, que não é o planner.
   function mostrar(mudou) {
     if (!chegou()) return;
-    if (fase === 'pronto') return mudou ? redesenhar() : situar();
-    if (sincronizado()) mudarFase('pronto'); else if (fase !== 'semContato' && !navigator.onLine) mudarFase('semContato');
+    if (fase === 'pronto') { if (mudou) { redesenhar(); anotar(); } else situar(); return; }
+    if (sincronizado()) { mudarFase('pronto'); anotar(); } else if (fase !== 'semContato' && !navigator.onLine) mudarFase('semContato');
   }
 
   /* ---------- gravação ---------- */
@@ -173,6 +174,26 @@ export const Banco = (() => {
     aplicar(ultima); desenhar(); avisar('Alterações descartadas.');
   }
 
+  // Números e último acesso para a administração: na abertura e quando os livros mudam. Se falhar, a pessoa não precisa saber.
+  let anotado = '', relogioAnotar;
+  function anotar() {
+    clearTimeout(relogioAnotar);
+    relogioAnotar = setTimeout(() => {
+      if (fase !== 'pronto' || saindo) return;
+      const n = numeros(), texto = JSON.stringify(n);
+      if (texto === anotado) return;
+      anotado = texto; setDoc(doc(db, 'resumos', conta.email), { ...n, ultimoAcesso: agora() }).catch((e) => { anotado = ''; console.error(e); });
+    }, 1500);
+  }
+  async function exportar() {
+    const dia = (t) => t?.toDate?.().toISOString() ?? null, capas = await getDocsFromServer(collection(db, 'usuarios', conta.uid, 'capas'));
+    return {
+      site: 'Bookie', versao: 1, exportadoEm: new Date().toISOString(),
+      livros: [...brutos.values()].map((l) => ({ ...l, atualizadoEm: dia(l.atualizadoEm), excluidoEm: dia(l.excluidoEm) })),
+      capas: Object.fromEntries(capas.docs.map((d) => [d.id, d.data().imagem])), ajustes: ultima,
+    };
+  }
+
   /* ---------- situação ---------- */
   function situacao() {
     if (!navigator.onLine) return 'internet';
@@ -212,6 +233,6 @@ export const Banco = (() => {
     salvarLivro, apagarLivro, excluirLivro: (id) => marcarExcluido(id, agora()), restaurarLivro: (id) => marcarExcluido(id, null),
     lixeira,
     // observar roda a cada mudança de tela e mostra a barra se houver algo por salvar.
-    observar, salvar, descartar,
+    observar, salvar, descartar, exportar,
   };
 })();

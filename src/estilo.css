@@ -500,6 +500,7 @@ img.capa { background:var(--faixa); }
   .conferencia tbody tr:not(.mes-tabela) { display:table-row; }
   .conferencia td:nth-child(n) { display:table-cell; padding:10px 0 10px 12px; border-top:1px solid var(--borda) !important; color:var(--tinta); }
   .conferencia th { padding:10px 0; }
+  .conferencia th:not(:first-child) { padding-left:12px; }
 
   dialog { padding:18px; }
   .janela-corpo { grid-template-columns:minmax(0,1fr); gap:16px; }

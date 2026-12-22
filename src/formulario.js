@@ -4,7 +4,7 @@ import { estado, ui } from './dados/estado.js';
 import { Banco } from './dados/banco.js';
 import { desenhar, rota } from './navegacao.js';
 import { capa, notaTexto } from './pecas.js';
-import { $, anoDe, avisar, dataCurta, esc, form, janela, mesDe } from './util.js';
+import { $, anoDe, avisar, dataCurta, esc, form, hojeISO, janela, mesDe } from './util.js';
 
 // Reduz a imagem até caber em um documento do banco (ver firestore.rules). A capa vira JPEG; o mascote mantém a transparência.
 async function reduzir(origem, lado, transparente) {
@@ -28,7 +28,6 @@ export const lerImagem = (arq, lado, transparente, pronto) => {
 // O navegador deixa digitar anos como 20244 ou 0202, e o banco recusa.
 const dataCerta = (d) => /^[12]\d{3}-\d{2}-\d{2}$/.test(d), ANO_ERRADO = 'Confira o ano: ele precisa ter 4 dígitos.';
 const previa = () => { $('#previa').innerHTML = capa({ capa: ui.capa, titulo: form.titulo.value, autor: form.autor.value }); };
-const hojeISO = () => { const h = new Date(); return `${h.getFullYear()}-${String(h.getMonth() + 1).padStart(2, '0')}-${String(h.getDate()).padStart(2, '0')}`; };
 const situar = () => { const lido = form.situacao.value === 'lido'; $('#campo-termino').hidden = !lido; $('#campo-nota').hidden = !lido; form.inicio.parentElement.classList.toggle('largo', !lido); };
 // Cada estrela tem duas metades clicáveis, para notas como 4,5.
 const campoNota = (atual) => Array.from({ length: 11 }, (_, i) => i / 2).map((n) => {

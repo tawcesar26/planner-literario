@@ -8,6 +8,7 @@ import { Banco } from './dados/banco.js';
 import { abrir, achar, fim, lerImagem, terminar, usarAchado } from './formulario.js';
 import { cabecalho, desenhar, rota } from './navegacao.js';
 import { buscar } from './telas/estante.js';
+import { Admin } from './telas/admin.js';
 import { $, avisar, janela, tela } from './util.js';
 
 function mover(id, passo) {
@@ -39,7 +40,7 @@ const ACOES = {
   removerCitacao: (d) => { estado.citacoes.splice(Number(d.id), 1); desenhar(); },
   editarHome: () => { ui.editarHome = !ui.editarHome; desenhar(); },
   irConta: () => { ui.secao = 'conta'; if (rota() === 'personalizar') desenhar(); else location.hash = '#/personalizar'; },
-  conta: (d) => Conta.acao(d),
+  adm: (d) => Admin.acao(d), conta: (d) => Conta.acao(d),
   salvarTudo: () => Banco.salvar(), descartarTudo: () => Banco.descartar(),
   tentar: () => location.reload(),
   semMetaPassados: () => { estado.config.semMeta.push(...passadosEmBranco()); desenhar(); },

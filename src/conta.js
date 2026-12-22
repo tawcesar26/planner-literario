@@ -1,7 +1,7 @@
 // Tela de entrada e a seção Conta de Personalizar.
 import { logo } from './aparencia.js';
 import { Banco } from './dados/banco.js';
-import { $, avisar, dataCurta, esc } from './util.js';
+import { $, avisar, copiar, dataCurta, esc, hojeISO } from './util.js';
 
 export const Conta = (() => {
   const ERROS = {
@@ -29,13 +29,11 @@ export const Conta = (() => {
     return `<section class="cartao"><h2>${esc(c.nome)}</h2><p class="suave">${esc(c.email)}</p><div id="quadro-dados" aria-live="polite">${Banco.resumo()}</div>
         <div class="linha depois"><button class="botao perigo" type="button" data-acao="conta" data-faz="sair">Sair</button></div></section>
       <section class="cartao convite"><div><h2>Usar em outro aparelho</h2><p class="suave">Abra o site no outro aparelho e entre com a mesma conta Google.</p></div><button class="botao claro" type="button" data-acao="conta" data-faz="copiarLink">Copiar link</button></section>
+      <section class="cartao convite"><div><h2>Cópia dos seus dados</h2><p class="suave">Baixa um arquivo com os livros, as capas enviadas, as metas, as citações e a aparência.</p></div><button class="botao claro" type="button" data-acao="conta" data-faz="exportar">Exportar meus dados</button></section>
       ${lixo.length ? `<section class="cartao"><h2>Livros excluídos</h2><ul class="lista-adm">${lixo.map((l) => `<li><span><strong>${esc(l.titulo)}</strong>${l.autor ? ` · ${esc(l.autor)}` : ''}${l.termino ? ` · ${dataCurta(l.termino)}/${l.termino.slice(0, 4)}` : ''}</span><span><button class="ligacao" type="button" data-acao="conta" data-faz="restaurar" data-id="${esc(l.id)}" aria-label="Restaurar ${esc(l.titulo)}">Restaurar</button> <button class="ligacao" type="button" data-acao="conta" data-faz="apagar" data-id="${esc(l.id)}" aria-label="Apagar ${esc(l.titulo)} de vez">Apagar de vez</button></span></li>`).join('')}</ul></section>` : ''}`;
   };
 
   /* ---------- ações ---------- */
-  async function copiar(t, aviso) {
-    try { await navigator.clipboard.writeText(t); avisar(aviso); } catch { prompt('Copie o link:', t); }
-  }
   async function entrar() {
     const erro = $('#erro-entrar'), b = $('[data-faz="entrar"]');
     erro.textContent = ''; b.disabled = true;
@@ -44,10 +42,20 @@ export const Conta = (() => {
       b.disabled = false;
     }
   }
+  async function exportar() {
+    const b = $('[data-faz="exportar"]'); b.disabled = true;
+    try {
+      const url = URL.createObjectURL(new Blob([JSON.stringify(await Banco.exportar(), null, 2)], { type: 'application/json' }));
+      Object.assign(document.createElement('a'), { href: url, download: `bookie-${hojeISO()}.json` }).click();
+      setTimeout(() => URL.revokeObjectURL(url), 60000); avisar('Cópia baixada.');
+    } catch (e) { console.error(e); avisar('Não consegui juntar os dados. Tente de novo.'); }
+    b.disabled = false;
+  }
   function acao({ faz, id }) {
     if (faz === 'entrar') entrar();
     else if (faz === 'sair') Banco.sair();
     else if (faz === 'copiarLink') copiar(location.origin + location.pathname, 'Link copiado.');
+    else if (faz === 'exportar') exportar();
     else if (faz === 'ativarPlanner') Banco.ativarPlanner().catch((e) => { console.error(e); avisar('Não consegui ativar. Tente de novo.'); });
     else if (faz === 'restaurar') { Banco.restaurarLivro(id); avisar('Livro de volta à estante.'); }
     else if (faz === 'apagar') { if (confirm('Apagar este livro de vez? Não dá para desfazer.')) Banco.apagarLivro(id); }
