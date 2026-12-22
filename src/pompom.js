@@ -1,5 +1,7 @@
-// O Conde Pompom em movimento: o desenho separado em partes (img/pompom-partes.webp) e o que ele sabe fazer com elas.
+// O Conde Pompom em movimento: o desenho separado em partes (src/img/pompom-partes.webp) e o que ele sabe fazer com elas.
 import { gestoDe } from './dialogos.js';
+// Importado daqui, o arquivo ganha um nome novo a cada mudança. Com nome fixo, o navegador usaria o desenho antigo guardado.
+import folha from './img/pompom-partes.webp';
 
 // Cada parte: x, y, largura e altura no desenho de 622 x 500, e a posição dela no arquivo.
 const FOLHA = [1024, 554], PARTES = {
@@ -18,7 +20,7 @@ const FOLHA = [1024, 554], PARTES = {
   sobE: [307, 129, 42, 25, 173, 494],
   sobD: [424, 129, 39, 24, 219, 494],
 };
-const p = (n) => { const [x, y, w, h, a, b] = PARTES[n]; return `<svg x="${x}" y="${y}" width="${w}" height="${h}" viewBox="${a} ${b} ${w} ${h}"><image href="img/pompom-partes.webp" width="${FOLHA[0]}" height="${FOLHA[1]}"/></svg>`; };
+const p = (n) => { const [x, y, w, h, a, b] = PARTES[n]; return `<svg x="${x}" y="${y}" width="${w}" height="${h}" viewBox="${a} ${b} ${w} ${h}"><image href="${folha}" width="${FOLHA[0]}" height="${FOLHA[1]}"/></svg>`; };
 const g = (nome, dentro) => `<g data-b="${nome}">${dentro}</g>`;
 const CORACAO = 'M0 6C-14-8-30 4-22 20Q-16 32 0 42 16 32 22 20C30 4 14-8 0 6Z', ESTRELA = 'M0-26q4 23 24 28-20 5-24 28-4-23-24-28 20-5 24-28z';
 // Desenhos da cena do baú: ele de pé e de costas, debruçado, o baú e o que sai de lá.
