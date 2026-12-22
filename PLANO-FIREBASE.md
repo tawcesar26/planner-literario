@@ -12,7 +12,7 @@ Troca a planilha e o Apps Script por um banco de dados (Firestore), com entrada 
 | Contas | Um e-mail Google por pessoa. A Emilia é leitora; quem administra é outra pessoa, com o próprio e-mail | Decidido |
 | Planner do administrador | Opcional: a conta abre na Administração e pode ativar um planner próprio quando quiser | Proposto |
 | Região do banco | São Paulo (`southamerica-east1`); não dá para mudar depois | Proposto |
-| Endereço | O gratuito do Firebase, `nome-do-projeto.web.app` | Proposto; falta o nome |
+| Endereço | `planner-literario-ee59e.web.app`; dá para criar outro mais curto no mesmo projeto, também de graça | Decidido, por enquanto |
 | Montagem do site | Vite, com JavaScript puro em módulos | Proposto |
 
 ## Serviços
@@ -83,7 +83,7 @@ Regras que continuam: livros são gravados na hora; Personalizar, metas e listas
 
 Cada etapa termina com algo que dá para conferir.
 
-1. **Projeto no Firebase** (dono do projeto): seguir a lista abaixo.
+1. **Projeto no Firebase** (dono do projeto): criado, com o banco e a entrada com Google respondendo. Configuração em `src/dados/configuracao.js`. Falta publicar o site de teste.
    *Pronto quando:* o site de teste abre no endereço novo.
 2. **Banco e regras** (pronta, falta publicar no projeto): `firestore.rules`, `firestore.indexes.json` e `testes/regras.test.js`.
    *Pronto quando:* os testes provam que uma pessoa não lê nem grava os dados de outra, que o administrador não lê livros e que suspensos e não cadastrados não entram.
@@ -112,7 +112,7 @@ npm run testar:regras
 
 Os nomes no painel podem mudar um pouco.
 
-1. Em https://console.firebase.google.com, criar um projeto. O Google Analytics não é necessário. O identificador do projeto vira o endereço do site e não muda depois.
+1. Em https://console.firebase.google.com, criar um projeto. O Google Analytics não é necessário. O identificador do projeto não muda depois.
 2. **Authentication:** ativar o provedor **Google**.
 3. **Firestore:** criar o banco na edição Standard, em `southamerica-east1`, no **modo de produção**, que começa fechado.
 4. **Configurações do projeto > Seus apps:** registrar um app da Web e copiar a configuração (`firebaseConfig`). Ela é pública e pode ir para o repositório.
