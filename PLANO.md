@@ -1,0 +1,130 @@
+# Planner Literário: plano do projeto
+
+Site pessoal para registrar e acompanhar livros lidos, inspirado na planilha "PLANNER LITERÁRIO". Roda no GitHub Pages, sem servidor.
+
+## Da planilha para o sistema
+
+| Planilha | Sistema |
+|---|---|
+| Uma tabela por mês | Estante com seletor de meses |
+| Total do mês | Cabeçalho do mês, calculado |
+| Livro, Autor, Data de Início, Data de Término, Gênero, Formato, Nota | Os mesmos campos, mais a capa (opcional) |
+| Mascote ao lado da tabela | Mascote no topo, trocável em Personalizar |
+
+## Telas
+
+| Tela | Endereço | O que mostra |
+|---|---|---|
+| Início | `#/painel` | Página montada com blocos escolhidos por quem usa |
+| Estante | `#/estante` | Livros do ano todo (abre assim) ou de um mês, em grade ou tabela; setas e um menu único trocam mês e ano. Busca por título ou autor em todos os anos |
+| Estatísticas | `#/estatisticas` | Um ano ou todos: ritmo ou livros por ano, notas, formatos, autores e favoritos |
+| Personalizar | `#/personalizar` | Quatro seções: Página inicial, Mascote e citações, Aparência, Metas e listas |
+| Entrar | `#/entrar` | Usuário e senha; primeiro acesso pelo convite |
+| Administração | `#/admin` | Visão geral, Usuários, Atividade e Dados; só para administradores |
+| Novo livro / Editar | janela sobre a tela atual | Formulário do livro; "Estou lendo" esconde término e nota, "Já li" mostra |
+
+## Página inicial em blocos
+
+Inspirada na ideia do KOReader: cada pessoa escolhe o que aparece.
+
+- **Blocos:** relógio, mascote, citação, lendo agora, meta do ano, resumo do ano, livros por mês, por gênero, calendário, últimos lidos, favoritos e todos os anos.
+- **Editar página:** mostrar, ocultar, arrastar (ou usar as setas) para mudar a ordem e escolher largura meia ou inteira. No celular, todos ocupam a largura inteira.
+- **Modelos prontos:** Completo, Leitor, Aconchego e Números. Aplicar um modelo substitui a arrumação atual.
+- **Terminei:** no bloco Lendo agora, registra término e nota sem abrir o formulário completo.
+- **Mascote:** galeria com imagens próprias; a fala é automática ou escrita pela pessoa.
+- **Citações:** coleção própria; uma por dia, com botão para trocar.
+- **Calendário:** marca os dias entre o início e o término de cada livro, não os dias em que a leitura de fato aconteceu.
+
+## Princípios de layout
+
+- O conteúdo aparece antes dos controles: cada tela tem um título, uma linha de resumo e poucos controles à direita.
+- A cor de destaque fica para ações, seleção e gráficos; os fundos são neutros.
+- Cada ação tem um lugar só: "Novo livro" fica no topo, e a tela vazia repete o convite.
+- Livro sem imagem ganha uma capa com a inicial do título; gênero, formato e datas ficam na tabela e no formulário.
+- No celular, a navegação fica embaixo, com ícones, e a tabela vira lista.
+
+## Regras
+
+- O planner é permanente: guarda os livros de todos os anos no mesmo lugar. O ano é um filtro de navegação e abre no ano atual.
+- Cada ano tem a própria meta. Sem meta definida, vale a do ano anterior mais próximo; se não houver nenhuma, a página inicial mostra só o total. Um ano pode ser marcado como “Sem meta” (guardado em `semMeta`, na aba `Config`): ele não herda meta de outro ano.
+- O livro conta no mês e no ano da **data de término**.
+- Sem data de término, ele está em leitura: aparece no mês em que começou, com a etiqueta "Lendo", e não entra nos totais.
+- Nota de 0,5 a 5, com meia estrela, opcional. Livro sem nota não entra na média.
+- Gênero e formato são opcionais: a planilha original só passou a prevê-los em 2027.
+- Cada mês tem uma cor, que começa com a da planilha original e pode ser trocada em Personalizar.
+- Todos os totais são calculados a partir dos livros; nada é digitado à mão.
+
+## Dados de um livro
+
+`id`, `titulo`, `autor`, `inicio` (AAAA-MM-DD), `termino` (AAAA-MM-DD ou vazio), `genero`, `formato`, `nota` (0,5 a 5, de meia em meia, ou vazio), `favorito`, `capa` (imagem ou vazio)
+
+## Tecnologia
+
+HTML, CSS e JavaScript puros, sem etapa de build: o que está na pasta é o que vai para o ar. A navegação usa `#/` porque o GitHub Pages não redireciona rotas para o `index.html`.
+
+## Onde os livros ficam guardados
+
+**Decidido:** em uma planilha no Google Drive, para acessar de vários aparelhos.
+
+**Ligação escolhida:** Google Apps Script, um pequeno script dentro da própria planilha que lê e grava os livros a pedido do site.
+
+- Planilha no formato Google Planilhas (um `.xlsx` no Drive precisa ser convertido).
+- Aba `Livros`, com uma linha por livro, de todos os anos, e as colunas de "Dados de um livro". O mês é calculado pela data, sem uma aba por mês.
+- Aba `Citacoes`, com texto e fonte.
+- Aba `Metas`, com ano e quantidade de livros.
+- Aba `Config`, com as escolhas de Personalizar e a arrumação da página inicial, iguais em todos os aparelhos.
+- Aba `Listas`, com as opções de gênero e formato. Aba `Ajustes`, com o que foi corrigido na transferência; o site não usa.
+- Os livros reais nunca vão para o repositório: o site só os recebe depois de entrar em uma conta.
+- O script exige entrar com usuário e senha. O acesso fica no navegador de cada aparelho e **nunca entra no repositório**, que pode ser público.
+- Capas e mascote são reduzidos antes de salvar, porque uma célula aceita até 50 mil caracteres.
+- O navegador guarda uma cópia para abrir rápido e consultar sem internet. O que for mudado sem conexão espera no aparelho e vai para a planilha quando a conexão voltar.
+- Nada é salvo sozinho. Livros são gravados pelo botão da própria janela (Salvar livro, Concluir, Excluir); Personalizar, metas, listas e página inicial esperam em uma barra com Salvar e Descartar. Fechar o site sem salvar perde essas alterações, e o navegador avisa antes.
+- Livro excluído no site vai para a aba `Excluídos` da planilha.
+- Se o mesmo livro for mudado em dois aparelhos, vale a última gravação.
+
+**Alternativa:** API do Google Planilhas com login do Google. O acesso é mais protegido, mas exige um projeto no Google Cloud e renovar a autorização com frequência (ela dura cerca de 1 hora).
+
+## Usuários e administração
+
+Entrada e conta em `js/conta.js`, administração em `js/admin.js`, permissões em `planilha/Codigo.gs`.
+
+**Papéis**
+
+- **Leitor:** tem o próprio planner (livros, metas, citações, cores, mascote) e não vê o dos outros.
+- **Administrador:** cria, suspende e exclui usuários, gera convites, vê números, atividade e cópias de segurança. Não vê títulos de livros nem senhas.
+- Usuários iniciais: `emilia` (leitor), dona dos 331 livros atuais, e `admin` (administrador), conta separada.
+
+**Onde ficam os dados:** na mesma planilha, com abas separadas por usuário. Assim o script continua sem acesso ao resto do Drive.
+
+| Aba | Conteúdo |
+|---|---|
+| `Livros`, `Metas`, `Citacoes`, `Listas`, `Config` | Dados da emilia, nas mesmas abas de hoje; nada é movido |
+| `Livros.julia`, `Metas.julia`… | Criadas pelo script para cada novo usuário |
+| `Usuarios` | Nome, papel, situação e último acesso |
+| `Atividade` | Quem fez o quê e quando, por 90 dias |
+| `Cópia AAAA-MM-DD Livros…` | Ocultas; livros de cada leitor, uma vez por semana, as duas mais recentes |
+| `Removido … ` | Ocultas; abas de quem foi excluído |
+
+**Entrada**
+
+- O administrador cria o usuário e recebe um link de convite, que vale uma vez, por 7 dias. A própria pessoa cria a senha.
+- A senha é transformada no navegador (PBKDF2) antes de sair; o script guarda só um resumo dela, fora da planilha.
+- Cada aparelho recebe um acesso próprio, que pode ser cancelado sem afetar os outros.
+- Cinco senhas erradas bloqueiam novas tentativas por 15 minutos.
+- O script confere o usuário e o papel em cada pedido; esconder a tela no site não é proteção.
+
+**Limites**
+
+- Quem é dono da conta do Google, ou recebe acesso à planilha, vê os dados de todos os usuários.
+- O Apps Script atende bem poucas pessoas (família, amigos), não um serviço aberto ao público.
+
+**Passagem para o novo formato:** está em `planilha/CONECTAR.md`, na parte Atualizar.
+
+## Etapas
+
+1. **Telas** (pronta): navegáveis, com dados de exemplo em memória.
+2. **Dados**: script (`planilha/Codigo.gs`) e ligação do site prontos. Instalado na conta do Google em 21/12/2026, seguindo `planilha/CONECTAR.md`.
+3. **Planilha atual** (pronta): 331 livros de 2020 a 2026 passados para `Planner Literário - nova.xlsx`, com as correções listadas na aba `Ajustes`. Já está no Google Drive.
+4. **Usuários e administração**: prontos e em uso desde 21/12/2026, com as contas `emilia` e `admin`.
+5. **Publicação**: repositório e GitHub Pages.
+6. **Depois, se fizer falta**: busca automática de capas, lista "quero ler".
