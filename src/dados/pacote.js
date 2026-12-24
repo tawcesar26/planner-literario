@@ -1,16 +1,15 @@
 // Prepara livros vindos de fora (planilha ou cópia exportada) para o formato do banco, grava e confere.
 import { collection, doc, getDocsFromServer, serverTimestamp, setDoc, Timestamp, writeBatch } from 'firebase/firestore';
 import { CANTOS, CORES, corValida, FONTES, TEMAS } from '../aparencia.js';
-import { BLOCOS } from '../blocos.js';
 import { reduzir } from '../formulario.js';
 import { Banco } from './banco.js';
 import { opcionais } from '../util.js';
 import { capaEnviada, idDaCapa } from './capas.js';
+import { anosSemMeta, anosValidos, citacoes, homeValida, mesesValidos, opcoes, texto } from './conferencia.js';
 import { auth, db } from './firebase.js';
 import { casarCapas } from './so-capas.js';
 
 const DATA = /^[12]\d{3}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/, IMAGEM = /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/;
-const texto = (v, max) => String(v ?? '').trim().slice(0, max);
 const resumir = async (t) => [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(t)))].slice(0, 16).map((x) => x.toString(16).padStart(2, '0')).join('');
 // Imagem em outro formato ou grande demais é refeita; se não abrir, fica de fora.
 const imagem = async (v, transparente) => {
@@ -51,9 +50,6 @@ async function prepararLivros(origem, capas = {}, comQuero = false) {
   }
   return p;
 }
-const opcoes = (lista, padrao) => { const l = [...new Set(lista.map((x) => texto(x, 100)).filter(Boolean))].slice(0, 200); return l.length ? l : padrao; };
-const citacoes = (lista) => ({ itens: lista.map((c) => ({ texto: texto(c.texto, 2000), fonte: texto(c.fonte, 500) })).filter((c) => c.texto).slice(0, 1000) });
-const anosValidos = (metas) => Object.fromEntries(Object.entries(metas).map(([a, n]) => [a, Math.round(Number(n))]).filter(([a, n]) => /^\d{4}$/.test(a) && n > 0));
 
 /** O que veio da planilha: configurações em texto, do jeito que o script guarda. */
 export async function daPlanilha(d) {
@@ -61,19 +57,19 @@ export async function daPlanilha(d) {
   const propria = await imagem(g.mascoteImagem, true), cores = String(g.coresMeses ?? '').split(','), anos = anosValidos(d.metas);
   let home = padrao.aparencia.home;
   try {
-    const h = JSON.parse(g.home), vistos = new Set();
+    const h = JSON.parse(g.home);
     // Páginas arrumadas antes de o card com o nome existir passam a mostrá-lo; quem o ocultou tem a marca 'oculta'.
     if (!h.some(([b]) => b === 'pessoa')) h.unshift(['pessoa', 'inteira']);
-    home = h.filter(([b, w]) => Object.hasOwn(BLOCOS, b) && ['meia', 'inteira'].includes(w) && !vistos.has(b) && vistos.add(b)).map(([bloco, largura]) => ({ bloco, largura }));
+    home = homeValida(h.map(([bloco, largura]) => ({ bloco, largura })));
   } catch { /* nunca arrumou a página */ }
   p.ajustes = {
     aparencia: {
       nome: texto(g.nome, 40) || padrao.aparencia.nome, mascote: ['Gato', 'Coruja', 'Fantasma'].includes(g.mascote) || (g.mascote === 'Meu mascote' && propria) ? g.mascote : 'Leitora', // a inicial do site antigo
       mascoteImagem: propria, fala: texto(g.fala, 90), tema: tem(TEMAS, g.tema, 'tema'), fonte: tem(FONTES, g.fonte, 'fonte'), cantos: tem(CANTOS, g.cantos, 'cantos'),
       cores: Object.fromEntries(String(g.cores ?? '').split(',').map((x) => x.trim().split(':')).filter(([k, v]) => Object.hasOwn(CORES, k) && corValida(v))),
-      coresMeses: cores.length === 12 ? cores.map((c) => (corValida(c) ? c : '')) : padrao.aparencia.coresMeses, home,
+      coresMeses: mesesValidos(cores, padrao.aparencia.coresMeses), home,
     },
-    metas: { anos, semMeta: [...new Set(String(g.semMeta ?? '').split(',').map(Number))].filter((a) => a > 999 && a < 10000 && !anos[a]).sort() },
+    metas: { anos, semMeta: anosSemMeta(String(g.semMeta ?? '').split(','), anos) },
     listas: { generos: opcoes(d.listas.generos, padrao.listas.generos), formatos: opcoes(d.listas.formatos, padrao.listas.formatos) },
     citacoes: citacoes(d.citacoes),
   };
@@ -83,6 +79,7 @@ export async function daPlanilha(d) {
 export async function daCopia(t) {
   let d; try { d = JSON.parse(t); } catch { d = null; }
   if (d?.site !== 'Bookie' || d.versao !== 1 || !Array.isArray(d.livros)) throw new Error('Este arquivo não é uma cópia do Bookie.');
+  d.livros = d.livros.filter((l) => l && typeof l === 'object');
   if (d.soCapas) {
     const c = casarCapas([...Banco.guardados().values()].filter((l) => !l.excluidoEm), d.livros), vazia = (x) => !x.livro.capa, nova = (x) => x.livro.capa !== x.capa;
     const p = { completar: true, livros: new Map(), capas: {}, fora: [], ajustes: null, soCapas: { vazias: c.certas.filter(vazia), trocas: c.certas.filter((x) => !vazia(x) && nova(x)), parecidas: c.parecidas.filter(vazia), sem: c.sem.filter((l) => !l.capa) } };
@@ -105,8 +102,17 @@ export async function daCopia(t) {
   const padrao = Banco.padrao(), a = d.ajustes;
   if (a) {
     const doTipo = (parte) => Object.fromEntries(Object.entries(padrao[parte]).map(([k, v]) => [k, typeof a[parte]?.[k] === typeof v && Array.isArray(a[parte][k]) === Array.isArray(v) ? a[parte][k] : v]));
-    p.ajustes = { aparencia: doTipo('aparencia'), metas: doTipo('metas'), listas: doTipo('listas'), citacoes: citacoes(doTipo('citacoes').itens) };
-    p.ajustes.aparencia.mascoteImagem = await imagem(p.ajustes.aparencia.mascoteImagem, true);
+    const v = doTipo('aparencia'), m = doTipo('metas'), l = doTipo('listas'), anos = anosValidos(m.anos);
+    p.ajustes = {
+      aparencia: {
+        nome: texto(v.nome, 40) || padrao.aparencia.nome, mascote: texto(v.mascote, 40), mascoteImagem: await imagem(v.mascoteImagem, true), fala: texto(v.fala, 90),
+        tema: texto(v.tema, 30), fonte: texto(v.fonte, 30), cantos: texto(v.cantos, 30), cores: Object.fromEntries(Object.entries(v.cores).filter(([k, c]) => Object.hasOwn(CORES, k) && corValida(c))),
+        coresMeses: mesesValidos(v.coresMeses, padrao.aparencia.coresMeses), home: homeValida(v.home),
+      },
+      metas: { anos, semMeta: anosSemMeta(m.semMeta, anos) },
+      listas: { generos: opcoes(l.generos, padrao.listas.generos), formatos: opcoes(l.formatos, padrao.listas.formatos) },
+      citacoes: citacoes(doTipo('citacoes').itens),
+    };
   }
   return p;
 }

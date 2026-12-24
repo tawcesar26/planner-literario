@@ -11,7 +11,7 @@ import { $, hora, tela } from './util.js';
 addEventListener('hashchange', (e) => {
   guardarAnotacao();
   // Abrir um livro e voltar devolve a pessoa ao mesmo ponto, com a mesma busca.
-  const v = ui.volta, noLivro = location.hash.startsWith('#/livro/'), voltou = v && e.oldURL.includes('#/livro/') && location.hash === v.hash;
+  const v = ui.volta, noLivro = location.hash.startsWith('#/livro/'), voltou = v && e.oldURL.includes('#/livro/') && (location.hash || '#/painel') === v.hash;
   if (!noLivro && !voltou) ui.busca = '';
   Importar.recomecar(); desenhar(); scrollTo(0, voltou ? v.y : 0);
   ((voltou && [...tela.querySelectorAll('[data-acao="livro"]')].find((x) => x.dataset.id === v.id)) || tela).focus({ preventScroll: true });

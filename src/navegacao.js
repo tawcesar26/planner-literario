@@ -50,7 +50,8 @@ export function desenhar() {
   // A aba aberta fica sempre inteira à vista, mesmo quando as abas não cabem na tela.
   const abas = $('.abas'), aba = abas?.querySelector('[aria-pressed="true"]');
   if (aba) { const r = aba.getBoundingClientRect(), q = abas.getBoundingClientRect(); if (r.right > q.right - 32 || r.left < q.left + 32) abas.scrollLeft += r.left - q.left - (q.width - r.width) / 2; }
-  if (foco?.acao) [...tela.querySelectorAll('[data-acao]')].find((e) => e.dataset.acao === foco.acao && e.dataset.id === foco.id)?.focus({ preventScroll: true });
+  // Botões de listas ou pessoas diferentes repetem a ação e o id: só vale o que for igual em tudo.
+  if (foco?.acao) [...tela.querySelectorAll('[data-acao]')].find((e) => ['acao', 'id', 'faz', 'campo'].every((k) => e.dataset[k] === foco[k]))?.focus({ preventScroll: true });
 }
 // Novidades de outro aparelho não podem apagar o que a pessoa está digitando ou arrastando: a tela espera ela terminar.
 const ocupada = () => ui.escolhendo || !!tela.querySelector('.arrastando') || (tela.contains(document.activeElement) && document.activeElement.matches('textarea, input:not([type="checkbox"])')) || [...tela.querySelectorAll('form [name]')].some((e) => e.value);

@@ -10,7 +10,8 @@ import { $, anoDe, avisar, dataComAno, dias, esc, guardarLeitura, hojeISO, inter
 const achar = (id) => estado.livros.find((l) => l.id === id);
 export const livroAberto = () => achar(location.hash.split('/')[2]);
 export const abrirLivro = (id) => { ui.volta = { hash: location.hash || '#/painel', y: scrollY, id }; location.hash = `#/livro/${id}`; };
-export const voltar = () => { location.hash = ui.volta?.hash || '#/estante'; };
+// Volta de verdade no histórico: com um endereço novo, o gesto de voltar do celular abriria o livro outra vez.
+export const voltar = () => { if (ui.volta?.id === location.hash.split('/')[2]) history.back(); else location.replace('#/estante'); };
 
 const dado = (rotulo, valor) => (valor ? `<div><dt>${rotulo}</dt><dd>${valor}</dd></div>` : '');
 const paginas = (n) => plural(n.toLocaleString('pt-BR'), 'página', 'páginas');

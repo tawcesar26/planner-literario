@@ -326,6 +326,8 @@ tbody td { border-top:1px solid var(--borda); }
 .outros small { font-weight:400; }
 .outros li { display:flex; align-items:center; justify-content:space-between; gap:12px; padding-top:12px; margin-top:12px; border-top:1px solid var(--borda); }
 .outros li:first-child { margin-top:0; }
+/* Só aparece quando o bloco é estreito demais para a lista das outras leituras. */
+.mais-lendo { display:none; }
 .atual.sem { flex-direction:column; align-items:center; justify-content:center; text-align:center; min-height:200px; }
 .metas { display:grid; align-content:start; gap:14px; }
 .metas h2 { margin:0; }
@@ -777,11 +779,13 @@ dialog:has(.janela-pe.fixo) { scroll-padding-bottom:110px; }
   .atual strong { font-size:14px; }
   .sobre-livro { display:contents; font-size:12px; }
   .sobre-livro .sobre { font-size:12px; }
-  .sobre-livro > :is(span:not(.sobre), small:first-of-type), .sobre-livro .linha .botao, .outros { display:none; }
+  .sobre-livro > :is(span:not(.sobre), small:first-of-type), .outros { display:none; }
   .sobre-livro > :is(small, .leitura, .linha) { grid-column:1/-1; }
   .sobre-livro > small { margin:10px 0 2px; }
-  .sobre-livro .linha { margin-top:6px; }
-  .sobre-livro .linha .ligacao { width:100%; min-height:40px; justify-content:center; text-align:center; border-radius:99px; background:var(--faixa); }
+  .sobre-livro .linha { gap:4px; margin-top:6px; }
+  .sobre-livro .linha :is(.botao, .ligacao) { flex:1 1 auto; min-height:40px; padding:0 4px; font-size:12px; text-align:center; }
+  .lendo { gap:4px; }
+  .mais-lendo { display:block; min-height:32px; font-size:13px; text-align:center; }
   .atual.sem .botao { padding-inline:10px; }
   .atual.sem strong { font-size:15px; }
   .metas { gap:10px; }

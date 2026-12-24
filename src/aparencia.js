@@ -13,7 +13,7 @@ export const CORES = {
   tinta: ['Texto', 'Títulos e textos'], suave: ['Texto de apoio', 'Datas e legendas'],
   borda: ['Linhas', 'Divisões e contornos'], apoio: ['Etiquetas', 'Gêneros e formatos'],
 };
-export const corValida = (x) => /^#[0-9a-f]{6}$/i.test(x);
+export const corValida = (x) => typeof x === 'string' && /^#[0-9a-f]{6}$/i.test(x);
 const contraste = (a, b) => {
   const luz = (h) => [1, 3, 5].reduce((s, i, n) => { const v = parseInt(h.slice(i, i + 2), 16) / 255; return s + [0.2126, 0.7152, 0.0722][n] * (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4); }, 0.05);
   const x = luz(a), y = luz(b); return Math.max(x, y) / Math.min(x, y);

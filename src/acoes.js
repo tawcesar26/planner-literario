@@ -41,6 +41,7 @@ const ACOES = {
   achar, usarAchado: (d) => usarAchado(ui.achados[d.id]),
   novo: (d) => abrir(null, d.id), editar: (d) => abrir(d.id), livro: (d) => abrirLivro(d.id), voltar, andar: (d) => passo(Number(d.id)), medir: (d) => medir(d.id), buscarTotal: (_, b) => buscarTotal(b), favoritar: (d) => favoritar(d.id), reler: (d) => reler(d.id), voltarLeitura: (d) => voltarLeitura(Number(d.id)), apagarLeitura: (d) => apagarLeitura(Number(d.id)), fechar: () => { fechar(); fim.close(); escolha.close(); }, terminei: (d) => terminar(d.id), comecar: (d) => { comecar(d.id); tela.focus({ preventScroll: true }); },
   escolherPlano: (d) => escolher(Number(d.id)),
+  verLendo: () => { ui.busca = ''; ui.filtros = semFiltros(); ui.aba = 'lendo'; location.hash = '#/estante'; },
   verQuero: () => { ui.busca = ''; ui.filtros = semFiltros(); ui.aba = 'quero'; location.hash = '#/estante'; },
   excluir: () => { if (confirm('Excluir este livro?')) { estado.livros = estado.livros.filter((l) => l.id !== ui.editando); Banco.excluirLivro(ui.editando); janela.close(); if (rota() === 'livro') voltar(); else desenhar(); avisar('Livro excluído. Dá para recuperar em Conta.'); } },
   mes: (d) => { ui.mes = Number(d.id); desenhar(); tela.querySelector('summary')?.focus(); },
@@ -81,7 +82,11 @@ const ACOES = {
   ocultar: (d) => { estado.config.home = estado.config.home.filter(([b]) => b !== d.id); desenhar(); },
   largura: (d) => { const b = estado.config.home.find(([x]) => x === d.id); b[1] = b[1] === 'meia' ? 'inteira' : 'meia'; desenhar(); },
   subir: (d) => mover(d.id, -1), descer: (d) => mover(d.id, 1),
-  remover: (d) => { estado.config[d.campo].splice(Number(d.id), 1); desenhar(); },
+  remover: (d) => {
+    estado.config[d.campo].splice(Number(d.id), 1); desenhar();
+    // Sem o próximo da mesma lista, o foco vai para o último dela.
+    if (!tela.contains(document.activeElement)) ([...tela.querySelectorAll(`[data-acao="remover"][data-campo="${d.campo}"]:enabled`)].at(-1) || tela).focus({ preventScroll: true });
+  },
 };
 const fecharPeriodo = () => { const d = tela.querySelector('.periodo details[open]'); if (d) d.open = false; return d; };
 const fecharConta = () => { const d = $('#menu-conta[open]'); if (d) d.open = false; return d; };

@@ -2,11 +2,11 @@
 import { GoogleAuthProvider, onAuthStateChanged, signInWithPopup, signOut } from 'firebase/auth';
 import { collection, doc, getDocsFromServer, onSnapshot, serverTimestamp, setDoc, updateDoc, writeBatch } from 'firebase/firestore';
 import { CANTOS, CORES, corValida, FONTES, TEMAS } from '../aparencia.js';
-import { BLOCOS } from '../blocos.js';
 import { metaMaior, numeros } from '../calculos.js';
 import { desenhar, redesenhar } from '../navegacao.js';
 import { $, avisar, opcionais } from '../util.js';
 import { capaEnviada, guardarCapa, idDaCapa, refDaCapa } from './capas.js';
+import { anosSemMeta, anosValidos, citacoes as citacoesValidas, homeValida, mesesValidos, opcoes } from './conferencia.js';
 import { estado } from './estado.js';
 import { auth, db } from './firebase.js';
 
@@ -39,21 +39,21 @@ export const Banco = (() => {
       citacoes: { itens: estado.citacoes.map(({ texto, fonte }) => ({ texto, fonte })) },
     };
   }
-  // Uma versão futura pode gravar temas ou blocos que esta não conhece: esses ficam de fora.
+  // Uma versão futura pode gravar temas ou blocos que esta não conhece: esses ficam de fora. Um item estragado também, para não impedir o site de abrir.
   function aplicar(p) {
-    const { aparencia: a, metas, listas, citacoes } = structuredClone(p), c = estado.config, vistos = new Set();
+    const { aparencia: a, metas, listas, citacoes } = structuredClone(p), c = estado.config;
     c.nome = a.nome || PADRAO.aparencia.nome; c.fala = a.fala;
     c.tema = Object.hasOwn(TEMAS, a.tema) ? a.tema : PADRAO.aparencia.tema;
     c.fonte = Object.hasOwn(FONTES, a.fonte) ? a.fonte : PADRAO.aparencia.fonte;
     c.cantos = Object.hasOwn(CANTOS, a.cantos) ? a.cantos : PADRAO.aparencia.cantos;
     c.cores = Object.fromEntries(Object.entries(a.cores).filter(([k, v]) => Object.hasOwn(CORES, k) && corValida(v)));
-    c.coresMeses = a.coresMeses.map((x) => (corValida(x) ? x : ''));
-    c.home = a.home.filter(({ bloco, largura }) => Object.hasOwn(BLOCOS, bloco) && ['meia', 'inteira'].includes(largura) && !vistos.has(bloco) && vistos.add(bloco)).map(({ bloco, largura }) => [bloco, largura]);
+    c.coresMeses = mesesValidos(a.coresMeses, PADRAO.aparencia.coresMeses);
+    c.home = homeValida(a.home).map(({ bloco, largura }) => [bloco, largura]);
     c.mascotes = c.mascotes.filter((m) => m[0] !== 'Meu mascote');
     if (a.mascoteImagem) c.mascotes.push(['Meu mascote', a.mascoteImagem]);
     c.mascote = (c.mascotes.find((m) => m[0] === a.mascote) || c.mascotes[0])[1];
-    c.metas = metas.anos; c.semMeta = metas.semMeta.filter((x) => !c.metas[x]);
-    c.generos = listas.generos; c.formatos = listas.formatos; estado.citacoes = citacoes.itens;
+    c.metas = anosValidos(metas.anos); c.semMeta = anosSemMeta(metas.semMeta, c.metas);
+    c.generos = opcoes(listas.generos, PADRAO.listas.generos); c.formatos = opcoes(listas.formatos, PADRAO.listas.formatos); estado.citacoes = citacoesValidas(citacoes.itens).itens;
   }
   const juntar = (base, mudancas) => Object.fromEntries(Object.keys(base).map((k) => [k, { ...base[k], ...mudancas?.[k] }]));
   /** Só os campos mudados e não salvos, para um aparelho não desfazer o que outro fez; null se não houver. */
