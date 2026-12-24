@@ -13,4 +13,6 @@ export function homeValida(lista) {
   const vistos = new Set();
   return lista.filter((b) => b && Object.hasOwn(BLOCOS, b.bloco) && ['meia', 'inteira'].includes(b.largura) && !vistos.has(b.bloco) && vistos.add(b.bloco)).map(({ bloco, largura }) => ({ bloco, largura }));
 }
+/** As cores de Personalizadas, guardadas junto das cores trocadas à mão; null se a pessoa ainda não tem. */
+export const mesesProprios = (cores) => (Array.isArray(cores?.meses) ? mesesValidos(cores.meses, null) : null);
 export const mesesValidos = (cores, padrao) => (cores.length === 12 ? cores.map((c) => (corValida(c) ? c : '')) : padrao);

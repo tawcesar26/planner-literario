@@ -1,5 +1,5 @@
 // Personalizar: página inicial, mascote e citações, aparência.
-import { avisoCores, CANTOS, corAtual, CORES, CORES_MESES, FONTES, TEMAS } from '../aparencia.js';
+import { avisoCores, BASES_MESES, CANTOS, conjuntoMeses, corAtual, corMes, CORES, CORES_MESES, FONTES, TEMAS } from '../aparencia.js';
 import { modelos } from '../blocos.js';
 import { estado, ui } from '../dados/estado.js';
 import { cabeca, segmentos, vazio } from '../pecas.js';
@@ -9,7 +9,7 @@ import { esc, MESES } from '../util.js';
 const lista = (campo, titulo, novo) => { const c = estado.config; return `<div class="cartao"><h2>${titulo}</h2><div class="linha">${c[campo].map((g, i) => `<span class="etiqueta grande">${esc(g)}<button type="button" data-acao="remover" data-campo="${campo}" data-id="${i}" aria-label="Remover ${esc(g)}" ${c[campo].length === 1 ? 'disabled' : ''}>×</button></span>`).join('')}</div>
     <form class="somar" data-campo="${campo}"><input name="valor" aria-label="${novo}" placeholder="${novo}" autocomplete="off"><button class="botao claro">Adicionar</button></form></div>`; };
 export function personalizar() {
-  const c = estado.config;
+  const c = estado.config, proprias = conjuntoMeses() === 'proprias';
   const SECOES = {
     inicio: ['Página inicial', () => `<section class="cartao"><h2>Escolha um modelo</h2>${modelos()}</section>
       <section class="cartao convite"><div><h2>Do seu jeito</h2><p class="suave">Mostre, oculte e mude a ordem dos blocos vendo o resultado na hora.</p></div><button class="botao" type="button" data-acao="irEditar">Editar página</button></section>
@@ -25,8 +25,10 @@ export function personalizar() {
         <p class="dica">Troque só as que quiser. Escolher um tema pronto substitui todas.</p>
         <div class="cores-livres">${Object.entries(CORES).map(([k, [n, onde]]) => `<label><input type="color" data-cor="${k}" value="${corAtual(k)}"><span>${n}<small>${onde}</small></span></label>`).join('')}</div>
         <p class="dica alerta-cores" id="aviso-cores" role="status">${avisoCores()}</p></section>
-      <section class="cartao"><h2>Cores dos meses</h2>${segmentos('coresMeses', 'Conjunto de cores', Object.entries(CORES_MESES).map(([k, [n]]) => [k, n]), Object.keys(CORES_MESES).find((k) => String(CORES_MESES[k][1]) === String(c.coresMeses)))}
-        <div class="cores-meses">${MESES.map((m, i) => `<label>${m}<input type="color" data-mes="${i}" value="${c.coresMeses[i] || getComputedStyle(document.documentElement).getPropertyValue('--cor').trim()}"></label>`).join('')}</div></section>
+      <section class="cartao"><h2>Cores dos meses</h2><div class="conjuntos">${segmentos('coresMeses', 'Conjunto de cores', [...Object.entries(CORES_MESES).map(([k, [n]]) => [k, n]), ['proprias', 'Personalizadas']], conjuntoMeses())}</div>
+        ${proprias ? `<div class="bases" role="group" aria-label="Começar a partir de"><span>Começar a partir de</span><div>${BASES_MESES.map((k) => `<button class="botao claro" type="button" data-acao="baseMeses" data-id="${k}"><i aria-hidden="true">${CORES_MESES[k][1].slice(0, 4).map((x) => `<b style="background:${x}"></b>`).join('')}</i>${CORES_MESES[k][0]}</button>`).join('')}</div></div>` : ''}
+        <p class="dica">${proprias ? 'Escolher uma base troca os 12 meses. Depois, toque em um mês para mudar só a cor dele.' : 'Este conjunto é fixo. Para escolher suas cores, use Personalizadas.'}</p>
+        <div class="cores-meses">${MESES.map((m, i) => (proprias ? `<label>${m}<input type="color" data-mes="${i}" value="${c.coresMeses[i] || corAtual('cor')}"></label>` : `<div>${m}<i style="${corMes(i)}"></i></div>`)).join('')}</div></section>
       <section class="dois"><div class="cartao"><h2>Letra dos títulos</h2>${segmentos('fonte', 'Letra dos títulos', Object.entries(FONTES), c.fonte)}</div>
         <div class="cartao"><h2>Cantos</h2>${segmentos('cantos', 'Cantos', Object.entries(CANTOS), c.cantos)}</div></section>`],
   };

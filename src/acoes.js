@@ -1,5 +1,5 @@
 // O que acontece ao tocar, digitar e enviar. Cada data-acao da página é uma função de ACOES.
-import { aplicarCores, avisoCores, CORES_MESES } from './aparencia.js';
+import { aplicarCores, avisoCores, basearMeses, pintarMes, usarMeses } from './aparencia.js';
 import { dizer, emAto, vidaPropria } from './pompom.js';
 import { ehPompom, falaAtual, outraFala } from './falas.js';
 import { passadosEmBranco } from './calculos.js';
@@ -60,7 +60,8 @@ const ACOES = {
   secao: (d) => { ui.secao = d.id; desenhar(); scrollTo(0, 0); },
   modo: (d) => { ui.modo = d.id; guardarVisao(); desenhar(); },
   tamanho: (d) => { ui.tamanho = d.id; guardarVisao(); desenhar(); },
-  coresMeses: (d) => { estado.config.coresMeses = [...CORES_MESES[d.id][1]]; desenhar(); },
+  coresMeses: (d) => { usarMeses(d.id); desenhar(); },
+  baseMeses: (d) => { basearMeses(d.id); desenhar(); },
   tema: (d) => { estado.config.tema = d.id; estado.config.cores = {}; desenhar(); },
   limparCores: () => { estado.config.cores = {}; desenhar(); focar(tela.querySelector('[data-cor]')); },
   fonte: (d) => { estado.config.fonte = d.id; desenhar(); },
@@ -120,7 +121,7 @@ tela.addEventListener('change', (e) => {
   }
   const f = e.target.dataset.filtro;
   if (f) { if (f === 'ordem') ui.ordem = e.target.value; else ui.filtros[f] = e.target.value; desenhar(); return focar(tela.querySelector(`[data-filtro="${f}"]`)); }
-  if (e.target.dataset.mes) { estado.config.coresMeses[e.target.dataset.mes] = e.target.value; return desenhar(); }
+  if (e.target.dataset.mes) { pintarMes(e.target.dataset.mes, e.target.value); return desenhar(); }
   if (e.target.dataset.cor) { const k = e.target.dataset.cor; desenhar(); return focar(tela.querySelector(`[data-cor="${k}"]`)); }
   const anoSem = e.target.dataset.semmeta;
   if (anoSem) {

@@ -2,7 +2,7 @@
 import { estado } from './dados/estado.js';
 
 export const TEMAS = {
-  ameixa: 'Ameixa', lavanda: 'Lavanda', rosa: 'Rosa', cereja: 'Cereja', terracota: 'Terracota', pessego: 'Pêssego',
+  ameixa: 'Ameixa', lavanda: 'Lavanda', rosa: 'Rosa', cereja: 'Cereja', terracota: 'Terracota', pessego: 'Pêssego', vintage: 'Vintage',
   mel: 'Mel', oliva: 'Oliva', salvia: 'Sálvia', menta: 'Menta', oceano: 'Oceano', ceu: 'Céu',
   cafe: 'Café', papel: 'Papel', grafite: 'Grafite', noite: 'Noite', meianoite: 'Meia-noite', floresta: 'Floresta',
 };
@@ -43,6 +43,21 @@ export const CANTOS = { redondos: 'Redondos', retos: 'Retos' };
 export const CORES_MESES = {
   planilha: ['Vivas', [...estado.config.coresMeses]],
   suaves: ['Suaves', ['#a9d6f5', '#f7c1c1', '#e3a2b8', '#b5e3c6', '#dfbdf0', '#c9e3a5', '#f8dc92', '#f5c3e6', '#f3a6a0', '#c0d8f0', '#e0dd9a', '#a5cfb8']],
+  vintage: ['Vintage', ['#e8b5b2', '#d99491', '#cd7778', '#c75b60', '#e58b80', '#d87568', '#bc625f', '#a94e54', '#d6a18d', '#c58b7c', '#a96d70', '#79464f']],
   tema: ['Cor do tema', Array(12).fill('')],
 };
+// Os conjuntos prontos não mudam. As cores da pessoa ficam à parte, para continuarem lá quando ela experimenta um pronto.
+const pronto = (cores) => Object.keys(CORES_MESES).find((k) => String(CORES_MESES[k][1]) === String(cores));
+export const conjuntoMeses = () => { const { coresMeses: c, mesesProprios: p } = estado.config; return (p && String(p) === String(c)) || !pronto(c) ? 'proprias' : pronto(c); };
+export function usarMeses(k) {
+  const c = estado.config;
+  if (k === 'proprias') { c.mesesProprios ??= [...c.coresMeses]; c.coresMeses = [...c.mesesProprios]; return; }
+  // Cópia que ninguém editou não precisa ser guardada; cores editadas antes de existir Personalizadas passam a ser.
+  if (conjuntoMeses() === 'proprias') c.mesesProprios = pronto(c.coresMeses) ? null : [...c.coresMeses];
+  c.coresMeses = [...CORES_MESES[k][1]];
+}
+/** Recomeça Personalizadas pelas cores de um conjunto pronto. */
+export const BASES_MESES = ['planilha', 'suaves', 'vintage'];
+export function basearMeses(k) { const c = estado.config; c.coresMeses = [...CORES_MESES[k][1]]; c.mesesProprios = [...c.coresMeses]; }
+export function pintarMes(i, cor) { const c = estado.config; c.coresMeses[i] = cor; c.mesesProprios = [...c.coresMeses]; }
 export const corMes = (i) => `--mes:${/^#[0-9a-f]{6}$/i.test(estado.config.coresMeses[i]) ? estado.config.coresMeses[i] : 'var(--cor)'}`;

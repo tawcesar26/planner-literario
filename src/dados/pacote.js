@@ -5,7 +5,7 @@ import { reduzir } from '../formulario.js';
 import { Banco } from './banco.js';
 import { opcionais } from '../util.js';
 import { capaEnviada, idDaCapa } from './capas.js';
-import { anosSemMeta, anosValidos, citacoes, homeValida, mesesValidos, opcoes, texto } from './conferencia.js';
+import { anosSemMeta, anosValidos, citacoes, homeValida, mesesProprios, mesesValidos, opcoes, texto } from './conferencia.js';
 import { auth, db } from './firebase.js';
 import { casarCapas } from './so-capas.js';
 
@@ -106,7 +106,7 @@ export async function daCopia(t) {
     p.ajustes = {
       aparencia: {
         nome: texto(v.nome, 40) || padrao.aparencia.nome, mascote: texto(v.mascote, 40), mascoteImagem: await imagem(v.mascoteImagem, true), fala: texto(v.fala, 90),
-        tema: texto(v.tema, 30), fonte: texto(v.fonte, 30), cantos: texto(v.cantos, 30), cores: Object.fromEntries(Object.entries(v.cores).filter(([k, c]) => Object.hasOwn(CORES, k) && corValida(c))),
+        tema: texto(v.tema, 30), fonte: texto(v.fonte, 30), cantos: texto(v.cantos, 30), cores: { ...Object.fromEntries(Object.entries(v.cores).filter(([k, c]) => Object.hasOwn(CORES, k) && corValida(c))), ...(mesesProprios(v.cores) && { meses: mesesProprios(v.cores) }) },
         coresMeses: mesesValidos(v.coresMeses, padrao.aparencia.coresMeses), home: homeValida(v.home),
       },
       metas: { anos, semMeta: anosSemMeta(m.semMeta, anos) },
