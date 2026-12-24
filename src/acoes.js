@@ -13,7 +13,7 @@ import { abrirLivro, anotar, apagarLeitura, buscarTotal, favoritar, guardarAnota
 import { buscar } from './telas/estante.js';
 import { Admin } from './telas/admin.js';
 import { Importar } from './telas/importar.js';
-import { $, avisar, janela, tela } from './util.js';
+import { $, avisar, focar, janela, tela } from './util.js';
 
 function mover(id, passo) {
   const h = estado.config.home, i = h.findIndex(([b]) => b === id);
@@ -61,7 +61,7 @@ const ACOES = {
   tamanho: (d) => { ui.tamanho = d.id; guardarVisao(); desenhar(); },
   coresMeses: (d) => { estado.config.coresMeses = [...CORES_MESES[d.id][1]]; desenhar(); },
   tema: (d) => { estado.config.tema = d.id; estado.config.cores = {}; desenhar(); },
-  limparCores: () => { estado.config.cores = {}; desenhar(); tela.querySelector('[data-cor]').focus({ preventScroll: true }); },
+  limparCores: () => { estado.config.cores = {}; desenhar(); focar(tela.querySelector('[data-cor]')); },
   fonte: (d) => { estado.config.fonte = d.id; desenhar(); },
   cantos: (d) => { estado.config.cantos = d.id; desenhar(); },
   mascote: (d) => { estado.config.mascote = estado.config.mascotes[d.id][1]; desenhar(); },
@@ -116,15 +116,15 @@ tela.addEventListener('change', (e) => {
   if (e.target.dataset.progresso) return mudarProgresso(e.target);
   if (e.target.id === 'arquivo-copia') return Importar.abrirArquivo(e.target.files[0]);
   if (e.target.id === 'novo-mascote') return lerImagem(e.target.files[0], 400, true, (d) => { estado.config.mascotes = [...estado.config.mascotes.filter((m) => m[0] !== 'Meu mascote'), ['Meu mascote', d]]; estado.config.mascote = d; desenhar(); });
-  if ('plano' in e.target.dataset) { ui.anoPlano = Number(e.target.value); desenhar(); tela.querySelector('[data-plano]').focus({ preventScroll: true }); return; }
+  if ('plano' in e.target.dataset) { ui.anoPlano = Number(e.target.value); desenhar(); return focar(tela.querySelector('[data-plano]')); }
   if ('ano' in e.target.dataset) {
     const a = Number(e.target.value); ui.todos = !a; if (a) ui.ano = a;
-    desenhar(); tela.querySelector('[data-ano]').focus(); return;
+    desenhar(); return focar(tela.querySelector('[data-ano]'));
   }
   const f = e.target.dataset.filtro;
-  if (f) { if (f === 'ordem') ui.ordem = e.target.value; else ui.filtros[f] = e.target.value; desenhar(); tela.querySelector(`[data-filtro="${f}"]`).focus({ preventScroll: true }); return; }
+  if (f) { if (f === 'ordem') ui.ordem = e.target.value; else ui.filtros[f] = e.target.value; desenhar(); return focar(tela.querySelector(`[data-filtro="${f}"]`)); }
   if (e.target.dataset.mes) { estado.config.coresMeses[e.target.dataset.mes] = e.target.value; return desenhar(); }
-  if (e.target.dataset.cor) { const k = e.target.dataset.cor; desenhar(); tela.querySelector(`[data-cor="${k}"]`).focus({ preventScroll: true }); return; }
+  if (e.target.dataset.cor) { const k = e.target.dataset.cor; desenhar(); return focar(tela.querySelector(`[data-cor="${k}"]`)); }
   const anoSem = e.target.dataset.semmeta;
   if (anoSem) {
     const c = estado.config; c.semMeta = c.semMeta.filter((a) => a !== Number(anoSem));

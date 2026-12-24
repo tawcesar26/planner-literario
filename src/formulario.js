@@ -5,7 +5,7 @@ import { estado, semFiltros, ui } from './dados/estado.js';
 import { Banco } from './dados/banco.js';
 import { desenhar, rota } from './navegacao.js';
 import { capa, notaTexto } from './pecas.js';
-import { $, anoDe, avisar, dataComAno, esc, form, guardarLeitura, hojeISO, interrompida, janela, livros, mesDe, retomar } from './util.js';
+import { $, anoDe, avisar, dataComAno, esc, focar, form, guardarLeitura, hojeISO, interrompida, janela, livros, mesDe, retomar } from './util.js';
 
 // Reduz a imagem até caber em um documento do banco (ver firestore.rules). A capa vira JPEG; o mascote mantém a transparência.
 export async function reduzir(origem, lado, transparente) {
@@ -99,7 +99,7 @@ export function abrir(id, situacao, para) {
   ui.editando = l ? id : null; ui.capa = l?.capa || '';
   form.reset(); $('#erro').textContent = ''; esperado = null; form.paginas.placeholder = '';
   // Um gênero removido das listas continua disponível nos livros que já o usam.
-  const opcoes = (lista, atual) => ['', ...new Set([...lista, ...(atual ? [atual] : [])])].map((o) => `<option value="${esc(o)}">${esc(o) || 'Não informado'}</option>`).join('');
+  const opcoes = (lista, atual) => ['', ...new Set([...lista, ...(atual ? [atual] : [])])].map((o) => `<option value="${esc(o)}">${esc(o) || 'Em branco'}</option>`).join('');
   form.genero.innerHTML = opcoes(estado.config.generos, l?.genero);
   form.formato.innerHTML = opcoes(estado.config.formatos, l?.formato);
   $('#notas').innerHTML = campoNota(l?.nota || 0);
@@ -115,7 +115,7 @@ export function abrir(id, situacao, para) {
   // Num livro que já existe, a busca troca só a capa: título e autor ficam como a pessoa escreveu.
   $('#achar-rotulo').textContent = l ? 'Buscar capa' : 'Buscar livro'; form.achar.value = l ? `${l.titulo} ${l.autor}`.trim() : '';
   mostrarAchados([]); ui.buscaLivro = 0;
-  previa(); situar(); aoAbrir = preenchido(); janela.showModal(); janela.scrollTop = 0; (l ? form.titulo : form.achar).focus();
+  previa(); situar(); aoAbrir = preenchido(); janela.showModal(); janela.scrollTop = 0; focar(l ? form.titulo : form.achar);
 }
 function mostrarAchados(lista, aviso = '') {
   ui.achados = lista; $('#achar-aviso').textContent = aviso;
@@ -151,7 +151,7 @@ export function usarAchado(l) {
   if (!ui.editando) { form.titulo.value = l.titulo; form.autor.value = l.autor; }
   ui.capa = l.capa || (ui.editando ? ui.capa : ''); form.arquivo.value = ''; previa();
   mostrarAchados([], ui.editando ? 'Capa trocada. Falta salvar.' : l.capa ? 'Preenchido. Confira antes de salvar.' : 'Preenchido, mas sem capa. Se quiser, escolha uma foto.');
-  form.titulo.focus({ preventScroll: true }); janela.scrollTop = 0;
+  focar(form.titulo); janela.scrollTop = 0;
   // O total de páginas vem do registro brasileiro, se houver, sem trocar o que a pessoa escreveu.
   if (l.paginas) { if (!form.paginas.value) form.paginas.value = l.paginas; } else if (l.isbn && !form.paginas.value) trazerTotal(l);
 }

@@ -108,9 +108,20 @@ span.capa::before { content:""; position:absolute; inset:7%; border:1px solid cu
 .grupos { display:grid; grid-template-columns:minmax(0,1fr); gap:28px; }
 .grupo { display:grid; grid-template-columns:minmax(0,1fr); gap:16px; }
 .grupo .marca-mes { margin:0; }
-.grade { --capa:124px; display:grid; grid-template-columns:repeat(auto-fill, minmax(var(--capa), 1fr)); gap:26px 18px; }
-.grade.tamanho-P { --capa:76px; gap:12px; }
-.grade.tamanho-G { --capa:190px; gap:30px 22px; }
+/* Um mês ocupa só as colunas de que precisa, e os pequenos dividem a linha. As capas de todos seguem as mesmas colunas. */
+.grupos.lado-a-lado { --colunas:7; --minimo:1; --entre:18px; --linhas:26px; grid-template-columns:repeat(var(--colunas), minmax(0,1fr)); gap:32px var(--entre); }
+.grupos.tamanho-P { --colunas:12; --minimo:2; --entre:12px; --linhas:12px; }
+.grupos.tamanho-G { --colunas:5; --entre:22px; --linhas:30px; }
+.lado-a-lado .grupo { --ocupa:clamp(var(--minimo), var(--livros), var(--colunas)); grid-column:span var(--ocupa); grid-template-rows:auto 1fr; container-type:inline-size; }
+.grade { display:grid; grid-template-columns:repeat(var(--ocupa), minmax(0,1fr)); gap:var(--linhas) var(--entre); }
+/* Faixas sem cor (anos e prazos) ganham uma linha, para se ver onde uma acaba e a outra começa. */
+@media (min-width:641px) { .lado-a-lado .marca-mes:not(.colorida) { padding-bottom:6px; border-bottom:1px solid var(--borda); } }
+/* Num mês estreito os livros se contam num olhar: a faixa fica só com o nome, e o número, para o leitor de tela. */
+@container (max-width:170px) {
+  .marca-mes { font-size:15px; white-space:nowrap; }
+  .marca-mes.colorida { padding-inline:6px; }
+  .marca-mes small { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); }
+}
 /* Capas pequenas mostram só a imagem; título, autor e nota continuam para o leitor de tela. */
 .tamanho-P .livro > :not(.capa, .coracao) { position:absolute; width:1px; height:1px; margin:0; overflow:hidden; clip-path:inset(50%); }
 .tamanho-P .livro .capa { margin:0; }
@@ -273,6 +284,7 @@ tbody td { border-top:1px solid var(--borda); }
 .indicador + .indicador { border-left:1px solid var(--borda); padding-left:20px; }
 .indicador span { color:var(--suave); font-size:13px; }
 .indicador strong { font:700 26px/1.25 var(--titulo); overflow-wrap:anywhere; }
+.colunas, .linhas { touch-action:pan-y; }
 .colunas { display:grid; grid-template-columns:repeat(12, 1fr); gap:6px; list-style:none; margin:0; padding:0; }
 .colunas li { display:flex; flex-direction:column; justify-content:flex-end; height:200px; text-align:center; font-size:12px; }
 .colunas i { width:100%; max-width:22px; margin:2px auto 0; background:var(--mes); border-radius:5px 5px 0 0; }
@@ -498,8 +510,11 @@ dialog.pequena { width:min(420px, 100% - 24px); }
 .barra-salvar span { margin-right:10px; font-size:14px; font-weight:600; }
 body:has(.barra-salvar:not([hidden])) main { padding-bottom:110px; }
 body:has(.barra-salvar:not([hidden])) .aviso { bottom:104px; }
-.aviso { position:fixed; z-index:8; left:50%; bottom:32px; transform:translate(-50%, 20px); max-width:calc(100% - 32px); padding:12px 20px; border-radius:99px; background:var(--tinta); color:var(--fundo); font-weight:500; opacity:0; pointer-events:none; transition:opacity .2s, transform .2s; }
+.aviso { position:fixed; z-index:8; left:50%; bottom:32px; transform:translate(-50%, 20px); width:max-content; max-width:min(560px, 100% - 32px); padding:12px 20px; border-radius:24px; background:var(--tinta); color:var(--fundo); font-weight:500; opacity:0; pointer-events:none; transition:opacity .2s, transform .2s; }
 .aviso.visivel { opacity:1; transform:translate(-50%, 0); }
+dialog { overscroll-behavior:contain; }
+/* No toque, a página de trás não rola com uma janela aberta. */
+@media (pointer:coarse) { html:has(dialog[open]) { overflow:hidden; } }
 dialog::backdrop { background:rgb(30 15 25 / .45); }
 .janela-topo { display:flex; justify-content:space-between; align-items:center; margin-bottom:18px; }
 .janela-topo h2 { margin:0; font-size:24px; }
@@ -580,7 +595,7 @@ dialog:has(.janela-pe.fixo) { scroll-padding-bottom:110px; }
   .filtros { order:1; flex-basis:100%; }
   .filtros:not(.abertos) { display:none; }
 }
-@media (max-width:900px) { .menu { margin-left:0; } }
+@media (max-width:960px) { .menu { margin-left:0; } }
 @media (max-width:640px) {
   .passos { grid-template-columns:minmax(0,1fr); gap:8px; }
   .passos img { width:180px; margin-inline:auto; }
@@ -589,7 +604,15 @@ dialog:has(.janela-pe.fixo) { scroll-padding-bottom:110px; }
 }
 @media (prefers-reduced-motion:reduce) { * { transition:none !important; } :is(.abertura, .companhia) * { animation:none !important; } .palpebras, .folha { display:none; } }
 
-@media (max-width:900px) {
+@media (max-width:1130px) {
+  .grupos.lado-a-lado { --colunas:6; }
+  .grupos.tamanho-P { --colunas:10; }
+  .grupos.tamanho-G { --colunas:4; }
+}
+@media (max-width:960px) {
+  .grupos.lado-a-lado { --colunas:5; }
+  .grupos.tamanho-P { --colunas:8; }
+  .grupos.tamanho-G { --colunas:3; }
   .menu { position:fixed; z-index:5; inset:auto 0 0; gap:0; background:var(--papel); border-top:1px solid var(--borda); padding:6px 6px calc(6px + env(safe-area-inset-bottom)); }
   .menu a { flex:1; display:grid; justify-items:center; gap:2px; font-size:12px; padding:6px 2px; border:0; }
   .menu .icone { display:block; width:24px; height:24px; }
@@ -605,7 +628,7 @@ dialog:has(.janela-pe.fixo) { scroll-padding-bottom:110px; }
   body:is([data-rota="personalizar"], [data-rota="metas"], [data-rota="conta"], [data-rota="importar"], [data-rota="admin"]) .menu-conta summary { color:var(--cor); }  .topo > .botao { position:fixed; z-index:6; left:50%; bottom:calc(9px + env(safe-area-inset-bottom)); width:52px; height:52px; margin-left:-26px; padding:0; border-radius:50%; }
   .topo > .botao span { display:none; }
   .topo > .botao b { font-size:28px; }
-  main { padding-bottom:110px; }
+  main { padding-bottom:calc(92px + env(safe-area-inset-bottom)); }
   /* Abas presas no topo ao rolar, de ponta a ponta. Em coluna flexível, porque numa grade elas só ficariam presas na própria linha. */
   main:has(> .abas) { display:flex; flex-direction:column; }
   .abas { position:sticky; top:0; z-index:4; margin-inline:-24px; padding:env(safe-area-inset-top) 24px 0; background:var(--fundo); }
@@ -623,14 +646,17 @@ dialog:has(.janela-pe.fixo) { scroll-padding-bottom:110px; }
   .busca { flex:1 1 230px; }
   .atual strong { font-size:19px; }
   .indicador strong { font-size:22px; }
-  .aviso { bottom:96px; }
+  /* Avisos acima do menu de baixo, e acima da barra de salvar quando ela aparece. */
+  .aviso { bottom:calc(82px + env(safe-area-inset-bottom)); }
   .barra-salvar { bottom:calc(80px + env(safe-area-inset-bottom)); }
-  body:has(.barra-salvar:not([hidden])) main { padding-bottom:180px; }
-  body:has(.barra-salvar:not([hidden])) .aviso { bottom:160px; }
+  body:has(.barra-salvar:not([hidden])) main { padding-bottom:calc(164px + env(safe-area-inset-bottom)); }
+  body:has(.barra-salvar:not([hidden])) .aviso { bottom:calc(156px + env(safe-area-inset-bottom)); }
   .dois, .tres { grid-template-columns:minmax(0,1fr); }
   .modelos { grid-template-columns:repeat(2, minmax(0,1fr)); }
   .temas { grid-template-columns:repeat(3, minmax(0,1fr)); }
 }
+/* Tela de toque maior que um celular em pé: campos de 16px também, para o iPhone não ampliar a página. */
+@media (pointer:coarse) { select.ano, .filtros select, .busca input { font-size:16px !important; } }
 @media (max-width:640px) {
   .pessoas button { grid-template-columns:44px minmax(0,1fr) auto; gap:4px 14px; padding:14px 0; }
   .pessoas .avatar { grid-row:1/3; }
@@ -677,9 +703,10 @@ dialog:has(.janela-pe.fixo) { scroll-padding-bottom:110px; }
   .livro-partes { grid-template-columns:minmax(0,1fr); gap:14px; }
   .grupos { gap:20px; }
   .grupo { gap:12px; }
-  .grade { grid-template-columns:repeat(3, minmax(0,1fr)); gap:18px 12px; }
-  .grade.tamanho-P { grid-template-columns:repeat(5, minmax(0,1fr)); gap:8px; }
-  .grade.tamanho-G { grid-template-columns:repeat(2, minmax(0,1fr)); gap:22px 14px; }
+  /* No celular a linha é curta demais para dois meses: cada um fica com a sua. */
+  .grupos.lado-a-lado { --colunas:3; --minimo:3; --entre:12px; --linhas:18px; row-gap:20px; }
+  .grupos.tamanho-P { --colunas:5; --minimo:5; --entre:8px; --linhas:8px; }
+  .grupos.tamanho-G { --colunas:2; --minimo:2; --entre:14px; --linhas:22px; }
   .grade .livro strong { font-size:14px; }
   .livro .estrelas { font-size:13px; }
   .livro .etiqueta { padding-inline:6px; font-size:11px; white-space:nowrap; }
@@ -773,7 +800,7 @@ dialog:has(.janela-pe.fixo) { scroll-padding-bottom:110px; }
   .titulo-bloco .ligacao { min-height:24px; font-size:13px; }
   .fileira + .botao { display:none; }
   .cartao > .botao { width:100%; padding-inline:8px; }
-  .lendo .atual { display:grid; grid-template-columns:60px minmax(0,1fr); gap:0 10px; align-items:start; align-content:center; }
+  .lendo .atual { display:grid; grid-template:auto 1fr / 60px minmax(0,1fr); gap:0 10px; align-items:start; align-content:center; }
   .lendo .abrir { grid-row:1/span 2; }
   .atual .capa { width:60px; font-size:26px; }
   .atual strong { font-size:14px; }
@@ -822,15 +849,17 @@ dialog:has(.janela-pe.fixo) { scroll-padding-bottom:110px; }
   .ferramentas :is(button, .largura) { min-width:0; padding:0; }
 }
 /* Celular deitado: topo e menu mais baixos, para sobrar tela para os livros. */
-@media (max-width:900px) and (max-height:480px) {
+@media (max-width:960px) and (max-height:480px) {
   .topo { padding:8px 0; }
   .marca .logo { height:44px; }
-  main { padding-bottom:76px; }
+  main { padding-bottom:calc(64px + env(safe-area-inset-bottom)); }
   .menu { padding-block:0 env(safe-area-inset-bottom); }
   .menu a { display:flex; justify-content:center; align-items:center; gap:8px; min-height:46px; }
   .topo > .botao { bottom:calc(3px + env(safe-area-inset-bottom)); width:44px; height:44px; min-height:44px; margin-left:-22px; }
   body:not(.sem-planner) .menu-conta summary { display:flex; justify-content:center; align-items:center; gap:8px; height:46px; min-height:46px; }
   .barra-salvar { bottom:calc(56px + env(safe-area-inset-bottom)); }
+  .aviso { bottom:calc(58px + env(safe-area-inset-bottom)); }
+  body:has(.barra-salvar:not([hidden])) .aviso { bottom:calc(132px + env(safe-area-inset-bottom)); }
 }
 /* Celulares bem estreitos. */
 @media (max-width:359px) {

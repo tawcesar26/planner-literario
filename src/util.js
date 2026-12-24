@@ -44,6 +44,8 @@ export async function copiar(t, aviso) {
   try { await navigator.clipboard.writeText(t); avisar(aviso); } catch { prompt('Copie o link:', t); }
 }
 let relogioAviso;
+// Só onde há mouse ou teclado: no toque, o foco posto pelo código faz o iPhone abrir de novo a lista, a cor ou o teclado.
+export const focar = (e) => { if (!matchMedia('(pointer:coarse)').matches) e?.focus({ preventScroll: true }); };
 export function avisar(texto) {
   const a = $('#aviso'); a.textContent = texto; a.classList.add('visivel');
   clearTimeout(relogioAviso); relogioAviso = setTimeout(() => a.classList.remove('visivel'), 4000);

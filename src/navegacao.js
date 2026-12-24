@@ -37,7 +37,7 @@ export function cabecalho() {
 export function desenhar() {
   const foco = tela.contains(document.activeElement) ? document.activeElement.dataset : null;
   const rolagem = $('.abas')?.scrollLeft, rotaAntes = tela.dataset.rota, filas = [...tela.querySelectorAll('.fileira')].map((f) => [f.closest('[data-bloco]')?.dataset.bloco, f.scrollLeft]);
-  ui.adiado = false; cabecalho();
+  ui.adiado = false; ui.emUso = null; $('#dica-grafico').hidden = true; cabecalho();
   // Enquanto os dados não chegam, só a abertura aparece: nada de mostrar dados antigos e trocar depois.
   const espera = Banco.fase() === 'abrindo';
   $('#abertura').classList.toggle('fora', !espera); $('.topo').inert = espera;
@@ -54,11 +54,13 @@ export function desenhar() {
   if (foco?.acao) [...tela.querySelectorAll('[data-acao]')].find((e) => ['acao', 'id', 'faz', 'campo'].every((k) => e.dataset[k] === foco[k]))?.focus({ preventScroll: true });
 }
 // Novidades de outro aparelho não podem apagar o que a pessoa está digitando ou arrastando: a tela espera ela terminar.
-const ocupada = () => ui.escolhendo || !!tela.querySelector('.arrastando') || (tela.contains(document.activeElement) && document.activeElement.matches('textarea, input:not([type="checkbox"])')) || [...tela.querySelectorAll('form [name]')].some((e) => e.value);
+const ocupada = () => ui.escolhendo || (ui.emUso && document.activeElement === ui.emUso) || !!tela.querySelector('.arrastando') || (tela.contains(document.activeElement) && document.activeElement.matches('textarea, input:not([type="checkbox"])')) || [...tela.querySelectorAll('form [name]')].some((e) => e.value);
 export function redesenhar() { if (ocupada()) { ui.adiado = true; Banco.observar(); } else desenhar(); }
 // A espera deixa terminar o toque que tirou o foco: redesenhar antes disso faria o botão tocado sumir.
 const liberar = () => setTimeout(() => { if (ui.adiado) redesenhar(); }, 250);
 tela.addEventListener('focusout', liberar);
+// Um select com a lista aberta também espera; só estar com o foco, depois da escolha, não segura as novidades.
+['pointerdown', 'keydown'].forEach((ev) => tela.addEventListener(ev, (e) => { ui.emUso = e.key !== 'Tab' && e.target.matches('select') ? e.target : null; }));
 // Enquanto a janela de escolher arquivo está aberta, trocar a tela faria a escolha se perder.
 tela.addEventListener('click', (e) => { if (e.target.type === 'file') ui.escolhendo = true; });
 ['change', 'cancel'].forEach((ev) => tela.addEventListener(ev, (e) => { if (e.target.type === 'file') { ui.escolhendo = false; liberar(); } }));

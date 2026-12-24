@@ -5,7 +5,7 @@ import { estado, guardarVisao, ui } from '../dados/estado.js';
 import { Banco } from '../dados/banco.js';
 import { desenhar } from '../navegacao.js';
 import { barraLeitura, capa, estrelas, ICONES, notaTexto, parteLida } from '../pecas.js';
-import { $, anoDe, avisar, dataComAno, dias, esc, guardarLeitura, hojeISO, interrompida, plural, tela } from '../util.js';
+import { $, anoDe, avisar, dataComAno, dias, esc, focar, guardarLeitura, hojeISO, interrompida, plural, tela } from '../util.js';
 
 const achar = (id) => estado.livros.find((l) => l.id === id);
 export const livroAberto = () => achar(location.hash.split('/')[2]);
@@ -96,7 +96,7 @@ export function mudarMeta(campo) {
   const l = achar(campo.dataset.livro); if (!l) return;
   l.quando = campo.value; if (l.quando) ui.anoPlano = Number(l.quando); // o quadro abre no ano em que a pessoa acabou de mexer
   Banco.salvarLivro(l);
-  const maior = l.quando && Banco.aumentarMeta(Number(l.quando)); desenhar(); $('#meta-livro')?.focus({ preventScroll: true });
+  const maior = l.quando && Banco.aumentarMeta(Number(l.quando)); desenhar(); focar($('#meta-livro'));
   avisar(l.quando ? `${l.titulo} está na meta de ${l.quando}${maior ? `, que agora é de ${maior} livros` : ''}.` : `${l.titulo} saiu da meta.`);
 }
 export const favoritar = (id) => { const l = achar(id); l.favorito = !l.favorito; Banco.salvarLivro(l); desenhar(); };

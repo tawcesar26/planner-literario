@@ -5,7 +5,7 @@ import { desenhar, rota } from '../navegacao.js';
 import { barras, cabeca, fileira, indicador, notaTexto, seletorAno } from '../pecas.js';
 import { dias, livros, MESES, plural } from '../util.js';
 
-const larguraGrafico = () => (innerWidth <= 640 ? 340 : innerWidth <= 900 ? 700 : 960);
+const larguraGrafico = () => (innerWidth <= 640 ? 340 : innerWidth <= 960 ? 700 : 960);
 function ritmo() {
   const { ano } = ui, meta = metaDe(ano), hoje = new Date();
   const ate = ano < hoje.getFullYear() ? 12 : ano > hoje.getFullYear() ? 0 : hoje.getMonth() + 1;
