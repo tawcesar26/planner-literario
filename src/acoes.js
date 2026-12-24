@@ -1,24 +1,21 @@
 // O que acontece ao tocar, digitar e enviar. Cada data-acao da página é uma função de ACOES.
 import { aplicarCores, avisoCores, CORES_MESES } from './aparencia.js';
-import { MODELOS } from './blocos.js';
 import { dizer, emAto, vidaPropria } from './pompom.js';
 import { ehPompom, falaAtual, outraFala } from './falas.js';
 import { passadosEmBranco } from './calculos.js';
 import { Conta } from './conta.js';
 import { estado, guardarVisao, semFiltros, ui } from './dados/estado.js';
 import { Banco } from './dados/banco.js';
-import { abrir, achar, comecar, escolha, escolher, fechar, fim, lerImagem, terminar, usarAchado } from './formulario.js';
+import { abrir, achar, atualizar, comecar, escolha, escolher, fechar, fim, lerImagem, progresso, somarPagina, terminar, usarAchado } from './formulario.js';
 import { cabecalho, desenhar, rota } from './navegacao.js';
+import { desfazerAjuste, editarHome, mostrarBloco, moverBloco, mudarLargura, ocultarBloco, usarModelo } from './pagina.js';
 import { abrirLivro, anotar, apagarLeitura, buscarTotal, favoritar, guardarAnotacao, medir, mudarMeta, mudarProgresso, passo, reler, voltar, voltarLeitura } from './telas/livro.js';
 import { buscar } from './telas/estante.js';
 import { Admin } from './telas/admin.js';
+import { mostrarMetas } from './telas/metas.js';
 import { Importar } from './telas/importar.js';
 import { $, avisar, focar, janela, tela } from './util.js';
 
-function mover(id, passo) {
-  const h = estado.config.home, i = h.findIndex(([b]) => b === id);
-  [h[i], h[i + passo]] = [h[i + passo], h[i]]; desenhar();
-}
 // Troca só o texto. O leitor de tela anuncia a fala pedida, mas não as que o Conde Pompom troca sozinho.
 function falar(pedida) {
   const balao = tela.querySelector('.companhia p'); if (!balao) return;
@@ -39,11 +36,15 @@ setInterval(() => {
 }, 1000);
 const ACOES = {
   achar, usarAchado: (d) => usarAchado(ui.achados[d.id]),
-  novo: (d) => abrir(null, d.id), editar: (d) => abrir(d.id), livro: (d) => abrirLivro(d.id), voltar, andar: (d) => passo(Number(d.id)), medir: (d) => medir(d.id), buscarTotal: (_, b) => buscarTotal(b), favoritar: (d) => favoritar(d.id), reler: (d) => reler(d.id), voltarLeitura: (d) => voltarLeitura(Number(d.id)), apagarLeitura: (d) => apagarLeitura(Number(d.id)), fechar: () => { fechar(); fim.close(); escolha.close(); }, terminei: (d) => terminar(d.id), comecar: (d) => { comecar(d.id); tela.focus({ preventScroll: true }); },
+  novo: (d) => abrir(null, d.id), editar: (d) => abrir(d.id), livro: (d) => abrirLivro(d.id), voltar, andar: (d) => passo(Number(d.id)), medir: (d) => medir(d.id), buscarTotal: (_, b) => buscarTotal(b), favoritar: (d) => favoritar(d.id), reler: (d) => reler(d.id), voltarLeitura: (d) => voltarLeitura(Number(d.id)), apagarLeitura: (d) => apagarLeitura(Number(d.id)), fechar: () => { fechar(); fim.close(); escolha.close(); progresso.close(); }, atualizar: (d) => atualizar(d.id), somarPagina: (d) => somarPagina(Number(d.id)), terminei: (d) => terminar(d.id), comecar: (d) => { comecar(d.id); tela.focus({ preventScroll: true }); },
   escolherPlano: (d) => escolher(Number(d.id)),
   verLendo: () => { ui.busca = ''; ui.filtros = semFiltros(); ui.aba = 'lendo'; location.hash = '#/estante'; },
   verQuero: () => { ui.busca = ''; ui.filtros = semFiltros(); ui.aba = 'quero'; location.hash = '#/estante'; },
-  excluir: () => { if (confirm('Excluir este livro?')) { estado.livros = estado.livros.filter((l) => l.id !== ui.editando); Banco.excluirLivro(ui.editando); janela.close(); if (rota() === 'livro') voltar(); else desenhar(); avisar('Livro excluído. Dá para recuperar em Conta.'); } },
+  excluir: () => {
+    const id = ui.editando, { titulo } = estado.livros.find((l) => l.id === id) || {};
+    estado.livros = estado.livros.filter((l) => l.id !== id); Banco.excluirLivro(id); janela.close(); if (rota() === 'livro') voltar(); else desenhar();
+    avisar(`${titulo || 'Livro'} foi excluído. Também dá para recuperar em Conta.`, ['Desfazer', () => { Banco.restaurarLivro(id); avisar('Livro de volta à estante.'); }]);
+  },
   mes: (d) => { ui.mes = Number(d.id); desenhar(); tela.querySelector('summary')?.focus(); },
   limparBusca: () => { ui.busca = ''; desenhar(); $('#busca').focus(); },
   aba: (d) => { ui.aba = d.id; ui.filtros = semFiltros(); desenhar(); },
@@ -68,20 +69,16 @@ const ACOES = {
   conversar: () => falar(true),
   outra: () => { ui.pulo++; desenhar(); },
   removerCitacao: (d) => { estado.citacoes.splice(Number(d.id), 1); desenhar(); },
-  editarHome: () => { ui.editarHome = !ui.editarHome; desenhar(); scrollTo(0, 0); tela.querySelector('[data-acao="editarHome"]').focus({ preventScroll: true }); },
+  editarHome, desfazerAjuste,
   irConta: () => { location.hash = '#/conta'; },
   adm: (d) => Admin.acao(d), importar: (d) => Importar.acao(d), conta: (d) => Conta.acao(d),
-  salvarTudo: () => Banco.salvar(), descartarTudo: () => Banco.descartar(),
   tentar: () => location.reload(),
   semMetaPassados: () => { estado.config.semMeta.push(...passadosEmBranco()); desenhar(); },
   irMetas: () => { location.hash = '#/metas'; },
   irCores: () => { ui.secao = 'aparencia'; location.hash = '#/personalizar'; },
-  irEditar: () => { ui.editarHome = true; location.hash = '#/painel'; },
-  modelo: (d) => { estado.config.home = structuredClone(MODELOS[d.id][2]); desenhar(); },
-  mostrar: (d) => { estado.config.home.push([d.id, 'meia']); desenhar(); },
-  ocultar: (d) => { estado.config.home = estado.config.home.filter(([b]) => b !== d.id); desenhar(); },
-  largura: (d) => { const b = estado.config.home.find(([x]) => x === d.id); b[1] = b[1] === 'meia' ? 'inteira' : 'meia'; desenhar(); },
-  subir: (d) => mover(d.id, -1), descer: (d) => mover(d.id, 1),
+  irEditar: () => { ui.editarHome = true; Banco.esquecerMudancas(); location.hash = '#/painel'; },
+  modelo: (d) => usarModelo(d.id), mostrar: (d) => mostrarBloco(d.id), ocultar: (d) => ocultarBloco(d.id), largura: (d) => mudarLargura(d.id),
+  subir: (d) => moverBloco(d.id, -1), descer: (d) => moverBloco(d.id, 1),
   remover: (d) => {
     estado.config[d.campo].splice(Number(d.id), 1); desenhar();
     // Sem o próximo da mesma lista, o foco vai para o último dela.
@@ -133,9 +130,10 @@ tela.addEventListener('change', (e) => {
   }
   const anoMeta = e.target.dataset.meta;
   if (anoMeta) {
-    if (!e.target.value) delete estado.config.metas[anoMeta];
+    if (!e.target.value && !e.target.validity.badInput) delete estado.config.metas[anoMeta];
     else if (e.target.checkValidity()) estado.config.metas[anoMeta] = Math.round(Number(e.target.value));
-    return desenhar();
+    else avisar('Use um número de 1 a 999.');
+    return mostrarMetas();
   }
   const k = e.target.dataset.config; if (!k) return;
   if (k === 'nome') estado.config.nome = e.target.value.trim() || 'Planner Literário';

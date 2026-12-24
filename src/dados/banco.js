@@ -4,15 +4,16 @@ import { collection, doc, getDocsFromServer, onSnapshot, serverTimestamp, setDoc
 import { CANTOS, CORES, corValida, FONTES, TEMAS } from '../aparencia.js';
 import { metaMaior, numeros } from '../calculos.js';
 import { desenhar, redesenhar } from '../navegacao.js';
+import { desfazerAjuste } from '../pagina.js';
 import { $, avisar, opcionais } from '../util.js';
 import { capaEnviada, guardarCapa, idDaCapa, refDaCapa } from './capas.js';
 import { anosSemMeta, anosValidos, citacoes as citacoesValidas, homeValida, mesesValidos, opcoes } from './conferencia.js';
-import { estado } from './estado.js';
+import { estado, ui } from './estado.js';
 import { auth, db } from './firebase.js';
 
 export const Banco = (() => {
   const SITUACOES = {
-    salvo: 'Salvo', pendente: 'Alterações não salvas', salvando: 'Salvando…', atualizando: 'Atualizando…',
+    salvo: 'Salvo', salvando: 'Salvando…', atualizando: 'Atualizando…',
     internet: 'Sem internet', recusado: 'Não foi possível salvar',
   };
   // abrindo, fora (sem conta), negado (conta sem acesso), semContato (nada para mostrar) ou pronto.
@@ -160,29 +161,25 @@ export const Banco = (() => {
     if (imagem) lote.delete(refDaCapa(imagem));
     enviar(lote);
   }
-  // Personalizar, metas e listas só vão para o banco pelo botão Salvar.
-  function salvar() {
-    const r = rascunho();
-    if (r) {
-      const lote = writeBatch(db), tudo = partes();
-      // Na primeira vez a parte vai inteira; depois, só o que mudou.
-      Object.keys(r).forEach((k) => (noBanco[k] ? lote.set(meu('ajustes', k), { ...r[k], atualizadoEm: agora() }, { mergeFields: [...Object.keys(r[k]), 'atualizadoEm'] }) : lote.set(meu('ajustes', k), { ...tudo[k], atualizadoEm: agora() })));
-      ultima = tudo; enviar(lote, 'Alterações salvas.');
-    }
-    observar();
+  // Personalizar, metas, listas e os blocos do Início vão para o banco a cada mudança. O valor de antes fica guardado para Desfazer.
+  let mudancas = [];
+  function salvarAjustes(lembrar) {
+    const r = rascunho(); if (!r) return false;
+    const lote = writeBatch(db), tudo = partes();
+    if (lembrar) mudancas.push(Object.fromEntries(Object.entries(r).map(([k, campos]) => [k, Object.fromEntries(Object.keys(campos).map((f) => [f, ultima[k][f]]))])));
+    // Na primeira vez a parte vai inteira; depois, só o que mudou.
+    Object.keys(r).forEach((k) => (noBanco[k] ? lote.set(meu('ajustes', k), { ...r[k], atualizadoEm: agora() }, { mergeFields: [...Object.keys(r[k]), 'atualizadoEm'] }) : lote.set(meu('ajustes', k), { ...tudo[k], atualizadoEm: agora() })));
+    ultima = tudo; enviar(lote); return true;
   }
-  /** Colocar livros na meta aumenta o número guardado, se ele ficar pequeno. Grava só isso: o que falta salvar em Metas continua esperando. Devolve o número novo, ou 0. */
+  /** Volta a última mudança feita nesta tela. */
+  function desfazer() {
+    const antes = mudancas.pop(); if (!antes) return false;
+    aplicar(juntar(ultima, antes)); salvarAjustes(false); return true;
+  }
+  /** Colocar livros na meta aumenta o número guardado, se ele ficar pequeno. Devolve o número novo, ou 0. */
   function aumentarMeta(ano) {
-    const n = metaMaior(ano); if (!n) return 0;
-    const anos = { ...ultima.metas.anos, [ano]: n }, lote = writeBatch(db);
-    if (noBanco.metas) lote.set(meu('ajustes', 'metas'), { anos, atualizadoEm: agora() }, { mergeFields: ['anos', 'atualizadoEm'] });
-    else lote.set(meu('ajustes', 'metas'), { ...ultima.metas, anos, atualizadoEm: agora() });
-    estado.config.metas[ano] = n; ultima.metas.anos = anos; enviar(lote);
+    const n = metaMaior(ano); if (n) { estado.config.metas[ano] = n; salvarAjustes(false); }
     return n;
-  }
-  function descartar() {
-    if (!rascunho() || !confirm('Descartar as alterações que não foram salvas?')) return observar();
-    aplicar(ultima); desenhar(); avisar('Alterações descartadas.');
   }
 
   // Números e último acesso para a administração: na abertura e quando os livros mudam. Se falhar, a pessoa não precisa saber.
@@ -208,25 +205,28 @@ export const Banco = (() => {
   /* ---------- situação ---------- */
   function situacao() {
     if (!navigator.onLine) return 'internet';
-    if (rascunho()) return 'pendente';
     if (recusado) return 'recusado';
     if (recebido.livros?.hasPendingWrites || recebido.ajustes?.hasPendingWrites) return 'salvando';
     return sincronizado() ? 'salvo' : 'atualizando';
   }
   function situar() {
     const s = situacao(), b = $('#situacao');
-    // Com tudo salvo, não há o que dizer; mudanças pendentes já têm a barra de salvar.
+    // Com tudo salvo, não há o que dizer.
     b.hidden = !conta?.temPlanner || !['salvando', 'internet', 'recusado'].includes(s); b.dataset.estado = ['internet', 'recusado'].includes(s) ? 'erro' : s;
     b.innerHTML = `<i></i><span>${SITUACOES[s]}</span>`; b.setAttribute('aria-label', `Dados: ${SITUACOES[s]}`);
     const quadro = $('#quadro-dados'); if (quadro) quadro.innerHTML = resumo();
   }
-  function observar() { $('#barra-salvar').hidden = !rascunho(); situar(); }
+  function observar() {
+    // Arrumando o Início, o botão Desfazer já está na barra do alto.
+    if (fase === 'pronto' && salvarAjustes(true) && !ui.editarHome) avisar(navigator.onLine ? 'Salvo.' : 'Sem internet. Deixe a página aberta até a conexão voltar.', ['Desfazer', desfazerAjuste]);
+    situar();
+  }
   const falta = () => recebido.livros?.hasPendingWrites || recebido.ajustes?.hasPendingWrites;
   const resumo = () => `<p class="situacao-linha"><strong>${SITUACOES[situacao()]}</strong></p>${falta() && !navigator.onLine ? '<p class="suave">Há mudanças esperando a internet voltar. Não feche a página.</p>' : ''}`;
 
   /* ---------- saída ---------- */
   async function sair() {
-    if (conta && !confirm(rascunho() || falta() ? 'Há mudanças que ainda não foram salvas no banco e serão perdidas. Sair mesmo assim?' : 'Sair neste aparelho? Seus dados continuam guardados.')) return;
+    if (conta && !confirm(falta() ? 'Há mudanças que ainda não foram salvas no banco e serão perdidas. Sair mesmo assim?' : 'Sair neste aparelho? Seus dados continuam guardados.')) return;
     saindo = true; pararDeOuvir();
     await signOut(auth);
     // replaceState não redesenha a tela, o que gravaria de novo as cores de quem saiu.
@@ -235,16 +235,14 @@ export const Banco = (() => {
 
   addEventListener('online', () => situar());
   addEventListener('offline', () => situar());
-  // Mostra a barra já ao digitar, antes de sair do campo.
-  document.addEventListener('input', (e) => { if (ultima && e.target.matches('[data-meta], [data-config], [data-mes], [data-cor]')) $('#barra-salvar').hidden = false; });
   addEventListener('beforeunload', (e) => { if (rascunho() || falta()) e.preventDefault(); });
 
   return {
-    abrir, entrar, sair, fase: () => fase, motivo: () => motivo, negado: () => negado, conta: () => conta, resumo, salvou: (parte) => !!noBanco[parte], guardados: () => brutos, padrao: () => structuredClone(PADRAO), temRascunho: () => !!rascunho(),
+    abrir, entrar, sair, fase: () => fase, motivo: () => motivo, negado: () => negado, conta: () => conta, resumo, salvou: (parte) => !!noBanco[parte], guardados: () => brutos, padrao: () => structuredClone(PADRAO),
     ativarPlanner: () => updateDoc(doc(db, 'acessos', conta.email), { temPlanner: true }),
     salvarLivro, apagarLivro, excluirLivro: (id) => marcarExcluido(id, agora()), restaurarLivro: (id) => marcarExcluido(id, null),
     lixeira,
-    // observar roda a cada mudança de tela e mostra a barra se houver algo por salvar.
-    observar, salvar, aumentarMeta, descartar, exportar,
+    // observar roda a cada mudança de tela e grava o que mudou nos ajustes.
+    observar, aumentarMeta, desfazer, podeDesfazer: () => !!mudancas.length, esquecerMudancas: () => { mudancas = []; }, exportar,
   };
 })();

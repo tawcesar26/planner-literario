@@ -41,5 +41,5 @@ export const colunas = () => {
   const v = porMes(), max = Math.max(...v, 1);
   return `<ol class="colunas">${v.map((n, i) => `<li style="${corMes(i)}" data-dica="${MESES[i]}: ${livros(n)}"><span class="valor">${n || ''}</span><i style="height:${(n / max) * 150}px"></i><span class="rotulo" aria-label="${MESES[i]}: ${livros(n)}"><b>${MESES[i][0]}</b>${MESES[i].slice(1, 3)}</span></li>`).join('')}</ol>`;
 };
-export const fileira = (ls, aviso) => (ls.length ? `<div class="fileira">${ls.map(itemLivro).join('')}</div>` : vazio(aviso));
+export const fileira = (ls, aviso) => (ls.length ? `<div class="fileira">${ls.map(cartaoLivro).join('')}</div>` : vazio(aviso));
 export const seletorAno = (todos) => `<select class="ano" data-ano aria-label="Ano">${todos ? `<option value="0" ${ui.todos ? 'selected' : ''}>Todos os anos</option>` : ''}${anos().map((a) => `<option ${a === ui.ano && !(todos && ui.todos) ? 'selected' : ''}>${a}</option>`).join('')}</select>`;

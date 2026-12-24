@@ -1,10 +1,11 @@
 // Janelas de livro: novo, editar, buscar e terminar.
 import { Busca } from './busca.js';
 import { anosDaMeta, lendo, porPrazo, quero } from './calculos.js';
-import { estado, semFiltros, ui } from './dados/estado.js';
+import { estado, guardarVisao, semFiltros, ui } from './dados/estado.js';
 import { Banco } from './dados/banco.js';
 import { desenhar, rota } from './navegacao.js';
-import { capa, notaTexto } from './pecas.js';
+import { capa, notaTexto, parteLida } from './pecas.js';
+import { andar, mudarLeitura } from './telas/livro.js';
 import { $, anoDe, avisar, dataComAno, esc, focar, form, guardarLeitura, hojeISO, interrompida, janela, livros, mesDe, retomar } from './util.js';
 
 // Reduz a imagem até caber em um documento do banco (ver firestore.rules). A capa vira JPEG; o mascote mantém a transparência.
@@ -36,10 +37,16 @@ function opcoesAno(atual) {
   $('#rotulo-quando').textContent = quer ? 'Quando quer ler' : 'Livro da meta de';
   form.quando.innerHTML = anosDaMeta(quer, atual, anoDe(form.termino.value));
 }
+const detalhes = $('#mais-detalhes');
+// Quem abre os detalhes num livro novo os encontra abertos no próximo.
+detalhes.querySelector('summary').addEventListener('click', () => { if (!ui.editando) { ui.detalhes = !detalhes.open; guardarVisao(); } });
 // A mudança encerra a leitura registrada? Então ela vai para o histórico.
 const volta = (l, situacao) => !!l?.inicio && (l.termino ? situacao !== 'lido' : situacao === 'quero');
 const situar = () => { const s = form.situacao.value, lido = s === 'lido'; $('#campo-termino').hidden = !lido; $('#campo-nota').hidden = !lido; opcoesAno(form.quando.value); const l = estado.livros.find((x) => x.id === ui.editando), aviso = $('#aviso-historico'); aviso.hidden = !volta(l, s);
   aviso.textContent = l?.termino ? 'As datas e a nota da leitura registrada ficam guardadas no histórico do livro.' : 'Isto tira o livro de Lendo. Para só colocar na meta, deixe em Estou lendo e escolha o ano em Livro da meta de.';
+  // Em Quero ler, o ano é a escolha principal; nos outros, é um detalhe.
+  const quer = s === 'quero', ano = $('#campo-quando'); ano.classList.toggle('largo', quer); if (quer) detalhes.before(ano); else detalhes.querySelector('.campos').append(ano);
+  $('#resumo-detalhes').textContent = `Gênero, formato${quer ? ' e páginas' : ', páginas e meta'}`;
   form.inicio.parentElement.hidden = s === 'quero'; form.inicio.parentElement.classList.toggle('largo', !lido); };
 // Cada estrela tem duas metades clicáveis, para notas como 4,5.
 const campoNota = (atual) => Array.from({ length: 11 }, (_, i) => i / 2).map((n) => {
@@ -48,8 +55,7 @@ const campoNota = (atual) => Array.from({ length: 11 }, (_, i) => i / 2).map((n)
 }).join('');
 export function comecar(id) {
   const l = estado.livros.find((x) => x.id === id);
-  const seguiu = retomar(l); if (!seguiu) l.inicio = hojeISO();
-  Banco.salvarLivro(l); desenhar(); avisar(seguiu ? `${l.titulo} voltou para Lendo, de onde você parou.` : `${l.titulo} foi para Lendo. Boa leitura!`);
+  mudarLeitura(l, () => { if (!retomar(l)) l.inicio = hojeISO(); }, interrompida(l) ? `${l.titulo} voltou para Lendo, de onde você parou.` : `${l.titulo} foi para Lendo. Boa leitura!`);
 }
 export const fim = $('#terminar'), formFim = $('#form-terminar');
 export function terminar(id) {
@@ -63,8 +69,28 @@ formFim.addEventListener('submit', (e) => {
   const l = estado.livros.find((x) => x.id === ui.terminando), d = formFim.termino.value;
   if (!l) { fim.close(); return avisar('Este livro foi excluído em outro aparelho.'); }
   if (!dataCerta(d) || d < l.inicio) { $('#erro-terminar').textContent = !d ? 'Informe a data de término.' : !dataCerta(d) ? ANO_ERRADO : `O término não pode ser antes do início (${dataComAno(l.inicio)}).`; formFim.termino.focus(); return; }
-  l.termino = d; l.nota = Number(formFim.nota.value); Banco.salvarLivro(l);
-  fim.close(); desenhar(); avisar(`${l.titulo} foi para os lidos.`);
+  fim.close(); mudarLeitura(l, () => { l.termino = d; l.nota = Number(formFim.nota.value); }, `${l.titulo} foi para os lidos.`);
+});
+// Contar até onde leu sem sair da tela em que está.
+export const progresso = $('#atualizar');
+const formProgresso = $('#form-atualizar');
+export function atualizar(id) {
+  const l = estado.livros.find((x) => x.id === id), pct = ui.porcento && !!l.paginas; progresso.dataset.id = id;
+  $('#atualizar-livro').textContent = l.titulo; $('#erro-atualizar').textContent = '';
+  const passo = (n) => `<button class="botao claro" type="button" data-acao="somarPagina" data-id="${n}" aria-label="${n < 0 ? 'Voltar' : 'Avançar'} ${Math.abs(n)}${pct ? '%' : ' páginas'}">${n < 0 ? '−' : '+'}${Math.abs(n)}</button>`;
+  $('#atualizar-onde').innerHTML = pct ? `<label for="onde-parou">Já li</label><input type="number" id="onde-parou" name="valor" inputmode="numeric" min="0" max="100" value="${parteLida(l)}"><span>%</span>`
+    : `<label for="onde-parou">Página</label><input type="number" id="onde-parou" name="valor" inputmode="numeric" min="0" max="20000" value="${l.pagina || 0}"><span>de</span><input type="number" name="total" inputmode="numeric" min="1" max="20000" aria-label="Total de páginas" placeholder="total" value="${l.paginas || ''}">`;
+  $('#atualizar-onde').innerHTML += `<span class="passos-pagina">${passo(pct ? -5 : -10)}${passo(pct ? 5 : 10)}</span>`;
+  formProgresso.dataset.pct = pct ? 1 : ''; progresso.showModal(); if (!matchMedia('(pointer:coarse)').matches) formProgresso.valor.select();
+}
+export const somarPagina = (n) => { const c = formProgresso.valor; c.value = Math.max(0, Math.min((Number(c.value) || 0) + n, Number(formProgresso.dataset.pct ? 100 : formProgresso.total.value) || 20000)); };
+formProgresso.addEventListener('submit', (e) => {
+  e.preventDefault();
+  const l = estado.livros.find((x) => x.id === progresso.dataset.id), { valor, total } = formProgresso, pct = formProgresso.dataset.pct;
+  if (!l) { progresso.close(); return avisar('Este livro foi excluído em outro aparelho.'); }
+  if (!formProgresso.checkValidity() || valor.value === '') { $('#erro-atualizar').textContent = pct ? 'Use um número de 0 a 100.' : 'Confira o número de páginas.'; return; }
+  progresso.close(); avisar('Página salva.');
+  andar(l.id, pct ? { pagina: Math.round((Number(valor.value) * l.paginas) / 100) } : { pagina: Math.round(Number(valor.value)), paginas: Math.round(Number(total.value)) || 0 });
 });
 // Escolher de uma vez os livros da meta de um ano, entre os que ainda não terminaram e os lidos naquele ano.
 export const escolha = $('#escolher');
@@ -105,7 +131,7 @@ export function abrir(id, situacao, para) {
   $('#notas').innerHTML = campoNota(l?.nota || 0);
   if (l) ['titulo', 'autor', 'inicio', 'termino', 'genero', 'formato'].forEach((k) => { form[k].value = l[k]; });
   form.paginas.value = l?.paginas || '';
-  form.favorito.checked = !!l?.favorito;
+  form.favorito.checked = !!l?.favorito; detalhes.open = !!l || ui.detalhes;
   $('#janela-titulo').textContent = l ? 'Editar livro' : 'Novo livro';
   $('#excluir').hidden = !l;
   // Um livro novo começa na lista que está aberta na estante.
@@ -171,7 +197,7 @@ form.addEventListener('submit', (e) => {
   v.paginas = Number(form.paginas.value) || 0;
   const falha = !v.titulo ? ['titulo', 'Escreva o nome do livro.'] : !form.paginas.checkValidity() ? ['paginas', 'Confira o número de páginas.'] : quer ? null : !v.inicio ? ['inicio', 'Informe a data de início.'] : !dataCerta(v.inicio) ? ['inicio', ANO_ERRADO]
     : lido && !v.termino ? ['termino', 'Informe a data de término.'] : lido && !dataCerta(v.termino) ? ['termino', ANO_ERRADO] : lido && v.termino < v.inicio ? ['termino', 'O término não pode ser antes do início.'] : null;
-  if (falha) { $('#erro').textContent = falha[1]; form[falha[0]].focus(); return; }
+  if (falha) { $('#erro').textContent = falha[1]; if (falha[0] === 'paginas') detalhes.open = true; form[falha[0]].focus(); return; }
   const antes = { ...estado.livros.find((x) => x.id === ui.editando) }, guardou = volta(antes, form.situacao.value);
   if (guardou) { guardarLeitura(antes); antes.pagina = 0; }
   // Voltar com a mesma data de início é a mesma leitura, não uma nova.

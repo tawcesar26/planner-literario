@@ -5,6 +5,9 @@ import { estado, ui } from '../dados/estado.js';
 import { cabeca, segmentos, vazio } from '../pecas.js';
 import { esc, MESES } from '../util.js';
 
+// As opções do formulário de livro.
+const lista = (campo, titulo, novo) => { const c = estado.config; return `<div class="cartao"><h2>${titulo}</h2><div class="linha">${c[campo].map((g, i) => `<span class="etiqueta grande">${esc(g)}<button type="button" data-acao="remover" data-campo="${campo}" data-id="${i}" aria-label="Remover ${esc(g)}" ${c[campo].length === 1 ? 'disabled' : ''}>×</button></span>`).join('')}</div>
+    <form class="somar" data-campo="${campo}"><input name="valor" aria-label="${novo}" placeholder="${novo}" autocomplete="off"><button class="botao claro">Adicionar</button></form></div>`; };
 export function personalizar() {
   const c = estado.config;
   const SECOES = {
@@ -16,6 +19,7 @@ export function personalizar() {
         <div class="campos uma depois"><label>Fala do mascote<input data-config="fala" value="${esc(c.fala)}" maxlength="90" placeholder="Em branco, ele comenta suas leituras"></label></div></section>
       <section class="cartao"><h2>Citações</h2><ul class="citacoes">${estado.citacoes.map((q, i) => `<li><div><p>${esc(q.texto)}</p><small>${esc(q.fonte)}</small></div><button class="fechar" type="button" data-acao="removerCitacao" data-id="${i}" aria-label="Remover citação ${i + 1}">×</button></li>`).join('') || `<li>${vazio('Nenhuma citação ainda.')}</li>`}</ul>
         <form class="nova-citacao campos"><label class="largo">Nova citação<textarea name="texto" rows="2" maxlength="400" required></textarea></label><label>Autor e livro<input name="fonte" autocomplete="off"></label><button class="botao claro">Adicionar citação</button></form></section>`],
+    listas: ['Gêneros e formatos', () => `<section class="dois">${lista('generos', 'Gêneros', 'Novo gênero')}${lista('formatos', 'Formatos', 'Novo formato')}</section>`],
     aparencia: ['Aparência', () => `<section class="cartao"><h2>Cores</h2><div class="temas" role="group" aria-label="Temas prontos">${Object.entries(TEMAS).map(([k, r]) => `<button type="button" data-acao="tema" data-id="${k}" data-tema="${k}" aria-pressed="${c.tema === k && !Object.keys(c.cores).length}"><i></i><span>${r}</span></button>`).join('')}</div>
         <div class="titulo-cores"><h3>Suas cores</h3>${Object.keys(c.cores).length ? `<button class="ligacao" type="button" data-acao="limparCores">Voltar às cores do tema ${TEMAS[c.tema]}</button>` : ''}</div>
         <p class="dica">Troque só as que quiser. Escolher um tema pronto substitui todas.</p>
@@ -26,7 +30,7 @@ export function personalizar() {
       <section class="dois"><div class="cartao"><h2>Letra dos títulos</h2>${segmentos('fonte', 'Letra dos títulos', Object.entries(FONTES), c.fonte)}</div>
         <div class="cartao"><h2>Cantos</h2>${segmentos('cantos', 'Cantos', Object.entries(CANTOS), c.cantos)}</div></section>`],
   };
-  return `${cabeca('Personalizar', 'Deixe o planner com a sua cara')}
+  return `${cabeca('Personalizar', 'Deixe o planner com a sua cara. Cada mudança é salva na hora.')}
   <div class="abas" role="group" aria-label="Seções">${Object.entries(SECOES).map(([k, [nome]]) => `<button type="button" data-acao="secao" data-id="${k}" aria-pressed="${ui.secao === k}">${nome}</button>`).join('')}</div>
   ${SECOES[ui.secao][1]()}`;
 }

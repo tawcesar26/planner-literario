@@ -13,6 +13,8 @@ addEventListener('hashchange', (e) => {
   // Abrir um livro e voltar devolve a pessoa ao mesmo ponto, com a mesma busca.
   const v = ui.volta, noLivro = location.hash.startsWith('#/livro/'), voltou = v && e.oldURL.includes('#/livro/') && (location.hash || '#/painel') === v.hash;
   if (!noLivro && !voltou) { ui.busca = ''; ui.filtrosAbertos = false; }
+  // Sair do Início termina a edição: tudo já foi salvo.
+  if (ui.editarHome && !['', '#/painel'].includes(location.hash)) { ui.editarHome = false; Banco.esquecerMudancas(); }
   Importar.recomecar(); desenhar(); scrollTo(0, voltou ? v.y : 0);
   ((voltou && [...tela.querySelectorAll('[data-acao="livro"]')].find((x) => x.dataset.id === v.id)) || tela).focus({ preventScroll: true });
 });

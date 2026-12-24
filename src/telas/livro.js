@@ -3,6 +3,7 @@ import { anosDaMeta } from '../calculos.js';
 import { Busca } from '../busca.js';
 import { estado, guardarVisao, ui } from '../dados/estado.js';
 import { Banco } from '../dados/banco.js';
+import { terminar } from '../formulario.js';
 import { desenhar } from '../navegacao.js';
 import { barraLeitura, capa, estrelas, ICONES, notaTexto, parteLida } from '../pecas.js';
 import { $, anoDe, avisar, dataComAno, dias, esc, focar, guardarLeitura, hojeISO, interrompida, plural, tela } from '../util.js';
@@ -48,20 +49,40 @@ export function livro() {
 }
 
 /* ---------- ações ---------- */
-export function andar(id, muda) {
+// O que muda ao começar, terminar ou reler. Só isso volta ao desfazer: uma anotação escrita depois fica.
+const DA_LEITURA = ['inicio', 'termino', 'nota', 'quando', 'pagina', 'leituras'];
+/** Grava uma mudança de leitura e mostra o aviso com Desfazer. */
+export function mudarLeitura(l, mudar, texto) {
+  const antes = structuredClone(l); mudar(l); Banco.salvarLivro(l); desenhar();
+  avisar(texto, ['Desfazer', () => {
+    const x = achar(l.id); if (!x) return;
+    DA_LEITURA.forEach((k) => { x[k] = antes[k]; }); Banco.salvarLivro(x); desenhar(); avisar('Desfeito.');
+  }]);
+}
+// Atualiza o quadro sem trocar os campos: tocar em outro número ou no +10 logo depois de digitar funciona de primeira.
+function mostrarProgresso(l) {
+  const velho = tela.querySelector('.cartao:has(> .onde)'), novo = document.createElement('div'); novo.innerHTML = progresso(l);
+  const campos = (e) => [...e.querySelectorAll('[data-progresso]')], nomes = (e) => campos(e).map((c) => c.dataset.progresso).join();
+  if (!velho || nomes(velho) !== nomes(novo)) return desenhar();
+  campos(velho).forEach((c, i) => { if (c !== document.activeElement) c.value = campos(novo)[i].value; });
+  const depois = (e) => { const o = e.querySelector('.onde'), r = []; for (let s = o.nextElementSibling; s; s = s.nextElementSibling) r.push(s); return r; };
+  const partes = depois(novo); depois(velho).forEach((e) => e.remove()); velho.append(...partes); Banco.observar();
+}
+export function andar(id, muda, digitou) {
   const l = achar(id); if (!l) return;
   Object.assign(l, muda);
   if (l.paginas) l.pagina = Math.min(l.pagina || 0, l.paginas);
-  Banco.salvarLivro(l); desenhar();
-  if (l.paginas && l.pagina === l.paginas) avisar('Última página! Toque em Terminei para dar a nota.');
+  Banco.salvarLivro(l); if (digitou) mostrarProgresso(l); else desenhar();
+  if (l.paginas && l.pagina === l.paginas) avisar('Última página! Terminou o livro?', ['Terminei', () => terminar(id)]);
 }
 export const mudarProgresso = (campo) => {
   const l = livroAberto(), n = Math.round(Number(campo.value));
   const pct = campo.dataset.progresso === 'porcento';
   if (!campo.checkValidity() || !Number.isFinite(n) || campo.value === '') { avisar(pct ? 'Use um número de 0 a 100.' : 'Confira o número de páginas.'); return desenhar(); }
-  if (pct) return andar(l?.id, { pagina: Math.round((n * l.paginas) / 100) });
-  andar(l?.id, { [campo.dataset.progresso]: n });
+  if (pct) return andar(l?.id, { pagina: Math.round((n * l.paginas) / 100) }, true);
+  andar(l?.id, { [campo.dataset.progresso]: n }, true);
 };
+
 // Procura pelo título e autor, só quando a pessoa pede. O que ela já escreveu não é trocado.
 export async function buscarTotal(botao) {
   const { id, titulo, autor } = livroAberto() || {}; if (!id) return;
@@ -74,22 +95,25 @@ export async function buscarTotal(botao) {
 }
 export const medir = (forma) => { ui.porcento = forma === 'porcento'; guardarVisao(); desenhar(); $(`[data-acao="medir"][data-id="${forma}"]`)?.focus({ preventScroll: true }); };
 export const passo = (n) => { const l = livroAberto(); if (l && ui.porcento) n = Math.sign(n) * Math.max(1, Math.round((Math.abs(n) * l.paginas) / 100)); if (l) andar(l.id, { pagina: Math.min(20000, Math.max(0, (l.pagina || 0) + n)) }); };
-const gravar = (l) => { Banco.salvarLivro(l); desenhar(); tela.focus({ preventScroll: true }); };
 export function reler(id) {
-  const l = achar(id); guardarLeitura(l);
-  Object.assign(l, { inicio: hojeISO(), termino: '', nota: 0, quando: '', pagina: 0 }); gravar(l); avisar('Boa releitura! A leitura de antes está no histórico.');
+  mudarLeitura(achar(id), (l) => { guardarLeitura(l); Object.assign(l, { inicio: hojeISO(), termino: '', nota: 0, quando: '', pagina: 0 }); }, 'Boa releitura! A leitura de antes está no histórico.');
+  tela.focus({ preventScroll: true });
 }
 // Troca a leitura atual pela escolhida; a atual, se houver, vai para o histórico.
 export function voltarLeitura(i) {
   const l = livroAberto(), r = l?.leituras?.[i]; if (!r) return;
   // Uma leitura sem terminar continua na meta em que o livro está agora.
   const quando = r.quando || (!r.termino && !l.termino && l.quando) || '';
-  l.leituras = l.leituras.filter((x) => x !== r); guardarLeitura(l);
-  Object.assign(l, { inicio: r.inicio, termino: r.termino, nota: r.nota, quando, pagina: r.pagina || 0 }); gravar(l); avisar(r.termino ? 'Leitura de volta, com as datas e a nota.' : 'Leitura de volta, de onde você parou.');
+  mudarLeitura(l, () => {
+    l.leituras = l.leituras.filter((x) => x !== r); guardarLeitura(l);
+    Object.assign(l, { inicio: r.inicio, termino: r.termino, nota: r.nota, quando, pagina: r.pagina || 0 });
+  }, r.termino ? 'Leitura de volta, com as datas e a nota.' : 'Leitura de volta, de onde você parou.');
+  tela.focus({ preventScroll: true });
 }
 export function apagarLeitura(i) {
-  const l = livroAberto(), r = l?.leituras?.[i]; if (!r || !confirm('Apagar esta leitura do histórico? Ela deixa de contar nos totais, e não dá para desfazer.')) return;
-  l.leituras = l.leituras.filter((x) => x !== r); gravar(l);
+  const l = livroAberto(), r = l?.leituras?.[i]; if (!r) return;
+  mudarLeitura(l, () => { l.leituras = l.leituras.filter((x) => x !== r); }, 'Leitura apagada do histórico. Ela não conta mais nos totais.');
+  tela.focus({ preventScroll: true });
 }
 // Só muda o ano da meta: a situação, as datas e a página continuam iguais.
 export function mudarMeta(campo) {

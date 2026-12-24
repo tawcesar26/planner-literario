@@ -25,23 +25,25 @@ function ritmo() {
 
 export function estatisticas() {
   const t = ui.todos, ls = t ? concluidos() : lidos(), pa = porAno(), topo = [...pa].sort((a, b) => b[1] - a[1])[0], ord = [...ls].sort((a, b) => dias(a) - dias(b)), v = porMes(), melhor = v.indexOf(Math.max(...v));
-  const favoritos = favoritosDe(ls);
+  const favoritos = favoritosDe(ls), comTotal = ls.filter((l) => l.paginas), paginas = comTotal.reduce((s, l) => s + l.paginas, 0);
   const rapido = ord[0], longo = ord[ord.length - 1];
   return `
   ${cabeca('Estatísticas', `${livros(ls.length)} ${ls.length === 1 ? 'concluído' : 'concluídos'}${t ? ' em todos os anos' : ` em ${ui.ano}`}`, seletorAno(true))}
   <section class="cartao resumo" aria-label="Ritmo de leitura">
+    ${paginas ? indicador('Páginas lidas', paginas.toLocaleString('pt-BR'), comTotal.length < ls.length ? `em ${comTotal.length} de ${livros(ls.length)}` : '') : ''}
     ${indicador('Tempo médio por livro', ls.length ? plural(Math.round(ls.reduce((s, l) => s + dias(l), 0) / ls.length), 'dia', 'dias') : '–')}
     ${indicador('Leitura mais rápida', rapido ? plural(dias(rapido), 'dia', 'dias') : '–', rapido?.titulo)}
     ${indicador('Leitura mais longa', longo ? plural(dias(longo), 'dia', 'dias') : '–', longo?.titulo)}
     ${t ? indicador('Ano com mais livros', topo ? topo[0] : '–', topo ? livros(topo[1]) : '') : indicador('Mês com mais livros', ls.length ? MESES[melhor] : '–', ls.length ? livros(v[melhor]) : '')}
   </section>
   <section class="cartao"><h2>${t ? 'Livros por ano' : `Ritmo de ${ui.ano}`}</h2>${t ? barras(pa) : ritmo()}</section>
-  <section class="tres">
+  <section class="dois">
     <div class="cartao"><h2>Notas</h2>${barras([5, 4.5, 4, 3.5, 3, 2.5, 2, 1.5, 1, 0.5].map((n) => [`${notaTexto(n)} ${n > 1 ? 'estrelas' : 'estrela'}`, ls.filter((l) => l.nota === n).length]).filter(([, n]) => n))}</div>
+    <div class="cartao"><h2>Gêneros</h2>${barras(contar(ls, 'genero').slice(0, 8), 'Preencha o gênero dos livros para ver este gráfico.')}</div>
     <div class="cartao"><h2>Formatos</h2>${barras(contar(ls, 'formato'))}</div>
     <div class="cartao"><h2>Autores mais lidos</h2>${barras(contar(ls, 'autor').slice(0, 5))}</div>
   </section>
-  <section class="cartao"><h2>Favoritos</h2>${fileira(favoritos, 'Marque um livro como favorito, ou dê 5 estrelas, para ele aparecer aqui.')}</section>`;
+  <section class="cartao"><h2>Favoritos e 5 estrelas</h2>${fileira(favoritos, 'Marque um livro como favorito, ou dê 5 estrelas, para ele aparecer aqui.')}</section>`;
 }
 let larguraAntes = larguraGrafico();
 addEventListener('resize', () => { if (larguraAntes !== (larguraAntes = larguraGrafico()) && rota() === 'estatisticas') desenhar(); });

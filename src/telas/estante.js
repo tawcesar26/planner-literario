@@ -53,16 +53,16 @@ function filtros() {
   return `<div class="filtros ${ui.filtrosAbertos ? 'abertos' : ''}" id="filtros">
     ${escolha('genero', 'Gênero', [['', 'Gênero'], ...usados('genero', estado.config.generos)], f.genero)}${escolha('formato', 'Formato', [['', 'Formato'], ...usados('formato', estado.config.formatos)], f.formato)}
     ${aba() === 'quero' ? '' : escolha('nota', 'Nota', [['', 'Nota'], ['5', '5 estrelas'], ['4', '4 ou mais'], ['3', '3 ou mais']], f.nota)}${escolha('ordem', 'Ordem', [['recentes', 'Mais recentes'], ['antigos', 'Mais antigos']], ui.ordem)}
-    <button class="filtro" type="button" data-acao="favoritos" aria-pressed="${f.favorito}"><span aria-hidden="true">♥</span> Favoritos</button></div>`;
+    <button class="filtro" type="button" data-acao="favoritos" aria-pressed="${f.favorito}"><span aria-hidden="true">♥</span> Favoritos</button>
+    ${ui.modo === 'grade' ? segmentos('tamanho', 'Tamanho das capas', [['P', ICONES.pequena, 'Capas pequenas'], ['M', ICONES.media, 'Capas médias'], ['G', ICONES.grande, 'Capas grandes']], ui.tamanho) : ''}
+    ${segmentos('modo', 'Visualização', [['grade', ICONES.grade, 'Capas'], ['tabela', ICONES.tabela, 'Lista']], ui.modo)}</div>`;
 }
 export function estante() {
   const { titulo, corpo } = conteudoEstante(), n = lendo().length, q = quero().length, ativos = filtrando();
   return `<header class="cabeca da-estante ${ui.busca.trim() ? 'buscando' : ''}"><div id="estante-titulo" aria-live="polite">${titulo}</div>
     ${segmentos('aba', 'Situação', [['lidos', 'Lidos'], ['lendo', `Lendo${n ? ` ${n}` : ''}`], ['quero', `Quero ler${q ? ` ${q}` : ''}`]], aba())}</header>
   <div class="barra-estante"><label class="busca">${ICONES.lupa}<input type="search" id="busca" aria-label="Buscar por título, autor ou gênero" placeholder="Buscar livro" value="${esc(ui.busca)}" autocomplete="off"></label>
-    <button class="filtro abre-filtros" type="button" data-acao="filtros" aria-expanded="${ui.filtrosAbertos}" aria-controls="filtros">Filtros${ativos ? ` ${ativos}` : ''}</button>${filtros()}
-    ${ui.modo === 'grade' ? segmentos('tamanho', 'Tamanho das capas', [['P', ICONES.pequena, 'Capas pequenas'], ['M', ICONES.media, 'Capas médias'], ['G', ICONES.grande, 'Capas grandes']], ui.tamanho) : ''}
-    ${segmentos('modo', 'Visualização', [['grade', ICONES.grade, 'Capas'], ['tabela', ICONES.tabela, 'Lista']], ui.modo)}</div>
+    <button class="filtro abre-filtros" type="button" data-acao="filtros" aria-expanded="${ui.filtrosAbertos}" aria-controls="filtros">Filtros${ativos ? ` ${ativos}` : ''}</button>${filtros()}</div>
   <div id="estante-livros">${corpo}</div>`;
 }
 // Atualiza só os resultados, para o campo de busca não perder o cursor.

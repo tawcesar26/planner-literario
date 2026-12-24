@@ -78,7 +78,7 @@ Deixam de existir: senhas, links de convite, bloqueio por tentativas e a chave a
 | `js/busca.js`, `css/`, `img/` | Quase sem mudança |
 | `?v=11` mudado à mão | O Vite troca o nome dos arquivos a cada versão |
 
-Regras que continuam: livros são gravados na hora; Personalizar, metas e listas esperam o botão Salvar.
+Regras que continuam: tudo é gravado na hora, com Desfazer no aviso.
 
 **O que se perde:** a cópia de segurança automática (vira **Exportar meus dados**), o histórico detalhado de atividade (fica o último acesso) e a edição direta na planilha.
 

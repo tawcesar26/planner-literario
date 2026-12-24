@@ -46,7 +46,12 @@ export async function copiar(t, aviso) {
 let relogioAviso;
 // Só onde há mouse ou teclado: no toque, o foco posto pelo código faz o iPhone abrir de novo a lista, a cor ou o teclado.
 export const focar = (e) => { if (!matchMedia('(pointer:coarse)').matches) e?.focus({ preventScroll: true }); };
-export function avisar(texto) {
-  const a = $('#aviso'); a.textContent = texto; a.classList.add('visivel');
-  clearTimeout(relogioAviso); relogioAviso = setTimeout(() => a.classList.remove('visivel'), 4000);
+/** `acao` é um botão dentro do aviso, como [rótulo, função]; com ele, o aviso fica mais tempo na tela. */
+export function avisar(texto, acao) {
+  const a = $('#aviso'), sumir = () => a.classList.remove('visivel'); a.textContent = texto;
+  if (acao) {
+    const b = Object.assign(document.createElement('button'), { type: 'button', textContent: acao[0] });
+    b.addEventListener('click', () => { sumir(); acao[1](); if (!document.querySelector('dialog[open]')) tela.focus({ preventScroll: true }); }); a.append(b);
+  }
+  a.classList.add('visivel'); clearTimeout(relogioAviso); relogioAviso = setTimeout(sumir, acao ? 8000 : 4000);
 }

@@ -74,7 +74,6 @@ export const Importar = (() => {
     if (faz === 'voltar') { pacote = null; mudar('inicio'); }
     else if (faz === 'repetir') gravarTudo();
     else if (faz === 'gravar') {
-      if (Banco.temRascunho()) return erro('Há alterações não salvas. Salve ou descarte antes, na barra de baixo.');
       if (!navigator.onLine) return erro('Você está sem internet.');
       if (pacote.soCapas) {
         const { vazias, trocas, parecidas } = pacote.soCapas, escolhidos = [...vazias, ...($('#trocar-capas')?.checked ? trocas : []), ...parecidas.filter((_, i) => $(`[data-parecida="${i}"]`)?.checked)];

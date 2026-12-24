@@ -50,8 +50,6 @@ try { const a = JSON.parse(localStorage.getItem('bookie-aparencia')); if (a) { O
 </header>
 <main id="tela" tabindex="-1"></main>
 
-<div class="barra-salvar" id="barra-salvar" role="region" aria-label="Alterações não salvas" hidden><span>Alterações não salvas</span><button class="botao claro" type="button" data-acao="descartarTudo">Descartar</button><button class="botao" type="button" data-acao="salvarTudo">Salvar</button></div>
-
 <dialog id="janela" aria-labelledby="janela-titulo">
   <form id="form" novalidate>
     <div class="janela-topo">
@@ -80,11 +78,16 @@ try { const a = JSON.parse(localStorage.getItem('bookie-aparencia')); if (a) { O
         <label class="largo">Autor<input name="autor" maxlength="500" autocomplete="off"></label>
         <label>Data de início<input type="date" name="inicio" required></label>
         <label id="campo-termino">Data de término<input type="date" name="termino"></label>
-        <label>Gênero<select name="genero"></select></label>
-        <label>Formato<select name="formato"></select></label>
-        <label id="campo-paginas">Páginas<input type="number" name="paginas" min="1" max="20000" inputmode="numeric" placeholder="Total"></label>
-        <label id="campo-quando"><span id="rotulo-quando">Quando quer ler</span><select name="quando"></select></label>
         <fieldset class="largo" id="campo-nota"><legend>Nota</legend><div class="notas" id="notas"></div></fieldset>
+        <details class="largo mais-detalhes" id="mais-detalhes">
+          <summary><span>Mais detalhes<small id="resumo-detalhes"></small></span><svg class="icone" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
+          <div class="campos">
+            <label>Gênero<select name="genero"></select></label>
+            <label>Formato<select name="formato"></select></label>
+            <label id="campo-paginas">Páginas<input type="number" name="paginas" min="1" max="20000" inputmode="numeric" placeholder="Total"></label>
+            <label id="campo-quando"><span id="rotulo-quando">Quando quer ler</span><select name="quando"></select></label>
+          </div>
+        </details>
         <label class="largo favorito"><input type="checkbox" name="favorito" class="oculto"><b aria-hidden="true">♥</b>Favorito</label>
       </div>
     </div>
@@ -106,6 +109,15 @@ try { const a = JSON.parse(localStorage.getItem('bookie-aparencia')); if (a) { O
     </div>
     <p class="erro" id="erro-terminar" role="alert"></p>
     <div class="janela-pe"><button class="botao claro" type="button" data-acao="fechar">Cancelar</button><button class="botao" type="submit">Concluir</button></div>
+  </form>
+</dialog>
+<dialog id="atualizar" class="pequena" aria-labelledby="atualizar-titulo">
+  <form id="form-atualizar" novalidate>
+    <div class="janela-topo"><h2 id="atualizar-titulo">Até onde você leu?</h2><button class="fechar" type="button" data-acao="fechar" aria-label="Fechar">×</button></div>
+    <p class="suave" id="atualizar-livro"></p>
+    <div class="onde depois" id="atualizar-onde"></div>
+    <p class="erro" id="erro-atualizar" role="alert"></p>
+    <div class="janela-pe"><button class="botao claro" type="button" data-acao="fechar">Cancelar</button><button class="botao" type="submit">Salvar</button></div>
   </form>
 </dialog>
 <dialog id="escolher" class="pequena" aria-labelledby="escolher-titulo">

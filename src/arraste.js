@@ -1,15 +1,16 @@
 // Arrastar blocos da página inicial e a dica que segue o ponteiro.
 import { BLOCOS } from './blocos.js';
-import { estado } from './dados/estado.js';
 import { desenhar } from './navegacao.js';
+import { soltarBloco } from './pagina.js';
 import { $, tela } from './util.js';
 
 // O destino fica destacado e a ordem só muda ao soltar: o bloco assume o lugar do destacado.
 let arraste = null;
 function passoArraste() {
   if (!arraste) return;
-  const { bloco, x, y } = arraste;
-  if (y < 90) scrollBy(0, -10); else if (y > innerHeight - 90) scrollBy(0, 10);
+  const { bloco, x, y, inicio, acima, abaixo } = arraste;
+  // A página só rola quando o dedo vai até a beirada: segurar um bloco que já está perto dela não mexe em nada.
+  if (y < acima && y < inicio - 12) scrollBy(0, -10); else if (y > abaixo && y > inicio + 12) scrollBy(0, 10);
   const alvo = document.elementFromPoint(x, y)?.closest('.bloco');
   if (alvo !== arraste.alvo) {
     arraste.alvo?.classList.remove('destino'); arraste.alvo = alvo;
@@ -21,19 +22,17 @@ function passoArraste() {
 }
 function soltar(valeu) {
   if (!arraste) return;
-  const { bloco, x, y } = arraste, alvo = document.elementFromPoint(x, y)?.closest('.bloco'), h = estado.config.home;
+  const { bloco, x, y } = arraste, alvo = document.elementFromPoint(x, y)?.closest('.bloco');
   arraste = null; flutuante.hidden = true;
-  if (valeu && alvo && alvo !== bloco) {
-    const de = h.findIndex(([b]) => b === bloco.dataset.bloco), ate = h.findIndex(([b]) => b === alvo.dataset.bloco);
-    h.splice(ate, 0, ...h.splice(de, 1));
-  }
-  desenhar();
+  if (valeu && alvo && alvo !== bloco) soltarBloco(bloco.dataset.bloco, alvo.dataset.bloco); else desenhar();
 }
 tela.addEventListener('pointerdown', (e) => {
   const bloco = e.button === 0 && e.target.closest('.alca')?.closest('.bloco');
   if (!bloco) return;
   e.preventDefault(); bloco.classList.add('arrastando');
-  arraste = { bloco, alvo: null, x: e.clientX, y: e.clientY }; passoArraste();
+  // No celular, o menu de baixo cobre o fim da tela: a beirada fica antes dele.
+  const menu = $('.menu').getBoundingClientRect().top, fundo = menu > innerHeight / 2 ? menu : innerHeight;
+  arraste = { bloco, alvo: null, x: e.clientX, y: e.clientY, inicio: e.clientY, acima: (tela.querySelector('.barra-editar')?.getBoundingClientRect().bottom || 0) + 50, abaixo: fundo - 60 }; passoArraste();
 });
 document.addEventListener('pointermove', (e) => { if (arraste) { arraste.x = e.clientX; arraste.y = e.clientY; } });
 document.addEventListener('pointerup', (e) => { if (arraste) { arraste.x = e.clientX; arraste.y = e.clientY; soltar(true); } });

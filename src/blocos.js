@@ -5,7 +5,7 @@ import { anoPlano, anos, concluidos, contar, favoritosDe, leituras, lendo, lidos
 import { estado, ui } from './dados/estado.js';
 import { Banco } from './dados/banco.js';
 import { ehPompom, falaAtual, temOutras } from './falas.js';
-import { barraLeitura, barras, capa, cartaoLivro, colunas, fileira, indicador, itemLivro, parteLida, vazio } from './pecas.js';
+import { barraLeitura, barras, capa, cartaoLivro, colunas, fileira, indicador, parteLida, vazio } from './pecas.js';
 import { anoDe, dataComAno, esc, hora, livros, mesDe, MESES, plural } from './util.js';
 
 export const MODELOS = {
@@ -44,26 +44,28 @@ export const BLOCOS = {
   lendo: ['Lendo agora', () => {
     const atual = lendo(), l = atual[0];
     const terminei = (x) => `<button class="botao claro" type="button" data-acao="terminei" data-id="${esc(x.id)}" aria-label="Terminei ${esc(x.titulo)}">Terminei</button>`;
-    return l ? `<div class="cartao lendo"><div class="atual"><button class="abrir" type="button" data-acao="livro" data-id="${esc(l.id)}" aria-label="Abrir ${esc(l.titulo)}">${capa(l)}</button><div class="sobre-livro"><span class="sobre">Lendo agora</span><strong>${esc(l.titulo)}</strong><span>${esc(l.autor)}</span><small>Início em ${dataComAno(l.inicio)}${l.formato ? ` · ${esc(l.formato)}` : ''}</small>${l.paginas ? `<small>Página ${l.pagina || 0} de ${l.paginas}</small>${barraLeitura(l)}` : ''}<div class="linha">${terminei(l)}<button class="ligacao" type="button" data-acao="livro" data-id="${esc(l.id)}" aria-label="Atualizar a página de ${esc(l.titulo)}">Atualizar</button></div></div></div>
-      ${atual.length > 1 ? `<ul class="outros">${atual.slice(1).map((x) => `<li><button class="ligacao" type="button" data-acao="livro" data-id="${esc(x.id)}">${esc(x.titulo)}<small>desde ${dataComAno(x.inicio)}${x.paginas ? ` · página ${x.pagina || 0} de ${x.paginas} (${parteLida(x)}%)` : ''}</small></button>${terminei(x)}</li>`).join('')}</ul><button class="ligacao mais-lendo" type="button" data-acao="verLendo">Mais ${plural(atual.length - 1, 'leitura', 'leituras')}</button>` : ''}</div>`
+    const atualizar = (x) => `<button class="ligacao" type="button" data-acao="atualizar" data-id="${esc(x.id)}" aria-label="Atualizar a página de ${esc(x.titulo)}">Atualizar</button>`;
+    return l ? `<div class="cartao lendo"><div class="atual"><button class="abrir" type="button" data-acao="livro" data-id="${esc(l.id)}" aria-label="Abrir ${esc(l.titulo)}">${capa(l)}</button><div class="sobre-livro"><span class="sobre">Lendo agora</span><strong>${esc(l.titulo)}</strong><span>${esc(l.autor)}</span><small>Início em ${dataComAno(l.inicio)}${l.formato ? ` · ${esc(l.formato)}` : ''}</small>${l.paginas ? `<small>Página ${l.pagina || 0} de ${l.paginas}</small>${barraLeitura(l)}` : ''}<div class="linha">${terminei(l)}${atualizar(l)}</div></div></div>
+      ${atual.length > 1 ? `<ul class="outros">${atual.slice(1).map((x) => `<li><button class="ligacao" type="button" data-acao="livro" data-id="${esc(x.id)}">${esc(x.titulo)}<small>desde ${dataComAno(x.inicio)}${x.paginas ? ` · página ${x.pagina || 0} de ${x.paginas} (${parteLida(x)}%)` : ''}</small></button><span class="linha">${atualizar(x)}${terminei(x)}</span></li>`).join('')}</ul><button class="ligacao mais-lendo" type="button" data-acao="verLendo">Mais ${plural(atual.length - 1, 'leitura', 'leituras')}</button>` : ''}</div>`
       : `<div class="atual sem cartao"><strong>Nenhuma leitura em andamento</strong><button class="botao" type="button" data-acao="novo">Começar um livro</button></div>`;
   }],
   plano: ['Livros da meta', () => {
     const ano = anoPlano(), proximo = new Date().getFullYear() + 1, lista = [...new Set([proximo, ano, ...estado.livros.filter((l) => l.quando).map((l) => Number(l.quando)), ...anos()])].sort((a, b) => b - a), ls = planejados(ano), n = ls.filter((l) => l.termino).length, meta = metaDe(ano);
     // O que já foi lido continua no quadro, marcado e no fim da fila.
-    const item = (l) => (l.termino ? `<div class="na-fila feito">${cartaoLivro(l)}<span class="etiqueta">✓ Lido</span></div>` : itemLivro(l));
+    const item = (l) => (l.termino ? `<div class="na-fila feito">${cartaoLivro(l)}<span class="etiqueta">✓ Lido</span></div>` : cartaoLivro(l));
     return `<div class="cartao"><div class="titulo-bloco"><div><h2>Livros da meta<span class="oculto"> de ${ano}</span></h2>${ls.length ? `<p class="suave">${meta ? `${ls.length} de ${meta} ${meta === 1 ? 'escolhido' : 'escolhidos'}` : `${livros(ls.length)} ${ls.length === 1 ? 'escolhido' : 'escolhidos'}`} · ${plural(n, 'lido', 'lidos')}</p>` : ''}</div><select class="ano" data-plano aria-label="Ano da meta">${lista.map((a) => `<option ${a === ano ? 'selected' : ''}>${a}</option>`).join('')}</select></div>
       ${ls.length ? `<div class="fileira">${ls.map(item).join('')}</div>` : vazio(`Monte a lista de livros da meta de ${ano}.`)}<button class="botao claro depois" type="button" data-acao="escolherPlano" data-id="${ano}">Escolher livros</button></div>`;
   }],
   quero: ['Quero ler', () => {
-    const ls = quero();
-    return `<div class="cartao"><div class="titulo-bloco"><h2>Quero ler</h2>${ls.length ? `<button class="ligacao" type="button" data-acao="verQuero">${ls.length === 1 ? 'Ver na estante' : `Ver os ${ls.length}`}</button>` : ''}</div>${ls.length ? fileira(ls.slice(0, 8)) : `${vazio('Guarde aqui os livros que você ainda vai ler.')}<button class="botao claro depois" type="button" data-acao="novo" data-id="quero">Adicionar livro</button>`}</div>`;
+    // Quem já aparece em Livros da meta não se repete aqui.
+    const todos = quero(), naMeta = estado.config.home.some(([b]) => b === 'plano') ? planejados(anoPlano()).map((l) => l.id) : [], ls = todos.filter((l) => !naMeta.includes(l.id));
+    return `<div class="cartao"><div class="titulo-bloco"><h2>Quero ler</h2>${todos.length ? `<button class="ligacao" type="button" data-acao="verQuero">${todos.length === 1 ? 'Ver na estante' : `Ver os ${todos.length}`}</button>` : ''}</div>${ls.length ? fileira(ls.slice(0, 8)) : todos.length ? vazio('Todos já estão em Livros da meta.') : `${vazio('Guarde aqui os livros que você ainda vai ler.')}<button class="botao claro depois" type="button" data-acao="novo" data-id="quero">Adicionar livro</button>`}</div>`;
   }],
   meta: ['Meta do ano', () => {
     const n = lidos().length, meta = metaDe(ui.ano), falta = meta - n, ritmo = falta > 0 ? ritmoHoje(ui.ano) : 0;
     if (!meta) return `<div class="cartao metas"><h2>Leituras de ${ui.ano}</h2><p class="numero"><strong>${n}</strong> ${n === 1 ? 'livro' : 'livros'}</p>${semMeta(ui.ano) ? '<p class="suave">Ano sem meta</p>' : '<button class="botao claro" type="button" data-acao="irMetas">Definir meta do ano</button>'}</div>`;
     return `<div class="cartao metas"><h2>Meta de ${ui.ano}</h2><p class="numero"><strong>${n}</strong> de ${livros(meta)}</p>
-      <div class="progresso" role="progressbar" aria-label="Progresso da meta" aria-valuemin="0" aria-valuemax="${meta}" aria-valuenow="${Math.min(n, meta)}"><b style="width:${Math.min(100, (n / meta) * 100)}%"></b>${ritmo ? `<i style="left:${(ritmo / meta) * 100}%"></i>` : ''}</div><p class="suave">${falta > 0 ? `${falta === 1 ? 'Falta' : 'Faltam'} ${falta}.` : 'Meta alcançada!'}</p></div>`;
+      <div class="progresso" role="progressbar" aria-label="Progresso da meta" aria-valuemin="0" aria-valuemax="${meta}" aria-valuenow="${Math.min(n, meta)}"><b style="width:${Math.min(100, (n / meta) * 100)}%"></b>${ritmo ? `<i style="left:${(ritmo / meta) * 100}%"></i>` : ''}</div><p class="suave">${falta > 0 ? `${falta === 1 ? 'Falta' : 'Faltam'} ${falta}.` : 'Meta alcançada!'}</p><button class="ligacao" type="button" data-acao="irMetas">Mudar meta</button></div>`;
   }],
   indicadores: ['Resumo do ano', () => {
     const ls = lidos();
@@ -77,6 +79,7 @@ export const BLOCOS = {
   calendario: ['Calendário', () => `<div class="cartao">${calendario()}</div>`],
   recentes: ['Últimos lidos', () => `<div class="cartao"><h2>Últimos lidos</h2>${fileira(concluidos().sort((a, b) => b.termino.localeCompare(a.termino)).slice(0, 8), 'Os livros concluídos aparecem aqui.')}</div>`],
   anos: ['Todos os anos', () => `<div class="cartao"><h2>Todos os anos</h2>${barras(porAno())}</div>`],
-  favoritos: ['Favoritos', () => `<div class="cartao"><h2>Favoritos do ano</h2>${fileira(favoritosDe(lidos()), 'Marque um livro como favorito, ou dê 5 estrelas, para ele aparecer aqui.')}</div>`],
+  favoritos: ['Favoritos', () => `<div class="cartao"><h2>Favoritos e 5 estrelas</h2>${fileira(favoritosDe(lidos()), 'Marque um livro como favorito, ou dê 5 estrelas, para ele aparecer aqui.')}</div>`],
 };
 export const modelos = () => `<div class="modelos">${Object.entries(MODELOS).map(([k, [nome, desc, bl]]) => `<button type="button" data-acao="modelo" data-id="${k}" aria-pressed="${JSON.stringify(bl) === JSON.stringify(estado.config.home)}"><span class="miniatura" aria-hidden="true">${bl.map(([, w]) => `<i class="${w}"></i>`).join('')}</span><strong>${nome}</strong><small>${desc}</small></button>`).join('')}</div>`;
+export const desfazer = () => `<button class="botao claro" type="button" data-acao="desfazerAjuste" ${Banco.podeDesfazer() ? '' : 'disabled'}>Desfazer</button>`;
