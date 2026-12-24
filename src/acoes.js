@@ -6,7 +6,7 @@ import { passadosEmBranco } from './calculos.js';
 import { Conta } from './conta.js';
 import { estado, guardarVisao, semFiltros, ui } from './dados/estado.js';
 import { Banco } from './dados/banco.js';
-import { abrir, achar, atualizar, comecar, escolha, escolher, fechar, fim, lerImagem, progresso, somarPagina, terminar, usarAchado } from './formulario.js';
+import { abrir, achar, atualizar, comecar, escolha, escolher, fechar, fim, lerImagem, maisAchados, progresso, somarPagina, terminar, usarAchado } from './formulario.js';
 import { cabecalho, desenhar, rota } from './navegacao.js';
 import { desfazerAjuste, editarHome, mostrarBloco, moverBloco, mudarLargura, ocultarBloco, usarModelo } from './pagina.js';
 import { abrirLivro, anotar, apagarLeitura, buscarTotal, favoritar, guardarAnotacao, medir, mudarMeta, mudarProgresso, passo, reler, voltar, voltarLeitura } from './telas/livro.js';
@@ -42,7 +42,7 @@ setInterval(() => {
 }, 1000);
 const ACOES = {
   editarPerfil,
-  achar, usarAchado: (d) => usarAchado(ui.achados[d.id]),
+  achar, maisAchados, usarAchado: (d) => usarAchado(ui.achados[d.id]),
   novo: (d) => abrir(null, d.id), editar: (d) => abrir(d.id), livro: (d) => abrirLivro(d.id), voltar, andar: (d) => passo(Number(d.id)), medir: (d) => medir(d.id), buscarTotal: (_, b) => buscarTotal(b), favoritar: (d) => favoritar(d.id), reler: (d) => reler(d.id), voltarLeitura: (d) => voltarLeitura(Number(d.id)), apagarLeitura: (d) => apagarLeitura(Number(d.id)), fechar: () => { fechar(); fim.close(); escolha.close(); progresso.close(); janelaPerfil.close(); }, atualizar: (d) => atualizar(d.id), somarPagina: (d) => somarPagina(Number(d.id)), terminei: (d) => terminar(d.id), comecar: (d) => { comecar(d.id); tela.focus({ preventScroll: true }); },
   escolherPlano: (d) => escolher(Number(d.id)),
   verLendo: () => { ui.busca = ''; ui.filtros = semFiltros(); ui.aba = 'lendo'; location.hash = '#/estante'; },

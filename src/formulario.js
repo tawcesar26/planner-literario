@@ -143,25 +143,29 @@ export function abrir(id, situacao, para) {
   mostrarAchados([]); ui.buscaLivro = 0;
   previa(); situar(); aoAbrir = preenchido(); janela.showModal(); janela.scrollTop = 0; focar(l ? form.titulo : form.achar);
 }
-function mostrarAchados(lista, aviso = '') {
+const CABEM = 6;
+function mostrarAchados(lista, aviso = '', todos = false) {
   ui.achados = lista; $('#achar-aviso').textContent = aviso;
-  $('#achados').innerHTML = lista.map((l, i) => `<button type="button" data-acao="usarAchado" data-id="${i}">${capa({ capa: l.miniatura, titulo: l.titulo })}<span><strong>${esc(l.titulo)}</strong><span class="suave">${esc([l.autor, l.editora].filter(Boolean).join(' · '))}</span></span></button>`).join('');
+  $('#achados').innerHTML = (todos ? lista : lista.slice(0, CABEM)).map((l, i) => `<button type="button" data-acao="usarAchado" data-id="${i}">${capa({ capa: l.miniatura, titulo: l.titulo })}<span><strong>${esc(l.titulo)}</strong><span class="suave">${esc([l.autor, l.editora, l.ano].filter(Boolean).join(' · '))}</span></span></button>`).join('')
+    + (!todos && lista.length > CABEM ? `<button class="ligacao" type="button" data-acao="maisAchados">Ver mais ${lista.length - CABEM}</button>` : '');
 }
+export function maisAchados() { mostrarAchados(ui.achados, $('#achar-aviso').textContent, true); $(`#achados [data-id="${CABEM}"]`)?.focus({ preventScroll: true }); }
 export async function achar() {
   const texto = form.achar.value.trim(), botao = $('[data-acao="achar"]'), vez = ui.buscaLivro = Date.now();
   if (texto.length < 2) { mostrarAchados([], 'Escreva o título, o autor ou o ISBN.'); form.achar.focus(); return; }
-  mostrarAchados([], 'Buscando edições brasileiras…'); botao.disabled = true;
+  mostrarAchados([], 'Buscando…'); botao.disabled = true;
   let lista = [], aviso;
   try {
-    lista = await Busca.procurar(texto);
+    const opcoes = { porCapa: !!ui.editando, chegou: (primeiros) => { if (vez === ui.buscaLivro) { mostrarAchados(primeiros, 'Toque no livro certo. Procurando mais edições…'); botao.disabled = false; } } };
+    lista = await Busca.procurar(texto, opcoes);
     const l = ui.editando && estado.livros.find((x) => x.id === ui.editando);
-    if (!lista.length && l && texto === `${l.titulo} ${l.autor}`.trim()) lista = await Busca.procurar(l.titulo);
+    if (!lista.length && l && texto === `${l.titulo} ${l.autor}`.trim()) lista = await Busca.procurar(l.titulo, opcoes);
     if (ui.editando) lista = lista.filter((x) => x.capa);
-    aviso = lista.length ? `${ui.editando ? 'Toque na capa certa.' : 'Toque no livro certo.'} Dados da Open Library.`
-      : ui.editando ? 'Não encontrei capa de edição brasileira. Tente só o título ou escolha uma foto.' : 'Não encontrei edição brasileira. Confira a grafia, acrescente o autor ou preencha à mão.';
+    aviso = lista.length ? `${ui.editando ? 'Toque na capa certa.' : 'Toque no livro certo.'} Dados da Apple Books e da Open Library.`
+      : ui.editando ? 'Não encontrei a capa. Tente só o título ou escolha uma foto.' : 'Não encontrei este livro. Confira a grafia, acrescente o autor ou preencha à mão.';
   } catch { aviso = 'Não consegui buscar agora. Tente de novo ou preencha à mão.'; }
-  botao.disabled = false;
-  if (vez === ui.buscaLivro) mostrarAchados(lista, aviso);
+  if (vez !== ui.buscaLivro) return; // já escolheu, ou começou outra busca
+  botao.disabled = false; mostrarAchados(lista, aviso);
 }
 // Se a pessoa salvar antes de o total chegar, ele vai direto para o livro salvo.
 let esperado = null;
@@ -169,17 +173,28 @@ async function trazerTotal(achado) {
   const pedido = esperado = { livro: null }, campo = form.paginas;
   campo.placeholder = 'Buscando…';
   const n = await Busca.paginas(achado).catch(() => 0);
-  if (esperado === pedido) { campo.placeholder = ''; esperado = null; if (n && !pedido.livro && janela.open && !campo.value) campo.value = n; }
+  if (esperado === pedido) {
+    campo.placeholder = ''; esperado = null;
+    if (!pedido.livro && janela.open && !campo.value) { if (n) campo.value = n; dizerPreenchido(achado, n ? `${n} páginas` : ''); }
+  }
   const l = n && pedido.livro && estado.livros.find((x) => x.id === pedido.livro);
   if (l && !l.paginas) { l.paginas = n; Banco.salvarLivro(l); desenhar(); }
 }
+// Diz o que veio e o que falta: gênero e páginas ficam em Mais detalhes, que pode estar fechado.
+function dizerPreenchido(l, total) {
+  const veio = [l.capa && 'capa', l.veioGenero && `gênero ${l.veioGenero}`, total].filter(Boolean), falta = total === '' ? ' Não encontrei o total de páginas.' : '';
+  $('#achar-aviso').textContent = `${ui.editando ? 'Trocado' : 'Preenchido'}${veio.length ? `: ${veio.join(', ')}` : ''}.${!ui.editando && !l.capa ? ' Sem capa: se quiser, escolha uma foto.' : ''}${falta} ${ui.editando ? 'Falta salvar.' : 'Confira antes de salvar.'}`;
+}
 export function usarAchado(l) {
+  ui.buscaLivro = 0; $('[data-acao="achar"]').disabled = false; // a base mais lenta pode responder depois da escolha
   if (!ui.editando) { form.titulo.value = l.titulo; form.autor.value = l.autor; }
   ui.capa = l.capa || (ui.editando ? ui.capa : ''); form.arquivo.value = ''; previa();
-  mostrarAchados([], ui.editando ? 'Capa trocada. Falta salvar.' : l.capa ? 'Preenchido. Confira antes de salvar.' : 'Preenchido, mas sem capa. Se quiser, escolha uma foto.');
+  // Gênero e páginas só entram onde está em branco: o que a pessoa escolheu ou escreveu não é trocado.
+  const genero = form.genero.value ? '' : Busca.genero(l.generos || [], estado.config.generos); if (genero) form.genero.value = genero;
+  l = { ...l, veioGenero: genero }; mostrarAchados([]);
+  if (form.paginas.value) dizerPreenchido(l);
+  else if (l.paginas) { form.paginas.value = l.paginas; dizerPreenchido(l, `${l.paginas} páginas`); } else { dizerPreenchido(l, 'páginas a caminho…'); trazerTotal(l); }
   focar(form.titulo); janela.scrollTop = 0;
-  // O total de páginas vem do registro brasileiro, se houver, sem trocar o que a pessoa escreveu.
-  if (l.paginas) { if (!form.paginas.value) form.paginas.value = l.paginas; } else if (l.isbn && !form.paginas.value) trazerTotal(l);
 }
 form.achar.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); if (!$('[data-acao="achar"]').disabled) achar(); } });
 form.addEventListener('input', (e) => { if (['titulo', 'autor'].includes(e.target.name)) previa(); if (e.target.name === 'situacao') { const parada = interrompida(estado.livros.find((x) => x.id === ui.editando)); if (parada && !form.inicio.value) form.inicio.value = parada.inicio;

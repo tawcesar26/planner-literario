@@ -174,7 +174,7 @@ let falhas = 0;
       await teste('total de páginas vem da Open Library quando o registro não tem, mesmo salvando antes', async () => {
         const f = async (t) => (await lista(`usuarios/${u}/livros`)).find((d) => d.fields.titulo.stringValue === t), json = (r, o, espera = 0) => new Promise((ok) => setTimeout(ok, espera)).then(() => r.fulfill({ body: JSON.stringify(o), contentType: 'application/json', headers: { 'access-control-allow-origin': '*' } })); let demora = 0;
         const edicao = { key: '/books/OL7M', title: 'Livro achado', isbn: ['9788501005304'], publisher: ['Editora'] };
-        const deFora = (r) => { const x = r.request().url(); return x.includes('brasilapi') ? json(r, { title: 'x', page_count: 0 }) : x.includes('/books/OL7M.json') ? json(r, { number_of_pages: 256 }, demora) : x.includes('/search.json') ? json(r, { docs: [{ key: '/works/OL1W', title: 'Livro achado', author_name: ['Ana Prado'], editions: { docs: [edicao] } }] }) : r.abort(); };
+        const deFora = (r) => { const x = r.request().url(); return x.includes('brasilapi') ? json(r, { title: 'x', page_count: 0 }) : x.includes('/books/OL7M.json') ? json(r, { number_of_pages: 256 }, demora) : x.includes('/works/OL1W/editions.json') ? json(r, { entries: [{ title: 'Livro achado', isbn_13: ['9788501005304'], number_of_pages: 256 }, { title: 'Found book', isbn_13: ['9780000000002'], number_of_pages: 900 }] }) : x.includes('/search.json') ? json(r, { docs: [{ key: '/works/OL1W', title: 'Livro achado', author_name: ['Ana Prado'], editions: { docs: [edicao] } }] }) : r.abort(); };
         const FORA = /^https:\/\/(openlibrary\.org|brasilapi\.com\.br)\//; await p.route(FORA, deFora);
         const acha = async () => { await p.click('.topo [data-acao=novo]'); await p.fill('#form [name=achar]', 'livro achado'); await ac(p, 'achar'); await p.click('[data-acao=usarAchado]'); };
         await acha(); await p.click('#mais-detalhes summary'); await p.waitForFunction(() => document.querySelector('#form [name=paginas]').value === '256'); demora = 1500;
@@ -182,6 +182,24 @@ let falhas = 0;
         await l('pt', 'Livro achado (Série #1)', `${A}-01-06`, '', { autor: 'Ana Prado' }); await l('pn', 'Outro nome', `${A}-01-06`, ''); await p.waitForTimeout(400); await ir(p, '#/livro/pn'); await ve(p, 'Outro nome', 'h1'); await ac(p, 'buscarTotal'); await ve(p, 'Não encontrei o total', '#aviso');
         await ir(p, '#/livro/pt'); await ve(p, 'Livro achado', 'h1'); await ac(p, 'buscarTotal'); await ve(p, '256 páginas', '#aviso'); assert.equal(await p.inputValue('[data-progresso=paginas]'), '256');
         await p.unroute(FORA, deFora); await p.waitForTimeout(300); await status(p, 'Salvo'); for (const id of ['pt', 'pn']) await fetch(`${FS}/usuarios/${u}/livros/${id}`, { method: 'DELETE', headers: H }); await ir(p, '#/estante'); });
+      await teste('busca de livro: junta as duas bases, preenche gênero e páginas, e o resto fica em Ver mais', async () => {
+        const json = (r, o) => r.fulfill({ body: JSON.stringify(o), contentType: 'application/json', headers: { 'access-control-allow-origin': '*' } }), arte = 'https://is1-ssl.mzstatic.com/a/b.jpg/100x100bb.jpg', FORA = /^https:\/\/(openlibrary\.org|brasilapi\.com\.br|itunes\.apple\.com|is1-ssl\.mzstatic\.com)\//;
+        const loja = (trackName, artistName, mais = {}) => ({ kind: 'ebook', trackName, artistName, artworkUrl100: arte, releaseDate: '2021-03-02', genres: ['Mistérios e suspenses', 'Livros'], description: 'Uma história que não sai da cabeça, com você e sua irmã em perigo.', ...mais });
+        let libera; const espera = new Promise((ok) => { libera = ok; });
+        const deFora = async (r) => {
+          const x = r.request().url(); assert(!/eva|x\.com/i.test(x), 'só o texto da busca pode sair');
+          if (x.includes('mzstatic')) return r.fulfill({ contentType: 'image/svg+xml', body: '<svg xmlns="http://www.w3.org/2000/svg" width="20" height="30"/>' });
+          if (x.includes('itunes')) return json(r, { results: [loja('A casa azul', 'Someone Else', { description: 'The story of a house and the people of the town.' }), loja('Resumo de A casa azul', 'Outra'), loja('A casa azul', 'Ana Prado & Tradutora Tal'), loja('Nada parecido', 'Fulano'), ...[1, 2, 3, 4, 5, 6].map((n) => loja(`A casa azul e o mistério ${n}`, 'Ana Prado'))] });
+          if (x.includes('brasilapi')) return json(r, { page_count: 1000 });
+          if (x.includes('/books/OL9M')) return json(r, { number_of_pages: 312 });
+          await espera; return json(r, { docs: [{ key: '/works/OL9W', title: 'A casa azul', author_name: ['Ana Prado'], editions: { docs: [{ key: '/books/OL9M', title: 'A casa azul', isbn: ['9788501005304'], publisher: ['Editora Boa'], publish_date: ['2021'] }] } }] });
+        };
+        await p.route(FORA, deFora); await ir(p, '#/painel'); await p.click('.topo [data-acao=novo]'); await p.fill('#form [name=achar]', 'a casa azul'); await ac(p, 'achar');
+        await ve(p, 'Procurando mais edições', '#achar-aviso'); assert.match(await p.textContent('#achados button'), /A casa azulAna Prado · 2021/); libera(); await ve(p, 'Editora Boa', '#achados'); await ve(p, 'Apple Books', '#achar-aviso');
+        const nomes = () => p.$$eval('#achados strong', (e) => e.map((x) => x.textContent)); assert.equal((await nomes()).length, 6); await ac(p, 'maisAchados'); const todos = await nomes(); assert.equal(todos[0], 'A casa azul'); assert(!todos.includes('Nada parecido')); assert(todos.indexOf('Resumo de A casa azul') > 6);
+        await p.click('#achados button'); await ve(p, 'gênero Suspense', '#achar-aviso'); await ve(p, '312 páginas', '#achar-aviso'); assert.equal(await p.inputValue('#form [name=paginas]'), '312'); assert.equal(await p.inputValue('#form [name=genero]'), 'Suspense'); assert.equal(await p.inputValue('#form [name=autor]'), 'Ana Prado');
+        assert.match(await p.getAttribute('#previa img', 'src'), /600x600bb\.jpg$/); await p.unroute(FORA, deFora); await p.click('#form .janela-pe [data-acao=fechar]'); await p.waitForFunction(() => !document.querySelector('#janela').open);
+      });
       await teste('arquivo para completar só preenche o que está vazio', async () => {
         const arq = path.join(require('os').tmpdir(), `bookie-completar-${process.pid}.json`), base = { autor: 'X', inicio: '2000-01-01', termino: '2000-01-01', nota: 1, capa: '' };
         fs.writeFileSync(arq, JSON.stringify({ site: 'Bookie', versao: 1, completar: true, livros: [{ ...base, id: 'a', titulo: 'Trocado', paginas: 321, anotacoes: 'Resenha' }, { ...base, id: 'e', titulo: 'Trocado', paginas: 5, anotacoes: 'Não' }, { ...base, id: 'sem', titulo: 'Trocado' }, { ...base, id: 'inexistente', titulo: 'Novo' , anotacoes: 'x' }] }));

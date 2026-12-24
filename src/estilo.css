@@ -609,6 +609,7 @@ dialog::backdrop { background:rgb(30 15 25 / .45); }
 .achar .dica:empty { display:none; }
 .achados { display:grid; grid-template-columns:repeat(2, minmax(0,1fr)); gap:4px 12px; }
 .achados:empty { display:none; }
+.achados .ligacao { display:block; grid-column:1/-1; justify-self:center; min-height:44px; }
 .achados button { display:grid; grid-template-columns:48px minmax(0,1fr); gap:12px; align-items:center; padding:8px; border-radius:12px; text-align:left; }
 .achados button:hover { background:var(--faixa); }
 img.capa { background:var(--faixa); }
@@ -706,7 +707,7 @@ dialog:has(.janela-pe.fixo) { scroll-padding-bottom:110px; }
   body:not(.sem-planner) .menu-conta > div { top:auto; bottom:calc(100% + 10px); right:6px; }
   body:is([data-rota="personalizar"], [data-rota="metas"], [data-rota="conta"], [data-rota="importar"], [data-rota="admin"]) .menu-conta summary { color:var(--cor); }  .topo > .botao { position:fixed; z-index:6; left:50%; bottom:calc(9px + env(safe-area-inset-bottom)); width:52px; height:52px; margin-left:-26px; padding:0; border-radius:50%; }
   .topo > .botao span { display:none; }
-  .topo > .botao b { font-size:28px; }
+  .topo > .botao .icone { width:28px; height:28px; stroke-width:2.4; }
   main { padding-bottom:calc(92px + env(safe-area-inset-bottom)); }
   /* Abas presas no topo ao rolar, de ponta a ponta. Em coluna flexível, porque numa grade elas só ficariam presas na própria linha. */
   main:has(> .abas) { display:flex; flex-direction:column; }
