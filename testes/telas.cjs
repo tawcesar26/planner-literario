@@ -241,6 +241,19 @@ let falhas = 0;
         await status(p, 'Salvo'); await p.reload(); await ve(p, 'Personalizar'); await ac(p, 'secao', 'aparencia'); await aba('proprias');
         assert.equal(await p.inputValue('[data-mes="0"]'), '#123456'); assert.equal(await p.inputValue('[data-mes="1"]'), '#f7c1c1');
       });
+      await teste('Perfil: sempre no topo, com capa e foto guardadas, e Desfazer', async () => {
+        const PNG = path.join(SITE, 'img/icone.png'), home = () => p.$$eval('.blocos .bloco', (e) => e.map((x) => x.dataset.bloco)), aparencia = async () => (await lista(`usuarios/${u}/ajustes`)).find((d) => d.name.endsWith('/aparencia')).fields;
+        const quantas = async () => (await lista(`usuarios/${u}/capas`)).length, salvo = async () => { await p.waitForTimeout(300); await status(p, 'Salvo'); }, envia = async (k) => { await p.setInputFiles(`[data-imagem=${k}]`, PNG); await p.waitForSelector(`#previa-${k} img[src^="data:image/jpeg"]`); };
+        await ir(p, '#/painel'); await ve(p, 'Olá, Eva!', '.cabeca'); assert.equal(await p.locator('#tela [data-ano]').count(), 0); await p.click('[data-acao=editarHome]:visible'); const antes = await home();
+        await ac(p, 'mostrar', 'perfil'); assert.deepEqual(await home(), ['perfil', ...antes]); assert.equal(await p.locator('[data-bloco=perfil] [data-acao=subir]').count(), 0); assert(await p.isDisabled(`[data-acao=subir][data-id=${antes[0]}]`));
+        await ac(p, 'modelo', 'leitor'); assert.equal((await home())[0], 'perfil'); await p.click('.barra-editar [data-acao=desfazerAjuste]'); assert.deepEqual(await home(), ['perfil', ...antes]); await p.click('.barra-editar [data-acao=editarHome]'); await salvo(); const n = await quantas();
+        assert.equal(await p.locator('#tela .cabeca').count(), 0); await ac(p, 'editarPerfil'); await envia('capa'); await envia('foto'); await p.fill('#form-perfil [name=frase]', 'Só mais <b>um</b>'); await p.click('#form-perfil [type=submit]'); await ve(p, 'Só mais <b>um</b>', '.perfil-nome'); await salvo(); assert.equal(await quantas(), n + 2);
+        const f = (await aparencia()).cores.mapValue.fields.perfil.mapValue.fields; assert.match(f.foto.stringValue, /^enviada:/); assert.match(f.capa.stringValue, /^enviada:/);
+        await p.reload(); await p.waitForSelector('.perfil-foto img[src^="data:image/jpeg"]'); await p.waitForSelector('.perfil-capa img[src^="data:image/jpeg"]');
+        await ac(p, 'editarPerfil'); await p.click('#tirar-foto'); await p.click('[data-capa-pronta=ceu]'); await p.click('#form-perfil [type=submit]'); await p.waitForSelector('.perfil-capa svg'); await p.click('#aviso button'); await p.waitForSelector('.perfil-capa img[src^="data:image/jpeg"]'); await salvo(); assert.equal(await quantas(), n + 2, 'Desfazer precisa achar as imagens');
+        await ac(p, 'editarPerfil'); await p.click('#perfil .janela-pe [data-acao=fechar]'); assert(!await p.isVisible('#perfil'));
+        await p.click('[data-acao=editarHome]:visible'); await ac(p, 'ocultar', 'perfil'); assert.deepEqual(await home(), antes); await p.click('.barra-editar [data-acao=editarHome]'); await ve(p, 'Olá, Eva!', '.cabeca'); await salvo();
+      });
       await teste('remover um formato deixa o foco na mesma lista', async () => { await ir(p, '#/personalizar'); await ac(p, 'secao', 'listas'); await p.focus('[data-acao=remover][data-campo=formatos][data-id="0"]'); await p.keyboard.press('Enter'); assert.equal(await p.evaluate(() => document.activeElement.dataset.campo), 'formatos'); await p.click('#aviso button'); await ve(p, 'Desfeito', '#aviso'); });
       await teste('estante: no computador, meses pequenos dividem a linha; no celular, cada um fica com a sua', async () => {
         const id = (i) => `lado${i}`; await Promise.all([1, 2, 3].map((m) => l(id(m), `Lado ${m}`, `${A - 7}-0${m}-01`, `${A - 7}-0${m}-02`)));

@@ -55,6 +55,7 @@ Deixam de existir: senhas, links de convite, bloqueio por tentativas e a chave a
 - O resumo é gravado pelo navegador de cada pessoa, ao abrir o site e quando os livros mudam. São só contagens, e a administração descarta o que não for número.
 - O `{email}` é sempre em minúsculas; o `{uid}` é o identificador que o Google dá a cada conta.
 - Em `capa`, o livro guarda vazio, um link `https://` ou `enviada:` com o id da imagem em `capas`. Uma imagem nunca muda: trocar a capa cria outra e apaga a antiga.
+- A capa e a foto do quadro Perfil também ficam em `capas`. O id delas e a frase vão em `cores.perfil`, dentro de `ajustes/aparencia`: as regras já aceitam. As imagens trocadas são apagadas na edição seguinte, em outra visita, para o Desfazer funcionar.
 - O Firestore não aceita lista dentro de lista: em `aparencia`, `home` passa de `["pessoa", "inteira"]` para `{ bloco: "pessoa", largura: "inteira" }`.
 - As datas continuam como texto `AAAA-MM-DD`, para o fuso horário não mudar o dia.
 - As capas ficam fora do livro: a lista abre leve, e a imagem só é buscada quando aparece na tela.

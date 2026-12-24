@@ -338,6 +338,8 @@ tbody td { border-top:1px solid var(--borda); }
 .alca { display:flex; align-items:center; gap:6px; min-height:44px; margin-right:auto; flex:1; min-width:0; cursor:grab; touch-action:none; user-select:none; -webkit-user-select:none; }
 .alca .icone { stroke-width:3; color:var(--suave); }
 .alca strong { font-weight:600; }
+.alca.fixa { flex-wrap:wrap; gap:0 8px; padding-left:8px; cursor:default; touch-action:auto; }
+.alca.fixa small { color:var(--suave); }
 .bloco.arrastando { opacity:.45; }
 .bloco.destino { border:2px solid var(--cor); background:var(--faixa); }
 .arrastando .alca { cursor:grabbing; }
@@ -374,6 +376,51 @@ tbody td { border-top:1px solid var(--borda); }
 .pessoa img { width:64px; height:64px; border-radius:50%; object-fit:cover; background:var(--faixa); flex:none; }
 .pessoa div { min-width:0; overflow-wrap:anywhere; }
 .pessoa h2 { margin:0 0 2px; font-size:24px; }
+
+/* ---------- Perfil: capa, foto, nome e frase ---------- */
+.cartao.perfil { position:relative; align-content:start; padding:0; overflow:hidden; }
+.perfil-capa { height:200px; background:var(--faixa); }
+.perfil-capa :is(img, svg) { display:block; width:100%; height:100%; object-fit:cover; }
+.perfil-corpo { display:grid; grid-template-columns:auto minmax(0,1fr) auto; align-items:center; gap:4px 20px; padding:0 24px 20px; }
+.perfil-foto { display:block; width:116px; height:116px; margin-top:-48px; border:5px solid var(--papel); border-radius:50%; overflow:hidden; background:var(--faixa); }
+.perfil-foto img { display:block; width:100%; height:100%; object-fit:cover; }
+.perfil-editar { position:absolute; top:12px; right:12px; display:grid; place-items:center; width:44px; height:44px; border-radius:50%; background:var(--papel); color:var(--cor); box-shadow:0 1px 5px rgb(0 0 0 / .25); }
+.perfil-nome { padding-top:14px; overflow-wrap:anywhere; }
+.perfil-nome h2 { margin:0; font-size:26px; }
+.perfil-nome p { margin:2px 0 0; }
+.perfil-numeros { display:flex; gap:22px; margin:0; padding:14px 0 0; list-style:none; color:var(--suave); font-size:13px; text-align:center; }
+.perfil-numeros strong { display:block; color:var(--tinta); font:700 22px/1.2 var(--titulo); }
+@container (max-width:760px) {
+  .perfil-capa { height:132px; }
+  .perfil-corpo { grid-template-columns:minmax(0,1fr); padding:0 18px 18px; }
+  .perfil-foto { width:96px; height:96px; margin-top:-50px; }
+  .perfil-nome { grid-column:1/-1; padding-top:6px; }
+  .perfil-nome h2 { font-size:24px; }
+  .perfil-numeros { grid-column:1/-1; justify-content:space-between; gap:10px; padding-top:12px; margin-top:8px; border-top:1px solid var(--borda); }
+  .perfil-numeros li { flex:1; }
+}
+@container (max-width:260px) {
+  .perfil-capa { height:100px; }
+  .perfil-corpo { grid-template-columns:minmax(0,1fr); justify-items:center; gap:4px; padding:0 10px 12px; text-align:center; }
+  .perfil-foto { width:72px; height:72px; margin-top:-38px; border-width:4px; }
+  .perfil-nome { grid-row:auto; padding-top:0; }
+  .perfil-nome h2 { font-size:18px; }
+  .perfil-nome p { font-size:13px; }
+  .perfil-numeros { display:none; }
+}
+.previa .perfil-capa { height:120px; border-radius:16px; overflow:hidden; }
+.previa .perfil-foto { width:88px; height:88px; margin:-44px auto 0; position:relative; }
+.perfil-campo { display:grid; gap:8px; margin:16px 0 0; padding:0; border:0; font-size:14px; font-weight:500; }
+.perfil-campo legend { padding:0; margin-bottom:8px; }
+.perfil-campo > .botao { justify-self:start; }
+.perfil-campo label.botao { display:inline-flex; align-items:center; justify-content:center; cursor:pointer; }
+.perfil-campo label.botao:focus-within { outline:3px solid var(--cor); outline-offset:2px; }
+.perfil-capas { display:grid; grid-template-columns:repeat(3, minmax(0,1fr)); gap:10px; }
+.perfil-capas button { padding:4px 4px 8px; border:2px solid var(--borda); border-radius:14px; background:none; color:var(--tinta); font-size:13px; }
+.perfil-capas button[aria-pressed="true"] { border-color:var(--cor); }
+.perfil-capas span { display:block; height:44px; margin-bottom:6px; border-radius:9px; overflow:hidden; }
+.perfil-capas svg { display:block; width:100%; height:100%; }
+
 .companhia { display:flex; align-items:center; gap:20px; padding-block:14px; }
 .companhia button { flex:none; border-radius:14px; }
 .companhia img { display:block; width:76px; aspect-ratio:1; object-fit:cover; border-radius:50%; flex:none; background:var(--faixa); }
@@ -407,6 +454,7 @@ tbody td { border-top:1px solid var(--borda); }
 .companhia p { position:relative; background:var(--faixa); border-radius:14px; padding:12px 18px; font-weight:500; min-width:0; overflow-wrap:anywhere; }
 .companhia p::before { content:""; position:absolute; left:-9px; top:calc(50% - 9px); border:solid transparent; border-width:9px 10px 9px 0; border-right-color:var(--faixa); }
 .editar-fim { display:none; }
+.editar-fim.sempre { display:grid; justify-items:center; }
 .citacao { background:var(--apoio); color:var(--apoio-tinta); margin:0; display:flex; flex-direction:column; justify-content:center; align-items:flex-start; gap:10px; }
 .citacao blockquote { margin:0; font:600 clamp(18px, 4cqi, 25px)/1.4 var(--titulo); text-wrap:pretty; overflow-wrap:anywhere; }
 .citacao figcaption { font-size:14px; }
@@ -596,7 +644,7 @@ img.capa { background:var(--faixa); }
 .janela-pe .erro:empty { margin-bottom:-10px; }
 dialog:has(.janela-pe.fixo) { scroll-padding-bottom:110px; }
 
-[data-cantos="retos"] :is(.cartao, .faixa, .capa, .bloco, .botao, .alternar, .alternar button, .alternar span, .etiqueta, .companhia p, .modelos button, .mascotes button, .enviar, .temas button, .temas i, .filtro, .filtros select, .ferramentas button, .calendario span, .menu-periodo, .menu-meses button, input, select, textarea), [data-cantos="retos"] dialog { border-radius:3px; }
+[data-cantos="retos"] :is(.previa .perfil-capa, .perfil-capas button, .perfil-capas span, .cartao, .faixa, .capa, .bloco, .botao, .alternar, .alternar button, .alternar span, .etiqueta, .companhia p, .modelos button, .mascotes button, .enviar, .temas button, .temas i, .filtro, .filtros select, .ferramentas button, .calendario span, .menu-periodo, .menu-meses button, input, select, textarea), [data-cantos="retos"] dialog { border-radius:3px; }
 /* ---------- conta, favorito e primeiros passos ---------- */
 .menu-conta { position:relative; }
 .menu-conta summary { display:block; list-style:none; cursor:pointer; border-radius:50%; }
@@ -705,7 +753,7 @@ dialog:has(.janela-pe.fixo) { scroll-padding-bottom:110px; }
   body[data-rota="painel"] main { padding-top:18px; }
   body[data-rota="estante"] main { padding-top:12px; }
   .editar-fim { display:grid; justify-items:center; }
-  .cabeca:has(~ .editar-fim) :is([data-acao="editarHome"], .controles:not(:has(.ano))) { display:none; }
+  .cabeca:has(~ .editar-fim) .controles { display:none; }
   .da-estante { gap:10px; }
   .da-estante .alternar { order:-1; width:100%; }
   .da-estante .alternar button { flex:1 1 auto; justify-content:center; white-space:nowrap; }

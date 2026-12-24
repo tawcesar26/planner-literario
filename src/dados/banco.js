@@ -2,12 +2,13 @@
 import { GoogleAuthProvider, onAuthStateChanged, signInWithPopup, signOut } from 'firebase/auth';
 import { collection, doc, getDocsFromServer, onSnapshot, serverTimestamp, setDoc, updateDoc, writeBatch } from 'firebase/firestore';
 import { CANTOS, CORES, corValida, FONTES, TEMAS } from '../aparencia.js';
+import { perfilNoTopo } from '../blocos.js';
 import { metaMaior, numeros } from '../calculos.js';
 import { desenhar, redesenhar } from '../navegacao.js';
 import { desfazerAjuste } from '../pagina.js';
 import { $, avisar, opcionais } from '../util.js';
 import { capaEnviada, guardarCapa, idDaCapa, refDaCapa } from './capas.js';
-import { anosSemMeta, anosValidos, citacoes as citacoesValidas, homeValida, mesesProprios, mesesValidos, opcoes } from './conferencia.js';
+import { anosSemMeta, anosValidos, citacoes as citacoesValidas, homeValida, imagensDoPerfil, mesesProprios, mesesValidos, opcoes, perfilValido } from './conferencia.js';
 import { estado, ui } from './estado.js';
 import { auth, db } from './firebase.js';
 
@@ -32,7 +33,7 @@ export const Banco = (() => {
     return {
       aparencia: {
         nome: c.nome, mascote: c.mascotes.find((m) => m[1] === c.mascote)[0], mascoteImagem: proprio ? proprio[1] : '', fala: c.fala, tema: c.tema,
-        cores: { ...Object.fromEntries(Object.keys(CORES).filter((k) => c.cores[k]).map((k) => [k, c.cores[k]])), ...(c.mesesProprios && { meses: [...c.mesesProprios] }) }, fonte: c.fonte, cantos: c.cantos,
+        cores: { ...Object.fromEntries(Object.keys(CORES).filter((k) => c.cores[k]).map((k) => [k, c.cores[k]])), ...(c.mesesProprios && { meses: [...c.mesesProprios] }), ...(c.perfil && { perfil: structuredClone(c.perfil) }) }, fonte: c.fonte, cantos: c.cantos,
         coresMeses: [...c.coresMeses], home: c.home.map(([bloco, largura]) => ({ bloco, largura })),
       },
       metas: { anos: { ...c.metas }, semMeta: [...c.semMeta].sort() },
@@ -49,8 +50,8 @@ export const Banco = (() => {
     c.cantos = Object.hasOwn(CANTOS, a.cantos) ? a.cantos : PADRAO.aparencia.cantos;
     c.cores = Object.fromEntries(Object.entries(a.cores).filter(([k, v]) => Object.hasOwn(CORES, k) && corValida(v)));
     c.coresMeses = mesesValidos(a.coresMeses, PADRAO.aparencia.coresMeses);
-    c.mesesProprios = mesesProprios(a.cores);
-    c.home = homeValida(a.home).map(({ bloco, largura }) => [bloco, largura]);
+    c.mesesProprios = mesesProprios(a.cores); c.perfil = perfilValido(a.cores.perfil);
+    c.home = perfilNoTopo(homeValida(a.home).map(({ bloco, largura }) => [bloco, largura]));
     c.mascotes = c.mascotes.filter((m) => m[0] !== 'Meu mascote');
     if (a.mascoteImagem) c.mascotes.push(['Meu mascote', a.mascoteImagem]);
     c.mascote = (c.mascotes.find((m) => m[0] === a.mascote) || c.mascotes[0])[1];
@@ -175,7 +176,28 @@ export const Banco = (() => {
   /** Volta a última mudança feita nesta tela. */
   function desfazer() {
     const antes = mudancas.pop(); if (!antes) return false;
-    aplicar(juntar(ultima, antes)); salvarAjustes(false); return true;
+    const imagens = imagensDoPerfil(estado.config.perfil);
+    aplicar(juntar(ultima, antes)); salvarAjustes(false);
+    const ficam = imagensDoPerfil(estado.config.perfil); apagarImagens(imagens.filter((c) => !ficam.includes(c)));
+    return true;
+  }
+  function apagarImagens(lista) {
+    if (!lista.length) return;
+    const lote = writeBatch(db); lista.forEach((c) => lote.delete(refDaCapa(idDaCapa(c)))); enviar(lote);
+  }
+  // As imagens trocadas nesta visita ficam guardadas, para Desfazer; as de visitas anteriores são apagadas aqui.
+  const trocadas = new Set();
+  function guardarPerfil(novo) {
+    const velho = estado.config.perfil, p = { ...novo }, lote = writeBatch(db);
+    ['capa', 'foto'].filter((k) => p[k].startsWith('data:')).forEach((k) => {
+      const id = doc(collection(db, 'capas')).id;
+      guardarCapa(id, p[k]); lote.set(refDaCapa(id), { imagem: p[k], atualizadoEm: agora() }); p[k] = capaEnviada(id);
+    });
+    if (p.capa !== velho?.capa || p.foto !== (velho?.foto || '')) enviar(lote);
+    const sobram = imagensDoPerfil(velho).filter((c) => c !== p.capa && c !== p.foto);
+    sobram.filter((c) => !velho.antes.includes(c)).forEach((c) => trocadas.add(c));
+    apagarImagens(sobram.filter((c) => !trocadas.has(c)));
+    estado.config.perfil = perfilValido({ ...p, antes: sobram.filter((c) => trocadas.has(c)) }); desenhar();
   }
   /** Colocar livros na meta aumenta o número guardado, se ele ficar pequeno. Devolve o número novo, ou 0. */
   function aumentarMeta(ano) {
@@ -241,7 +263,7 @@ export const Banco = (() => {
   return {
     abrir, entrar, sair, fase: () => fase, motivo: () => motivo, negado: () => negado, conta: () => conta, resumo, salvou: (parte) => !!noBanco[parte], guardados: () => brutos, padrao: () => structuredClone(PADRAO),
     ativarPlanner: () => updateDoc(doc(db, 'acessos', conta.email), { temPlanner: true }),
-    salvarLivro, apagarLivro, excluirLivro: (id) => marcarExcluido(id, agora()), restaurarLivro: (id) => marcarExcluido(id, null),
+    salvarLivro, guardarPerfil, apagarLivro, excluirLivro: (id) => marcarExcluido(id, agora()), restaurarLivro: (id) => marcarExcluido(id, null),
     lixeira,
     // observar roda a cada mudança de tela e grava o que mudou nos ajustes.
     observar, aumentarMeta, desfazer, podeDesfazer: () => !!mudancas.length, esquecerMudancas: () => { mudancas = []; }, exportar,

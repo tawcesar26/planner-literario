@@ -1,6 +1,7 @@
 // Confere o que veio de fora ou do banco antes de usar: as regras olham o tamanho das listas, mas não cada item dentro delas.
 import { corValida } from '../aparencia.js';
 import { BLOCOS } from '../blocos.js';
+import { CAPAS_PRONTAS } from '../capas-prontas.js';
 
 export const texto = (v, max) => String(v ?? '').trim().slice(0, max);
 export const opcoes = (lista, padrao) => { const l = [...new Set(lista.map((x) => texto(x, 100)).filter(Boolean))].slice(0, 200); return l.length ? l : padrao; };
@@ -16,3 +17,11 @@ export function homeValida(lista) {
 /** As cores de Personalizadas, guardadas junto das cores trocadas à mão; null se a pessoa ainda não tem. */
 export const mesesProprios = (cores) => (Array.isArray(cores?.meses) ? mesesValidos(cores.meses, null) : null);
 export const mesesValidos = (cores, padrao) => (cores.length === 12 ? cores.map((c) => (corValida(c) ? c : '')) : padrao);
+const ENVIADA = /^enviada:[\w-]{1,100}$/;
+/** Capa, foto e frase do quadro Perfil, guardadas junto das cores; `antes` são imagens trocadas que ainda faltam apagar. null se a pessoa nunca o editou. */
+export const perfilValido = (p) => (p && typeof p === 'object' && !Array.isArray(p) ? {
+  capa: Object.hasOwn(CAPAS_PRONTAS, p.capa) || ENVIADA.test(p.capa) ? p.capa : 'estante', foto: ENVIADA.test(p.foto) ? p.foto : '', frase: texto(p.frase, 80),
+  antes: (Array.isArray(p.antes) ? p.antes : []).filter((c) => ENVIADA.test(c)).slice(-20),
+} : null);
+/** Todas as imagens enviadas que um perfil usa ou ainda guarda. */
+export const imagensDoPerfil = (p) => (p ? [p.capa, p.foto, ...p.antes].filter((c) => ENVIADA.test(c)) : []);

@@ -5,6 +5,7 @@ import { anoPlano, anos, concluidos, contar, favoritosDe, leituras, lendo, lidos
 import { estado, ui } from './dados/estado.js';
 import { Banco } from './dados/banco.js';
 import { ehPompom, falaAtual, temOutras } from './falas.js';
+import { quadroPerfil } from './perfil.js';
 import { barraLeitura, barras, capa, cartaoLivro, colunas, fileira, indicador, parteLida, vazio } from './pecas.js';
 import { anoDe, dataComAno, esc, hora, livros, mesDe, MESES, plural } from './util.js';
 
@@ -26,6 +27,7 @@ function calendario() {
   return `<h2>${MESES[m]}</h2><div class="calendario" style="${corMes(m)}" role="img" aria-label="${plural(n, 'dia', 'dias')} com leitura em ${MESES[m].toLowerCase()}">${['D', 'S', 'T', 'Q', 'Q', 'S', 'S'].map((x) => `<b>${x}</b>`).join('')}${lista.map((d) => `<span class="${lido(iso(d)) ? 'lido' : ''} ${iso(d) === hoje ? 'hoje' : ''}" ${d === 1 ? `style="grid-column:${new Date(a, m, 1).getDay() + 1}"` : ''}>${d}</span>`).join('')}</div><p class="suave">${plural(n, 'dia', 'dias')} com leitura em andamento</p>`;
 }
 export const BLOCOS = {
+  perfil: ['Perfil', quadroPerfil],
   pessoa: ['Seu nome', () => `<div class="cartao pessoa"><img src="${esc(estado.config.mascote)}" alt=""><div><h2>Olá, ${esc(Banco.conta().nome)}!</h2><p class="suave">${esc(estado.config.nome)}</p></div></div>`],
   relogio: ['Relógio', () => {
     const h = new Date().getHours();
@@ -81,5 +83,9 @@ export const BLOCOS = {
   anos: ['Todos os anos', () => `<div class="cartao"><h2>Todos os anos</h2>${barras(porAno())}</div>`],
   favoritos: ['Favoritos', () => `<div class="cartao"><h2>Favoritos e 5 estrelas</h2>${fileira(favoritosDe(lidos()), 'Marque um livro como favorito, ou dê 5 estrelas, para ele aparecer aqui.')}</div>`],
 };
-export const modelos = () => `<div class="modelos">${Object.entries(MODELOS).map(([k, [nome, desc, bl]]) => `<button type="button" data-acao="modelo" data-id="${k}" aria-pressed="${JSON.stringify(bl) === JSON.stringify(estado.config.home)}"><span class="miniatura" aria-hidden="true">${bl.map(([, w]) => `<i class="${w}"></i>`).join('')}</span><strong>${nome}</strong><small>${desc}</small></button>`).join('')}</div>`;
+/** O Perfil fica sempre em primeiro; os outros mantêm a ordem. */
+export const perfilNoTopo = (h) => [...h.filter(([b]) => b === 'perfil'), ...h.filter(([b]) => b !== 'perfil')];
+/** Trocar de modelo não tira o Perfil: ele fica no lugar de Seu nome. */
+export const blocosDoModelo = (k) => { const p = estado.config.home.filter(([b]) => b === 'perfil'), bl = MODELOS[k][2]; return structuredClone(p.length ? [...p, ...bl.filter(([b]) => b !== 'pessoa')] : bl); };
+export const modelos = () => `<div class="modelos">${Object.entries(MODELOS).map(([k, [nome, desc, bl]]) => `<button type="button" data-acao="modelo" data-id="${k}" aria-pressed="${JSON.stringify(blocosDoModelo(k)) === JSON.stringify(estado.config.home)}"><span class="miniatura" aria-hidden="true">${bl.map(([, w]) => `<i class="${w}"></i>`).join('')}</span><strong>${nome}</strong><small>${desc}</small></button>`).join('')}</div>`;
 export const desfazer = () => `<button class="botao claro" type="button" data-acao="desfazerAjuste" ${Banco.podeDesfazer() ? '' : 'disabled'}>Desfazer</button>`;

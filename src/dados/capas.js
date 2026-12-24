@@ -18,6 +18,8 @@ function buscar(id) {
   }
   return buscas.get(id);
 }
+/** Busca uma imagem enviada e devolve o endereço dela, ou vazio se não der. */
+export const buscarImagem = (c) => buscar(idDaCapa(c)).then(() => enderecoDaCapa(c));
 const aVista = new IntersectionObserver((itens) => itens.filter((i) => i.isIntersecting).forEach(async ({ target }) => {
   aVista.unobserve(target);
   const c = capaEnviada(target.dataset.capa);

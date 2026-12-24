@@ -1,5 +1,5 @@
 // Arrumar a página inicial, sem botão de salvar: a tela fica parada onde a pessoa está mexendo.
-import { MODELOS } from './blocos.js';
+import { blocosDoModelo, perfilNoTopo } from './blocos.js';
 import { Banco } from './dados/banco.js';
 import { estado, ui } from './dados/estado.js';
 import { desenhar } from './navegacao.js';
@@ -18,7 +18,7 @@ function destacar(id) {
   b.classList.add('mexido'); b.scrollIntoView({ block: 'nearest' });
 }
 /** Muda a ordem, a largura ou a lista de blocos; desenhar já grava. `parado` é o que não pode sair do lugar na tela. */
-function mudarHome(mudar, parado) { estado.config.home = mudar(structuredClone(estado.config.home)); desenharParado(parado); }
+function mudarHome(mudar, parado) { estado.config.home = perfilNoTopo(mudar(structuredClone(estado.config.home))); desenharParado(parado); }
 export function moverBloco(id, passo) {
   mudarHome((h) => { const i = h.findIndex(([b]) => b === id); [h[i], h[i + passo]] = [h[i + passo], h[i]]; return h; }, `[data-bloco="${id}"]`);
   destacar(id);
@@ -30,10 +30,10 @@ export function soltarBloco(id, noLugarDe) {
   mudarHome((h) => { const onde = (x) => h.findIndex(([b]) => b === x), ate = onde(noLugarDe); h.splice(ate, 0, ...h.splice(onde(id), 1)); return h; });
   destacar(id);
 }
-export function mostrarBloco(id) { mudarHome((h) => [...h, [id, 'meia']]); destacar(id); }
+export function mostrarBloco(id) { mudarHome((h) => [...h, [id, id === 'perfil' ? 'inteira' : 'meia']]); destacar(id); }
 export const ocultarBloco = (id) => mudarHome((h) => h.filter(([b]) => b !== id));
 export const mudarLargura = (id) => mudarHome((h) => h.map(([b, w]) => [b, b === id ? (w === 'meia' ? 'inteira' : 'meia') : w]), `[data-bloco="${id}"]`);
-export const usarModelo = (id) => mudarHome(() => structuredClone(MODELOS[id][2]), '.modelos');
+export const usarModelo = (id) => mudarHome(() => blocosDoModelo(id), '.modelos');
 /** Desfaz a última mudança dos blocos, de Personalizar ou das metas. */
 export function desfazerAjuste() {
   if (!Banco.desfazer()) return;

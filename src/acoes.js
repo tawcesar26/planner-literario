@@ -12,6 +12,7 @@ import { desfazerAjuste, editarHome, mostrarBloco, moverBloco, mudarLargura, ocu
 import { abrirLivro, anotar, apagarLeitura, buscarTotal, favoritar, guardarAnotacao, medir, mudarMeta, mudarProgresso, passo, reler, voltar, voltarLeitura } from './telas/livro.js';
 import { buscar } from './telas/estante.js';
 import { Admin } from './telas/admin.js';
+import { editarPerfil, janela as janelaPerfil } from './perfil.js';
 import { mostrarMetas } from './telas/metas.js';
 import { Importar } from './telas/importar.js';
 import { $, avisar, focar, janela, tela } from './util.js';
@@ -40,8 +41,9 @@ setInterval(() => {
   if (!hora) vidaPropria(!!estado.config.fala); else if (!emAto()) falar(false);
 }, 1000);
 const ACOES = {
+  editarPerfil,
   achar, usarAchado: (d) => usarAchado(ui.achados[d.id]),
-  novo: (d) => abrir(null, d.id), editar: (d) => abrir(d.id), livro: (d) => abrirLivro(d.id), voltar, andar: (d) => passo(Number(d.id)), medir: (d) => medir(d.id), buscarTotal: (_, b) => buscarTotal(b), favoritar: (d) => favoritar(d.id), reler: (d) => reler(d.id), voltarLeitura: (d) => voltarLeitura(Number(d.id)), apagarLeitura: (d) => apagarLeitura(Number(d.id)), fechar: () => { fechar(); fim.close(); escolha.close(); progresso.close(); }, atualizar: (d) => atualizar(d.id), somarPagina: (d) => somarPagina(Number(d.id)), terminei: (d) => terminar(d.id), comecar: (d) => { comecar(d.id); tela.focus({ preventScroll: true }); },
+  novo: (d) => abrir(null, d.id), editar: (d) => abrir(d.id), livro: (d) => abrirLivro(d.id), voltar, andar: (d) => passo(Number(d.id)), medir: (d) => medir(d.id), buscarTotal: (_, b) => buscarTotal(b), favoritar: (d) => favoritar(d.id), reler: (d) => reler(d.id), voltarLeitura: (d) => voltarLeitura(Number(d.id)), apagarLeitura: (d) => apagarLeitura(Number(d.id)), fechar: () => { fechar(); fim.close(); escolha.close(); progresso.close(); janelaPerfil.close(); }, atualizar: (d) => atualizar(d.id), somarPagina: (d) => somarPagina(Number(d.id)), terminei: (d) => terminar(d.id), comecar: (d) => { comecar(d.id); tela.focus({ preventScroll: true }); },
   escolherPlano: (d) => escolher(Number(d.id)),
   verLendo: () => { ui.busca = ''; ui.filtros = semFiltros(); ui.aba = 'lendo'; location.hash = '#/estante'; },
   verQuero: () => { ui.busca = ''; ui.filtros = semFiltros(); ui.aba = 'quero'; location.hash = '#/estante'; },

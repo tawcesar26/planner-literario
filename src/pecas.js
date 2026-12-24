@@ -10,6 +10,7 @@ export const ICONES = {
   esquerda: icone('<path d="m15 5-7 7 7 7"/>'), direita: icone('<path d="m9 5 7 7-7 7"/>'), abaixo: icone('<path d="m6 9 6 6 6-6"/>'),
   grade: icone('<rect x="4" y="4" width="6.500" height="6.500" rx="1.500"/><rect x="13.500" y="4" width="6.500" height="6.500" rx="1.500"/><rect x="4" y="13.500" width="6.500" height="6.500" rx="1.500"/><rect x="13.500" y="13.500" width="6.500" height="6.500" rx="1.500"/>'),
   lupa: icone('<circle cx="11" cy="11" r="6.500"/><path d="m16 16 4.500 4.500"/>'),
+  lapis: icone('<path d="M4 20l1-4.500L16.500 4a2 2 0 0 1 3 0l.5.5a2 2 0 0 1 0 3L8.500 19zM14 6.500l3.500 3.500"/>'),
   alca: icone('<path d="M9 6h.01M15 6h.01M9 12h.01M15 12h.01M9 18h.01M15 18h.01"/>'),
   tabela: icone('<path d="M4 6h16M4 12h16M4 18h16"/>'),
   pequena: icone('<rect x="9" y="7.5" width="6" height="9" rx="1.500"/>'), media: icone('<rect x="7" y="5" width="10" height="14" rx="1.500"/>'), grande: icone('<rect x="5.5" y="2.5" width="13" height="19" rx="1.500"/>'),

@@ -5,7 +5,8 @@ import { reduzir } from '../formulario.js';
 import { Banco } from './banco.js';
 import { opcionais } from '../util.js';
 import { capaEnviada, idDaCapa } from './capas.js';
-import { anosSemMeta, anosValidos, citacoes, homeValida, mesesProprios, mesesValidos, opcoes, texto } from './conferencia.js';
+import { anosSemMeta, anosValidos, citacoes, homeValida, imagensDoPerfil, mesesProprios, mesesValidos, opcoes, perfilValido, texto } from './conferencia.js';
+import { estado } from './estado.js';
 import { auth, db } from './firebase.js';
 import { casarCapas } from './so-capas.js';
 
@@ -51,6 +52,18 @@ async function prepararLivros(origem, capas = {}, comQuero = false) {
   return p;
 }
 
+/** O perfil que veio na cópia, com as imagens dele. Um arquivo sem perfil não apaga o que já existe. */
+async function perfilDaCopia(p, veio, capas) {
+  const tem = estado.config.perfil, novo = perfilValido(veio); p.imagensPerfil = {};
+  if (!novo) return tem ? { perfil: structuredClone(tem) } : {};
+  for (const [k, vazio] of [['capa', 'estante'], ['foto', '']]) {
+    const id = idDaCapa(novo[k]); if (!id) continue;
+    const dados = await imagem(capas?.[id]);
+    if (dados) { const c = await resumir(`perfil${dados}`); p.imagensPerfil[c] = dados; novo[k] = capaEnviada(c); } else novo[k] = vazio;
+  }
+  novo.antes = imagensDoPerfil(tem).filter((c) => c !== novo.capa && c !== novo.foto);
+  return { perfil: novo };
+}
 /** O que veio da planilha: configurações em texto, do jeito que o script guarda. */
 export async function daPlanilha(d) {
   const p = await prepararLivros(d.livros), g = d.config || {}, padrao = Banco.padrao(), tem = (lista, v, k) => (Object.hasOwn(lista, v) ? v : padrao.aparencia[k]);
@@ -66,7 +79,7 @@ export async function daPlanilha(d) {
     aparencia: {
       nome: texto(g.nome, 40) || padrao.aparencia.nome, mascote: ['Gato', 'Coruja', 'Fantasma'].includes(g.mascote) || (g.mascote === 'Meu mascote' && propria) ? g.mascote : 'Leitora', // a inicial do site antigo
       mascoteImagem: propria, fala: texto(g.fala, 90), tema: tem(TEMAS, g.tema, 'tema'), fonte: tem(FONTES, g.fonte, 'fonte'), cantos: tem(CANTOS, g.cantos, 'cantos'),
-      cores: Object.fromEntries(String(g.cores ?? '').split(',').map((x) => x.trim().split(':')).filter(([k, v]) => Object.hasOwn(CORES, k) && corValida(v))),
+      cores: { ...Object.fromEntries(String(g.cores ?? '').split(',').map((x) => x.trim().split(':')).filter(([k, v]) => Object.hasOwn(CORES, k) && corValida(v))), ...await perfilDaCopia(p) },
       coresMeses: mesesValidos(cores, padrao.aparencia.coresMeses), home,
     },
     metas: { anos, semMeta: anosSemMeta(String(g.semMeta ?? '').split(','), anos) },
@@ -106,7 +119,7 @@ export async function daCopia(t) {
     p.ajustes = {
       aparencia: {
         nome: texto(v.nome, 40) || padrao.aparencia.nome, mascote: texto(v.mascote, 40), mascoteImagem: await imagem(v.mascoteImagem, true), fala: texto(v.fala, 90),
-        tema: texto(v.tema, 30), fonte: texto(v.fonte, 30), cantos: texto(v.cantos, 30), cores: { ...Object.fromEntries(Object.entries(v.cores).filter(([k, c]) => Object.hasOwn(CORES, k) && corValida(c))), ...(mesesProprios(v.cores) && { meses: mesesProprios(v.cores) }) },
+        tema: texto(v.tema, 30), fonte: texto(v.fonte, 30), cantos: texto(v.cantos, 30), cores: { ...Object.fromEntries(Object.entries(v.cores).filter(([k, c]) => Object.hasOwn(CORES, k) && corValida(c))), ...(mesesProprios(v.cores) && { meses: mesesProprios(v.cores) }), ...await perfilDaCopia(p, v.cores.perfil, d.capas) },
         coresMeses: mesesValidos(v.coresMeses, padrao.aparencia.coresMeses), home: homeValida(v.home),
       },
       metas: { anos, semMeta: anosSemMeta(m.semMeta, anos) },
@@ -140,6 +153,7 @@ export async function gravar(p, { ajustes, tirar }, andou) {
     grupos.slice(i, i + 20).flat().forEach((f) => f(lote));
     await lote.commit(); andou(Math.min(i + 20, grupos.length), grupos.length);
   }
+  if (ajustes && p.ajustes) await Promise.all(Object.entries(p.imagensPerfil).map(([id, dados]) => setDoc(doc(db, ...minha('capas', id)), { imagem: dados, atualizadoEm: agora() })));
   if (ajustes && p.ajustes) await Promise.all(Object.entries(p.ajustes).map(([k, v]) => setDoc(doc(db, ...minha('ajustes', k)), { ...v, atualizadoEm: agora() })));
 }
 const ordenar = (v) => (v instanceof Timestamp ? v.toMillis() : Array.isArray(v) ? v.map(ordenar) : v && typeof v === 'object' ? Object.fromEntries(Object.keys(v).sort().map((k) => [k, ordenar(v[k])])) : v);
@@ -149,6 +163,7 @@ export async function conferir(p, { ajustes }) {
   const [livros, capas, partes] = await Promise.all(['livros', 'capas', 'ajustes'].map(async (c) => new Map((await getDocsFromServer(collection(db, ...minha(c)))).docs.map((d) => { const { atualizadoEm, ...dados } = d.data(); return [d.id, dados]; }))));
   return [
     ...[...p.livros].filter(([id, l]) => !igual(l, livros.get(id)) || (p.capas[idDaCapa(l.capa)] && capas.get(idDaCapa(l.capa))?.imagem !== p.capas[idDaCapa(l.capa)])).map(([, l]) => l.titulo),
+    ...(ajustes && p.ajustes && Object.entries(p.imagensPerfil).some(([id, dados]) => capas.get(id)?.imagem !== dados) ? ['Imagens do perfil'] : []),
     ...(ajustes && p.ajustes ? Object.keys(p.ajustes).filter((k) => !igual(p.ajustes[k], partes.get(k))).map((k) => `Ajustes: ${k}`) : []),
   ];
 }

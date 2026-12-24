@@ -27,7 +27,7 @@ function soltar(valeu) {
   if (valeu && alvo && alvo !== bloco) soltarBloco(bloco.dataset.bloco, alvo.dataset.bloco); else desenhar();
 }
 tela.addEventListener('pointerdown', (e) => {
-  const bloco = e.button === 0 && e.target.closest('.alca')?.closest('.bloco');
+  const bloco = e.button === 0 && e.target.closest('.alca:not(.fixa)')?.closest('.bloco');
   if (!bloco) return;
   e.preventDefault(); bloco.classList.add('arrastando');
   // No celular, o menu de baixo cobre o fim da tela: a beirada fica antes dele.
