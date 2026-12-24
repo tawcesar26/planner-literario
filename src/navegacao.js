@@ -11,6 +11,7 @@ import { livro } from './telas/livro.js';
 import { metas } from './telas/metas.js';
 import { painel } from './telas/painel.js';
 import { personalizar } from './telas/personalizar.js';
+import { continuar } from './pompom.js';
 import { $, tela } from './util.js';
 
 const ROTAS = { painel: [painel, 'Início'], estante: [estante, 'Estante'], livro: [livro, 'Livro'], estatisticas: [estatisticas, 'Estatísticas'], personalizar: [personalizar, 'Personalizar'], metas: [metas, 'Metas'], conta: [() => Conta.secao(), 'Conta'], importar: [() => Importar.tela(), 'Trazer livros'], admin: [() => Admin.tela(), 'Administração'], entrar: [() => Conta.entrada(), 'Entrar'] };
@@ -41,7 +42,9 @@ export function desenhar() {
   // Enquanto os dados não chegam, só a abertura aparece: nada de mostrar dados antigos e trocar depois.
   const espera = Banco.fase() === 'abrindo';
   $('#abertura').classList.toggle('fora', !espera); $('.topo').inert = espera;
+  const mascote = tela.querySelector('.companhia .vivo'), falaAntes = tela.querySelector('.companhia p')?.textContent;
   tela.innerHTML = espera ? '' : Banco.fase() === 'semContato' ? '<div class="nada" role="alert"><h2>Não consegui buscar suas leituras</h2><p class="suave">Confira a internet deste aparelho.</p><button class="botao" type="button" data-acao="tentar">Tentar de novo</button></div>' : ROTAS[rota()][0]();
+  if (falaAntes && falaAntes === tela.querySelector('.companhia p')?.textContent) continuar(mascote);
   document.querySelectorAll('.menu a').forEach((a) => (a.hash === `#/${rota() === 'livro' ? 'estante' : rota()}` ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current')));
   // Uma fila de livros rolada continua no mesmo ponto quando a tela é redesenhada.
   if (rotaAntes === rota()) filas.forEach(([b, x]) => { const f = b && x && tela.querySelector(`[data-bloco="${b}"] .fileira`); if (f) f.scrollLeft = x; });

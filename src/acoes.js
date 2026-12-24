@@ -1,6 +1,6 @@
 // O que acontece ao tocar, digitar e enviar. Cada data-acao da página é uma função de ACOES.
 import { aplicarCores, avisoCores, basearMeses, pintarMes, usarMeses } from './aparencia.js';
-import { dizer, emAto, vidaPropria } from './pompom.js';
+import { dizer, emAto, encenando, faltaEncenar, vidaPropria } from './pompom.js';
 import { ehPompom, falaAtual, outraFala } from './falas.js';
 import { passadosEmBranco } from './calculos.js';
 import { Conta } from './conta.js';
@@ -26,13 +26,18 @@ function falar(pedida) {
   if (ehPompom()) dizer(balao.textContent, pedida);
   proxima = Date.now() + INTERVALO;
 }
-const INTERVALO = 15000, calmo = matchMedia('(prefers-reduced-motion: reduce)');
+const INTERVALO = 15000, DESCANSO = 5000, calmo = matchMedia('(prefers-reduced-motion: reduce)');
 let proxima = Date.now() + INTERVALO;
 // Espera quem está com o cursor ou o foco nele, com outra aba aberta, ou arrumando a página.
 setInterval(() => {
   if (!ehPompom()) return;
+  const fala = tela.querySelector('.companhia p')?.textContent;
+  if (fala && faltaEncenar(fala)) { proxima = Date.now() + INTERVALO; return dizer(fala); }
+  // O tempo da próxima fala conta do fim da cena, para a do baú não ser atropelada.
+  if (encenando()) proxima = Math.max(proxima, Date.now() + DESCANSO);
   const hora = Date.now() > proxima && !estado.config.fala && !ui.editarHome && !document.hidden && !calmo.matches && !document.querySelector('dialog[open]') && !tela.querySelector('.companhia:is(:hover, :focus-within)');
-  if (!hora) vidaPropria(); else if (!emAto()) falar(false);
+  // Com uma fala fixa, escolhida pela pessoa, ele pode fazer de tudo.
+  if (!hora) vidaPropria(!!estado.config.fala); else if (!emAto()) falar(false);
 }, 1000);
 const ACOES = {
   achar, usarAchado: (d) => usarAchado(ui.achados[d.id]),

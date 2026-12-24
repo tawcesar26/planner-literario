@@ -55,7 +55,7 @@ export const pompom = (atributos) => `<svg class="vivo" viewBox="0 0 622 500" ${
 </svg>`;
 
 /* ---------- movimentos ---------- */
-let raiz = null, ocupado = false, vez = 0;
+let raiz = null, ocupado = false, vez = 0, daFala = false, encenada = [];
 const parte = (n) => raiz.querySelector(`[data-b="${n}"]`);
 // Um movimento interrompido nunca termina: assim, o resto dele não continua por cima do novo.
 const mover = (n, quadros, duration, mais = {}) => { const e = parte(n); return e ? e.animate(quadros, { duration, easing: 'ease-in-out', ...mais }).finished.catch(() => new Promise(() => {})) : Promise.resolve(); };
@@ -111,31 +111,45 @@ const ATOS = {
   },
   pular: () => Promise.all([mover('tudo', [{ transform: 'none' }, { transform: 'scale(1.05, .92)', offset: 0.18 }, { transform: 'translateY(-46px) scale(.97, 1.04)', offset: 0.5 }, { transform: 'scale(1.06, .93)', offset: 0.8 }, { transform: 'none' }], 700), orelhas([0, -4, 26, -6, 0], 800), gira('peE', [0, 0, -14, 0], 700), gira('peD', [0, 0, 14, 0], 700)]),
 };
-const NOMES = Object.keys(ATOS);
+const NOMES = Object.keys(ATOS).filter((n) => n !== 'pular');
+// Combinam com qualquer fala. Os outros contam uma história (o baú, a vela, o morcego) e só aparecem com a fala deles.
+const DISCRETOS = ['curioso', 'orelhas', 'olhar', 'ler', 'pes'];
 // O gesto das falas sobre as leituras; as outras já dizem qual é o delas.
 const COMBINA = [[/penso em|orgulho|é sua|alcançou|petisco/, 'rir'], [/esperando|espera/, 'cochilar'], [/Falta/, 'ler'], [/charme/, 'olhar'], [/\?/, 'curioso']];
 const calmo = matchMedia('(prefers-reduced-motion: reduce)');
-async function agir(nome) {
-  raiz = document.querySelector('.companhia .vivo');
+const vivo = () => document.querySelector('.companhia .vivo');
+async function agir(nome, comFala = false) {
+  raiz = vivo();
   if (!raiz || calmo.matches) return;
-  const minha = ++vez; ocupado = true;
+  const minha = ++vez; ocupado = true; daFala = comFala;
   raiz.getAnimations({ subtree: true }).forEach((a) => { if (!a.animationName) a.cancel(); });
   parte('folha')?.querySelectorAll('animate').forEach((a) => a.endElement());
   await ATOS[nome](); if (minha === vez) ocupado = false;
 }
 export async function dizer(fala, toque) {
   const ato = gestoDe.get(fala) || COMBINA.find(([r]) => r.test(fala))?.[1] || 'olhar';
-  if (toque) await agir('pular');
-  await Promise.all([agir(ato), ato === 'rir' || calmo.matches || !raiz ? null : falar(Math.min(1800, 500 + fala.length * 16))]);
+  encenada = [vivo(), fala];
+  if (toque) await agir('pular', true);
+  await Promise.all([agir(ato, true), ato === 'rir' || calmo.matches || !raiz ? null : falar(Math.min(1800, 500 + fala.length * 16))]);
 }
 // Parado, ele faz uma coisa diferente a cada poucos segundos, sem repetir até passar por todas.
 export const emAto = () => ocupado && raiz?.isConnected;
+/** A cena da fala que está no balão ainda não acabou. A do baú leva 11 segundos; as outras, de 2 a 5. */
+export const encenando = () => emAto() && daFala;
+const aVista = () => { const v = vivo(), r = v?.getBoundingClientRect(); return !!v && !document.hidden && !v.closest('[inert]') && r.bottom >= 0 && r.top <= innerHeight; };
+/** A fala apareceu sem a cena dela: ao abrir a página ou quando a tela foi redesenhada com outra. */
+export const faltaEncenar = (fala) => aVista() && (encenada[0] !== vivo() || encenada[1] !== fala);
+/** Redesenhar a tela troca o desenho por um novo, parado: com a mesma fala, o que estava em cena volta e continua. */
+export function continuar(velho) {
+  const novo = vivo(); if (!velho || !novo) return;
+  for (const a of ['role', 'aria-label', 'aria-hidden']) if (novo.hasAttribute(a)) velho.setAttribute(a, novo.getAttribute(a)); else velho.removeAttribute(a);
+  novo.replaceWith(velho);
+}
 let fila = [], proximo = Date.now() + 2500;
-export function vidaPropria() {
+export function vidaPropria(todos) {
   if (emAto() || document.hidden) { proximo = Math.max(proximo, Date.now() + 2500); return; }
   if (Date.now() < proximo) return;
-  const v = document.querySelector('.companhia .vivo'), r = v?.getBoundingClientRect();
-  if (!v || v.closest('[inert]') || r.bottom < 0 || r.top > innerHeight) return;
-  if (!fila.length) fila = NOMES.filter((n) => n !== 'pular').sort(() => Math.random() - 0.5);
+  if (!aVista()) return;
+  if (!fila.length) fila = [...(todos ? NOMES : DISCRETOS)].sort(() => Math.random() - 0.5);
   agir(fila.pop()); proximo = Date.now() + 2500;
 }

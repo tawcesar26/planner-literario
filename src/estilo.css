@@ -19,10 +19,21 @@
 [data-tema="meianoite"] { --fundo:#101827; --papel:#182338; --faixa:#233453; --cor:#9dc0f5; --sobre-cor:#0f1b30; --tinta:#eef3fc; --suave:#b0bfd6; --borda:#31435f; --apoio:#3a3157; --apoio-tinta:#d8cdf9; }
 [data-tema="floresta"] { --fundo:#111c17; --papel:#192821; --faixa:#263d32; --cor:#9bd3b0; --sobre-cor:#0f2118; --tinta:#edf6f0; --suave:#b0c5b8; --borda:#335043; --apoio:#443a26; --apoio-tinta:#f0ddb0; }
 [data-tema="grafite"] { --fundo:#17181a; --papel:#212326; --faixa:#313439; --cor:#f0b490; --sobre-cor:#2b1608; --tinta:#f3f3f2; --suave:#bcbdbf; --borda:#3e4146; --apoio:#2c3f45; --apoio-tinta:#bfe3ec; }
+[data-tema="areia"] { --fundo:#faf8f3; --papel:#ffffff; --faixa:#ece5d3; --cor:#665434; --sobre-cor:#ffffff; --tinta:#26211a; --suave:#665d4f; --borda:#e2dac7; --apoio:#e3eaee; --apoio-tinta:#3b5060; }
+[data-tema="orquidea"] { --fundo:#fcf5fc; --papel:#ffffff; --faixa:#f5dff5; --cor:#86308a; --sobre-cor:#ffffff; --tinta:#2b172c; --suave:#6d526e; --borda:#eed8ee; --apoio:#e6eefa; --apoio-tinta:#33507a; }
+[data-tema="ardosia"] { --fundo:#f5f7f9; --papel:#ffffff; --faixa:#dfe5ec; --cor:#405469; --sobre-cor:#ffffff; --tinta:#1b232b; --suave:#55616d; --borda:#d3dbe3; --apoio:#f5e9dc; --apoio-tinta:#6b4a28; }
+[data-tema="carvao"] { --fundo:#121212; --papel:#1d1d1d; --faixa:#313131; --cor:#e8e8e8; --sobre-cor:#1a1a1a; --tinta:#f5f5f5; --suave:#bababa; --borda:#3d3d3d; --apoio:#3a3528; --apoio-tinta:#ecdcae; }
+[data-tema="espresso"] { --fundo:#19120e; --papel:#251b16; --faixa:#3b2b22; --cor:#e6bb90; --sobre-cor:#2c1a0c; --tinta:#f8f0e9; --suave:#c9b7a9; --borda:#4a382d; --apoio:#2f3b33; --apoio-tinta:#c5e2d0; }
+[data-tema="vela"] { --fundo:#17130a; --papel:#231d10; --faixa:#3c3119; --cor:#f1c75f; --sobre-cor:#2a1f04; --tinta:#faf4e4; --suave:#cabf9f; --borda:#4b3f22; --apoio:#41282a; --apoio-tinta:#f5c8c4; }
+[data-tema="brasa"] { --fundo:#1a1210; --papel:#271b18; --faixa:#45291f; --cor:#ff9f75; --sobre-cor:#331306; --tinta:#fbf0ec; --suave:#cfb6ad; --borda:#53362b; --apoio:#3c3420; --apoio-tinta:#f0dca4; }
+[data-tema="vinho"] { --fundo:#1e0f14; --papel:#2b171d; --faixa:#45242d; --cor:#f2a2b0; --sobre-cor:#35101a; --tinta:#fbeef1; --suave:#d0b3ba; --borda:#55303a; --apoio:#3d3323; --apoio-tinta:#f1dcb1; }
+[data-tema="uva"] { --fundo:#151128; --papel:#1f1a38; --faixa:#352c58; --cor:#c0adfa; --sobre-cor:#1c1140; --tinta:#f2effc; --suave:#bdb5d6; --borda:#43396a; --apoio:#46284a; --apoio-tinta:#f6c9ee; }
+[data-tema="abismo"] { --fundo:#0b1a1d; --papel:#12262a; --faixa:#1e3d42; --cor:#82d5d8; --sobre-cor:#07262a; --tinta:#ebf6f7; --suave:#aac4c7; --borda:#2b5057; --apoio:#3d3150; --apoio-tinta:#dccbf6; }
+[data-tema="musgo"] { --fundo:#14170d; --papel:#1f2316; --faixa:#353c22; --cor:#cbd580; --sobre-cor:#20250a; --tinta:#f4f6e9; --suave:#bcc2a6; --borda:#444c2d; --apoio:#443020; --apoio-tinta:#f3cfae; }
 :root { --titulo:Fraunces, Georgia, serif; }
 [data-fonte="moderna"] { --titulo:Inter, system-ui, sans-serif; }
 [data-fonte="maquina"] { --titulo:"Courier New", Courier, monospace; }
-:root:is([data-tema="noite"], [data-tema="meianoite"], [data-tema="floresta"], [data-tema="grafite"]) { color-scheme:dark; }
+:root:is([data-tema="noite"], [data-tema="meianoite"], [data-tema="floresta"], [data-tema="grafite"], [data-tema="carvao"], [data-tema="espresso"], [data-tema="vela"], [data-tema="brasa"], [data-tema="vinho"], [data-tema="uva"], [data-tema="abismo"], [data-tema="musgo"]) { color-scheme:dark; }
 
 
 /* ---------- base ---------- */

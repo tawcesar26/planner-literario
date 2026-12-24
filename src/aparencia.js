@@ -4,7 +4,10 @@ import { estado } from './dados/estado.js';
 export const TEMAS = {
   ameixa: 'Ameixa', lavanda: 'Lavanda', rosa: 'Rosa', cereja: 'Cereja', terracota: 'Terracota', pessego: 'Pêssego', vintage: 'Vintage',
   mel: 'Mel', oliva: 'Oliva', salvia: 'Sálvia', menta: 'Menta', oceano: 'Oceano', ceu: 'Céu',
-  cafe: 'Café', papel: 'Papel', grafite: 'Grafite', noite: 'Noite', meianoite: 'Meia-noite', floresta: 'Floresta',
+  orquidea: 'Orquídea', cafe: 'Café', areia: 'Areia', ardosia: 'Ardósia', papel: 'Papel',
+  // De fundo escuro.
+  grafite: 'Grafite', carvao: 'Carvão', espresso: 'Espresso', vela: 'Vela', brasa: 'Brasa', vinho: 'Vinho',
+  noite: 'Noite', uva: 'Uva', meianoite: 'Meia-noite', abismo: 'Abismo', floresta: 'Floresta', musgo: 'Musgo',
 };
 // Cada cor que pode ser trocada por cima do tema: [nome, onde aparece].
 export const CORES = {
