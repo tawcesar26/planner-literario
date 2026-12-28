@@ -362,8 +362,9 @@ tbody td { border-top:1px solid var(--borda); }
 .outros li:first-child { margin-top:0; }
 .outros .linha { justify-content:flex-end; }
 /* A planta se inclina e estica a partir da borda do vaso, que fica parado: por isso são duas cópias do desenho, cortadas na mesma linha. */
-.planta { display:flex; align-items:center; gap:24px; }
-.vaso { position:relative; flex:none; width:190px; aspect-ratio:270/272; }
+.planta { display:grid; grid-template:"vaso titulo" "vaso dados" / auto minmax(0,1fr); align-content:center; gap:10px 24px; }
+.planta h2 { grid-area:titulo; align-self:end; margin:0; }
+.vaso { grid-area:vaso; align-self:center; position:relative; width:190px; aspect-ratio:270/272; }
 .vaso i { position:absolute; inset:0; background:var(--desenho) 0 0/200% 100% no-repeat; transform-origin:50% 66%; }
 .vaso .pe { clip-path:inset(65.8% 0 0); }
 .vaso .folhas { clip-path:inset(-10% -10% 34%); animation:planta-balanca 4s ease-in-out infinite; }
@@ -390,8 +391,7 @@ tbody td { border-top:1px solid var(--borda); }
 @keyframes planta-ri { 0%, 40%, 100% { transform:none; } 50%, 66%, 82% { transform:scaleY(1.05); } 58%, 74%, 90% { transform:scaleY(.96); } }
 @keyframes planta-danca { 0%, 100% { transform:skewX(-6deg); } 25%, 75% { transform:scaleY(1.05); } 50% { transform:skewX(6deg); } }
 @keyframes planta-pula { 0%, 50%, 100% { transform:none; } 25% { transform:translateY(-7px); } }
-.sobre-planta { display:grid; justify-items:start; gap:10px; min-width:0; }
-.sobre-planta h2 { margin:0; }
+.sobre-planta { grid-area:dados; display:grid; align-content:start; justify-items:start; gap:10px; min-width:0; }
 /* Os cantos em degrau e as cores fixas são os do desenho. */
 .plaquinha { padding:3px; background:#3b1031; color:#3b1031; font-size:20px; }
 .plaquinha b { display:block; padding:3px 14px; background:#efd8f1; }
@@ -399,16 +399,17 @@ tbody td { border-top:1px solid var(--borda); }
 .plaquinha b::after { margin-inline:8px 0; }
 .plaquinha, .plaquinha b { clip-path:polygon(9px 0, calc(100% - 9px) 0, 100% 9px, 100% calc(100% - 9px), calc(100% - 9px) 100%, 9px 100%, 0 calc(100% - 9px), 0 9px); }
 @container (max-width:380px) {
-  .planta { flex-direction:column; gap:8px; text-align:center; }
-  .vaso { width:min(104px, 100%); margin-top:-8px; }
-  .sobre-planta { justify-items:center; gap:3px; }
-  .planta { gap:4px; }
-  .planta .sobre-planta h2 { margin:0; }
-  .plaquinha { font-size:16px; }
-  .plaquinha b { padding-block:1px; }
+  .planta { grid-template:"titulo" auto "vaso" 1fr "dados" auto / minmax(0,1fr); gap:2px; justify-items:center; text-align:center; }
+  .planta.cartao h2 { margin:0; }
+  .vaso { width:min(113px, 100%); }
+  .sobre-planta { justify-items:center; gap:2px; }
+  .plaquinha { font-size:15px; }
+  .plaquinha b { padding-block:0; }
   .planta .numero strong { display:inline; font-size:inherit; }
-  .planta .ligacao { min-height:28px; margin-bottom:-6px; font-size:13px; }
+  .planta .suave { font-size:13px; }
+  .planta .numero { font-size:13px; white-space:nowrap; }
 }
+@container (max-width:150px) { .vaso { width:100px; } }
 
 /* Só aparece quando o bloco é estreito demais para a lista das outras leituras. */
 .mais-lendo { display:none; }

@@ -11,7 +11,7 @@ export function quadroPlanta() {
   const n = lidos().length, meta = metaDe(ui.ano), p = avanco(n, meta), fase = Math.floor(p / 10), falta = meta - n;
   const lidosNoAno = `<p class="numero"><strong>${n}</strong> ${meta ? `de ${livros(meta)}` : n === 1 ? 'livro' : 'livros'}</p>`;
   const texto = lidosNoAno + (!meta ? (semMeta(ui.ano) ? '<p class="suave">Ano sem meta</p>' : '<button class="botao claro" type="button" data-acao="irMetas">Definir meta do ano</button>')
-    : `<p class="suave">${falta > 0 ? `${falta === 1 ? 'Falta' : 'Faltam'} ${falta}.` : 'Meta alcançada!'}</p><button class="ligacao" type="button" data-acao="irMetas">Mudar meta</button>`);
-  return `<div class="cartao planta"><div class="vaso" data-fase="${fase}" style="--desenho:url(/img/planta/${fase * 10}.webp)" role="img" aria-label="Planta da meta: ${FASES[fase]}"><i class="brilhos"></i><i class="pe"></i><i class="folhas"></i></div>
-    <div class="sobre-planta"><h2>${meta ? 'Meta' : 'Leituras'} de ${ui.ano}</h2>${meta ? `<span class="plaquinha" role="progressbar" aria-label="Avanço da meta" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${p}"><b>${p}%</b></span>` : ''}${texto}</div></div>`;
+    : `<p class="suave">${falta > 0 ? `${falta === 1 ? 'Falta' : 'Faltam'} ${falta}.` : 'Meta alcançada!'}</p>`);
+  return `<div class="cartao planta"><h2>${meta ? 'Meta' : 'Leituras'} de ${ui.ano}</h2><div class="vaso" data-fase="${fase}" style="--desenho:url(/img/planta/${fase * 10}.webp)" role="img" aria-label="Planta da meta: ${FASES[fase]}"><i class="brilhos"></i><i class="pe"></i><i class="folhas"></i></div>
+    <div class="sobre-planta">${meta ? `<span class="plaquinha" role="progressbar" aria-label="Avanço da meta" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${p}"><b>${p}%</b></span>` : ''}${texto}</div></div>`;
 }
