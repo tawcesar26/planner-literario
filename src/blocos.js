@@ -6,7 +6,7 @@ import { estado, ui } from './dados/estado.js';
 import { Banco } from './dados/banco.js';
 import { ehPompom, falaAtual, temOutras } from './falas.js';
 import { quadroPerfil } from './perfil.js';
-import { quadroPlanta } from './planta.js';
+import { metaComPlanta, metaSimples } from './meta.js';
 import { barraLeitura, barras, capa, cartaoLivro, colunas, fileira, indicador, parteLida, vazio } from './pecas.js';
 import { anoDe, dataComAno, esc, hora, livros, mesDe, MESES, plural } from './util.js';
 
@@ -64,7 +64,9 @@ export const BLOCOS = {
     const todos = quero(), naMeta = estado.config.home.some(([b]) => b === 'plano') ? planejados(anoPlano()).map((l) => l.id) : [], ls = todos.filter((l) => !naMeta.includes(l.id));
     return `<div class="cartao"><div class="titulo-bloco"><h2>Quero ler</h2>${todos.length ? `<button class="ligacao" type="button" data-acao="verQuero">${todos.length === 1 ? 'Ver na estante' : `Ver os ${todos.length}`}</button>` : ''}</div>${ls.length ? fileira(ls.slice(0, 8)) : todos.length ? vazio('Todos já estão em Livros da meta.') : `${vazio('Guarde aqui os livros que você ainda vai ler.')}<button class="botao claro depois" type="button" data-acao="novo" data-id="quero">Adicionar livro</button>`}</div>`;
   }],
-  meta: ['Meta do ano', quadroPlanta],
+  // O mesmo card em duas versões: a página tem uma ou a outra (ver trocarPlanta em pagina.js).
+  meta: ['Meta do ano', metaComPlanta],
+  metaSimples: ['Meta do ano', metaSimples],
   indicadores: ['Resumo do ano', () => {
     const ls = lidos();
     // Mostra os quatro primeiros que têm informação; gênero e formato podem estar em branco.
@@ -81,7 +83,7 @@ export const BLOCOS = {
 };
 /** O Perfil fica sempre em primeiro; os outros mantêm a ordem. */
 export const perfilNoTopo = (h) => [...h.filter(([b]) => b === 'perfil'), ...h.filter(([b]) => b !== 'perfil')];
-/** Trocar de modelo não tira o Perfil: ele fica no lugar de Seu nome. */
-export const blocosDoModelo = (k) => { const p = estado.config.home.filter(([b]) => b === 'perfil'), bl = MODELOS[k][2]; return structuredClone(p.length ? [...p, ...bl.filter(([b]) => b !== 'pessoa')] : bl); };
+/** Trocar de modelo não tira o Perfil, que fica no lugar de Seu nome, nem traz de volta a planta da meta para quem a tirou. */
+export const blocosDoModelo = (k) => { const p = estado.config.home.filter(([b]) => b === 'perfil'), semPlanta = estado.config.home.some(([b]) => b === 'metaSimples'), bl = MODELOS[k][2].map(([b, w]) => [b === 'meta' && semPlanta ? 'metaSimples' : b, w]); return structuredClone(p.length ? [...p, ...bl.filter(([b]) => b !== 'pessoa')] : bl); };
 export const modelos = () => `<div class="modelos">${Object.entries(MODELOS).map(([k, [nome, desc, bl]]) => `<button type="button" data-acao="modelo" data-id="${k}" aria-pressed="${JSON.stringify(blocosDoModelo(k)) === JSON.stringify(estado.config.home)}"><span class="miniatura" aria-hidden="true">${bl.map(([, w]) => `<i class="${w}"></i>`).join('')}</span><strong>${nome}</strong><small>${desc}</small></button>`).join('')}</div>`;
 export const desfazer = () => `<button class="botao claro" type="button" data-acao="desfazerAjuste" ${Banco.podeDesfazer() ? '' : 'disabled'}>Desfazer</button>`;

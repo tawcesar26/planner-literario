@@ -345,6 +345,7 @@ tbody td { border-top:1px solid var(--borda); }
 .arrastando .alca { cursor:grabbing; }
 .ferramentas button { min-width:44px; min-height:44px; text-align:center; font-weight:600; font-size:18px; border-radius:12px; color:var(--cor); }
 .ferramentas button:hover:not(:disabled) { background:var(--faixa); }
+.ferramentas { flex-wrap:wrap; }
 .ferramentas .largura { font-size:13px; padding:0 10px; min-width:66px; }
 .atual { display:flex; gap:22px; align-items:flex-start; width:100%; }
 .atual .capa { width:104px; flex:none; }
@@ -391,20 +392,13 @@ tbody td { border-top:1px solid var(--borda); }
 @keyframes planta-ri { 0%, 40%, 100% { transform:none; } 50%, 66%, 82% { transform:scaleY(1.05); } 58%, 74%, 90% { transform:scaleY(.96); } }
 @keyframes planta-danca { 0%, 100% { transform:skewX(-6deg); } 25%, 75% { transform:scaleY(1.05); } 50% { transform:skewX(6deg); } }
 @keyframes planta-pula { 0%, 50%, 100% { transform:none; } 25% { transform:translateY(-7px); } }
-.sobre-planta { grid-area:dados; display:grid; align-content:start; justify-items:start; gap:10px; min-width:0; }
-/* Os cantos em degrau e as cores fixas são os do desenho. */
-.plaquinha { padding:3px; background:#3b1031; color:#3b1031; font-size:20px; }
-.plaquinha b { display:block; padding:3px 14px; background:#efd8f1; }
-.plaquinha b::before, .plaquinha b::after { content:"✦"; margin-inline:0 8px; font-size:12px; vertical-align:2px; color:#c97a12; }
-.plaquinha b::after { margin-inline:8px 0; }
-.plaquinha, .plaquinha b { clip-path:polygon(9px 0, calc(100% - 9px) 0, 100% 9px, 100% calc(100% - 9px), calc(100% - 9px) 100%, 9px 100%, 0 calc(100% - 9px), 0 9px); }
+.sobre-planta { grid-area:dados; width:100%; display:grid; align-content:start; justify-items:start; gap:10px; min-width:0; }
+.sobre-planta .progresso { justify-self:stretch; }
 @container (max-width:380px) {
   .planta { grid-template:"titulo" auto "vaso" 1fr "dados" auto / minmax(0,1fr); gap:2px; justify-items:center; text-align:center; }
   .planta.cartao h2 { margin:0; }
-  .vaso { width:min(113px, 100%); }
-  .sobre-planta { justify-items:center; gap:2px; }
-  .plaquinha { font-size:15px; }
-  .plaquinha b { padding-block:0; }
+  .vaso { width:min(128px, 100%); }
+  .sobre-planta { justify-items:center; gap:4px; }
   .planta .numero strong { display:inline; font-size:inherit; }
   .planta .suave { font-size:13px; }
   .planta .numero { font-size:13px; white-space:nowrap; }
@@ -983,7 +977,7 @@ dialog:has(.janela-pe.fixo) { scroll-padding-bottom:110px; }
   .barras li { gap:2px 8px; }
   .barras i { height:6px; }
   .ferramentas { display:grid; grid-template-columns:1fr 1fr; gap:0; }
-  .ferramentas .alca { grid-column:1/-1; }
+  .ferramentas :is(.alca, .versao) { grid-column:1/-1; }
   .ferramentas :is(button, .largura) { min-width:0; padding:0; }
 }
 /* Celular deitado: topo e menu mais baixos, para sobrar tela para os livros. */

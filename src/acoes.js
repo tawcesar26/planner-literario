@@ -8,7 +8,7 @@ import { estado, guardarVisao, semFiltros, ui } from './dados/estado.js';
 import { Banco } from './dados/banco.js';
 import { abrir, achar, atualizar, comecar, escolha, escolher, fechar, fim, lerImagem, maisAchados, progresso, somarPagina, terminar, usarAchado } from './formulario.js';
 import { cabecalho, desenhar, rota } from './navegacao.js';
-import { desfazerAjuste, editarHome, mostrarBloco, moverBloco, mudarLargura, ocultarBloco, usarModelo } from './pagina.js';
+import { desfazerAjuste, editarHome, mostrarBloco, moverBloco, mudarLargura, ocultarBloco, trocarPlanta, usarModelo } from './pagina.js';
 import { abrirLivro, anotar, apagarLeitura, buscarTotal, favoritar, guardarAnotacao, medir, mudarMeta, mudarProgresso, passo, reler, voltar, voltarLeitura } from './telas/livro.js';
 import { buscar } from './telas/estante.js';
 import { Admin } from './telas/admin.js';
@@ -85,7 +85,7 @@ const ACOES = {
   irMetas: () => { location.hash = '#/metas'; },
   irCores: () => { ui.secao = 'aparencia'; location.hash = '#/personalizar'; },
   irEditar: () => { ui.editarHome = true; Banco.esquecerMudancas(); location.hash = '#/painel'; },
-  modelo: (d) => usarModelo(d.id), mostrar: (d) => mostrarBloco(d.id), ocultar: (d) => ocultarBloco(d.id), largura: (d) => mudarLargura(d.id),
+  modelo: (d) => usarModelo(d.id), planta: (d) => trocarPlanta(d.id), mostrar: (d) => mostrarBloco(d.id), ocultar: (d) => ocultarBloco(d.id), largura: (d) => mudarLargura(d.id),
   subir: (d) => moverBloco(d.id, -1), descer: (d) => moverBloco(d.id, 1),
   remover: (d) => {
     estado.config[d.campo].splice(Number(d.id), 1); desenhar();

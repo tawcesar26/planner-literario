@@ -19,14 +19,15 @@ const hoje = () => { const t = new Date().toLocaleDateString('pt-BR', { weekday:
 export function painel() {
   ui.ano = new Date().getFullYear(); // o Início é sempre do ano atual; os outros ficam em Estatísticas e na Estante
   if (!estado.livros.length && !ui.editarHome) return primeirosPassos();
-  const { home } = estado.config, ed = ui.editarHome, fora = Object.keys(BLOCOS).filter((k) => !home.some(([b]) => b === k));
+  const { home } = estado.config, ed = ui.editarHome, fora = Object.keys(BLOCOS).filter((k) => k !== 'metaSimples' && !home.some(([b]) => b === k || (k === 'meta' && b === 'metaSimples')));
   // O Perfil fica sempre no topo: não tem setas nem dá para arrastar.
   const setas = (id, i) => `<button type="button" data-acao="subir" data-id="${id}" aria-label="Mover ${BLOCOS[id][0]} para antes" ${i && home[i - 1][0] !== 'perfil' ? '' : 'disabled'}>↑</button>
     <button type="button" data-acao="descer" data-id="${id}" aria-label="Mover ${BLOCOS[id][0]} para depois" ${i < home.length - 1 ? '' : 'disabled'}>↓</button>`;
   const barra = (id, w, i) => `<div class="ferramentas">${id === 'perfil' ? `<span class="alca fixa"><strong>${BLOCOS[id][0]}</strong><small>Sempre no topo</small></span>` : `<span class="alca" title="Arraste para mudar de lugar">${ICONES.alca}<strong>${BLOCOS[id][0]}</strong></span>
     ${setas(id, i)}`}
     <button type="button" class="largura" data-acao="largura" data-id="${id}" aria-label="Largura de ${BLOCOS[id][0]}: ${w}">${w === 'meia' ? 'Meia' : 'Inteira'}</button>
-    <button type="button" data-acao="ocultar" data-id="${id}" aria-label="Ocultar ${BLOCOS[id][0]}">×</button></div>`;
+    <button type="button" data-acao="ocultar" data-id="${id}" aria-label="Ocultar ${BLOCOS[id][0]}">×</button>
+    ${id.startsWith('meta') ? `<button type="button" class="largura versao" data-acao="planta" data-id="${id}">${id === 'meta' ? 'Usar sem planta' : 'Usar com planta'}</button>` : ''}</div>`;
   const editar = '<button class="botao claro" type="button" data-acao="editarHome">Editar página</button>';
   const blocos = home.map(([id, w], i) => `<section class="bloco ${w}" data-bloco="${id}" aria-label="${BLOCOS[id][0]}">${ed ? barra(id, w, i) : ''}<div class="conteudo" ${ed ? 'inert' : ''}>${BLOCOS[id][1]()}</div></section>`).join('');
   // Editando, a barra fica presa no alto, e os modelos vão para o fim: quem edita quer mexer nos próprios blocos.
