@@ -1,7 +1,7 @@
 // Blocos da página inicial e os modelos prontos.
 import { pompom } from './pompom.js';
 import { corMes } from './aparencia.js';
-import { anoPlano, anos, concluidos, contar, favoritosDe, leituras, lendo, lidos, media, metaDe, planejados, porAno, porMes, porPrazo, quero, ritmoHoje, semMeta } from './calculos.js';
+import { anoPlano, anos, concluidos, contar, favoritosDe, leituras, lendo, lidos, media, metaDe, planejados, porAno, porMes, porPrazo, quero } from './calculos.js';
 import { estado, ui } from './dados/estado.js';
 import { Banco } from './dados/banco.js';
 import { ehPompom, falaAtual, temOutras } from './falas.js';
@@ -64,13 +64,7 @@ export const BLOCOS = {
     const todos = quero(), naMeta = estado.config.home.some(([b]) => b === 'plano') ? planejados(anoPlano()).map((l) => l.id) : [], ls = todos.filter((l) => !naMeta.includes(l.id));
     return `<div class="cartao"><div class="titulo-bloco"><h2>Quero ler</h2>${todos.length ? `<button class="ligacao" type="button" data-acao="verQuero">${todos.length === 1 ? 'Ver na estante' : `Ver os ${todos.length}`}</button>` : ''}</div>${ls.length ? fileira(ls.slice(0, 8)) : todos.length ? vazio('Todos já estão em Livros da meta.') : `${vazio('Guarde aqui os livros que você ainda vai ler.')}<button class="botao claro depois" type="button" data-acao="novo" data-id="quero">Adicionar livro</button>`}</div>`;
   }],
-  meta: ['Meta do ano', () => {
-    const n = lidos().length, meta = metaDe(ui.ano), falta = meta - n, ritmo = falta > 0 ? ritmoHoje(ui.ano) : 0;
-    if (!meta) return `<div class="cartao metas"><h2>Leituras de ${ui.ano}</h2><p class="numero"><strong>${n}</strong> ${n === 1 ? 'livro' : 'livros'}</p>${semMeta(ui.ano) ? '<p class="suave">Ano sem meta</p>' : '<button class="botao claro" type="button" data-acao="irMetas">Definir meta do ano</button>'}</div>`;
-    return `<div class="cartao metas"><h2>Meta de ${ui.ano}</h2><p class="numero"><strong>${n}</strong> de ${livros(meta)}</p>
-      <div class="progresso" role="progressbar" aria-label="Progresso da meta" aria-valuemin="0" aria-valuemax="${meta}" aria-valuenow="${Math.min(n, meta)}"><b style="width:${Math.min(100, (n / meta) * 100)}%"></b>${ritmo ? `<i style="left:${(ritmo / meta) * 100}%"></i>` : ''}</div><p class="suave">${falta > 0 ? `${falta === 1 ? 'Falta' : 'Faltam'} ${falta}.` : 'Meta alcançada!'}</p><button class="ligacao" type="button" data-acao="irMetas">Mudar meta</button></div>`;
-  }],
-  planta: ['Planta da meta', quadroPlanta],
+  meta: ['Meta do ano', quadroPlanta],
   indicadores: ['Resumo do ano', () => {
     const ls = lidos();
     // Mostra os quatro primeiros que têm informação; gênero e formato podem estar em branco.

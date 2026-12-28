@@ -400,8 +400,14 @@ tbody td { border-top:1px solid var(--borda); }
 .plaquinha, .plaquinha b { clip-path:polygon(9px 0, calc(100% - 9px) 0, 100% 9px, 100% calc(100% - 9px), calc(100% - 9px) 100%, 9px 100%, 0 calc(100% - 9px), 0 9px); }
 @container (max-width:380px) {
   .planta { flex-direction:column; gap:8px; text-align:center; }
-  .vaso { width:min(150px, 100%); }
-  .sobre-planta { justify-items:center; gap:6px; }
+  .vaso { width:min(108px, 100%); margin-top:-8px; }
+  .sobre-planta { justify-items:center; gap:3px; }
+  .planta { gap:4px; }
+  .planta h2 { margin:0; }
+  .plaquinha { font-size:16px; }
+  .plaquinha b { padding-block:1px; }
+  .planta .numero strong { display:inline; font-size:inherit; }
+  .planta .ligacao { min-height:28px; margin-bottom:-6px; font-size:13px; }
 }
 
 /* Só aparece quando o bloco é estreito demais para a lista das outras leituras. */
