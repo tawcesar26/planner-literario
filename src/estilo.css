@@ -455,6 +455,7 @@ tbody td { border-top:1px solid var(--borda); }
   .planta .numero strong { display:inline; font-size:inherit; }
   .planta .suave { font-size:13px; }
   .planta .numero { font-size:13px; white-space:nowrap; }
+  :is(.planta, .metas) .botao { max-width:100%; padding-inline:14px; white-space:normal; }
 }
 @container (max-width:150px) { .vaso { width:100px; } }
 

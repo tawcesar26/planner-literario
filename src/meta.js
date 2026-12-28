@@ -11,7 +11,7 @@ function partes() {
   return {
     n, meta, titulo: `<h2>${meta ? 'Meta' : 'Leituras'} de ${ui.ano}</h2>`,
     numero: `<p class="numero"><strong>${n}</strong> ${meta ? `de ${livros(meta)}` : n === 1 ? 'livro' : 'livros'}</p>`,
-    resto: !meta ? (semMeta(ui.ano) ? '<p class="suave">Ano sem meta</p>' : '<button class="botao claro" type="button" data-acao="irMetas">Definir meta do ano</button>')
+    resto: !meta ? (semMeta(ui.ano) ? '<p class="suave">Ano sem meta</p>' : '<button class="botao claro" type="button" data-acao="irMetas">Definir meta</button>')
       : `<div class="progresso" role="progressbar" aria-label="Progresso da meta" aria-valuemin="0" aria-valuemax="${meta}" aria-valuenow="${Math.min(n, meta)}"><b style="width:${Math.min(100, (n / meta) * 100)}%"></b>${ritmo ? `<i style="left:${(ritmo / meta) * 100}%"></i>` : ''}</div><p class="suave">${falta > 0 ? `${falta === 1 ? 'Falta' : 'Faltam'} ${falta}.` : 'Meta alcançada!'}</p>`,
   };
 }
