@@ -2,7 +2,7 @@
 const { chromium } = require('playwright'), fs = require('fs'), path = require('path'), assert = require('assert');
 const SITE = path.join(__dirname, '../.firebase/telas'), U = 'http://localhost:4000/', FS = 'http://127.0.0.1:8080/v1/projects/demo-bookie/databases/(default)/documents', H = { authorization: 'Bearer owner', 'content-type': 'application/json' };
 const T = { html: 'text/html', js: 'text/javascript', css: 'text/css', svg: 'image/svg+xml', png: 'image/png', webp: 'image/webp', webmanifest: 'application/manifest+json' };
-const val = (v) => (typeof v === 'number' ? { integerValue: v } : v?.mapa ? { mapValue: { fields: Object.fromEntries(Object.entries(v.mapa).map(([k, x]) => [k, val(x)])) } } : typeof v === 'boolean' ? { booleanValue: v } : v instanceof Date ? { timestampValue: v.toISOString() } : { stringValue: v });
+const val = (v) => (typeof v === 'number' ? { integerValue: v } : Array.isArray(v) ? { arrayValue: { values: v.map(val) } } : v?.mapa ? { mapValue: { fields: Object.fromEntries(Object.entries(v.mapa).map(([k, x]) => [k, val(x)])) } } : typeof v === 'boolean' ? { booleanValue: v } : v instanceof Date ? { timestampValue: v.toISOString() } : { stringValue: v });
 const por = (c, o) => fetch(`${FS}/${c}`, { method: 'PATCH', headers: H, body: JSON.stringify({ fields: Object.fromEntries(Object.entries(o).map(([k, v]) => [k, val(v)])) }) }).then((r) => assert(r.ok, 'seed'));
 const lista = async (c) => (await (await fetch(`${FS}/${c}?pageSize=300`, { headers: H })).json()).documents || [];
 const acesso = (e, m = {}) => por(`acessos/${e}`, { nome: e.split('@')[0], papel: 'leitor', temPlanner: true, situacao: 'ativo', criadoEm: new Date(), ...m });
@@ -106,6 +106,18 @@ let falhas = 0;
         await q.reload(); await ir(q, '#/painel'); await q.waitForSelector('[data-bloco=meta]'); assert.equal(await q.locator('.bloco').count(), 1); assert.deepEqual(q.erros, []); });
       await teste('importar: a internet cai no meio e a gravação termina quando ela volta', async () => { await acesso('queda@x.com'); const q = await abrir('queda@x.com'); await ve(q, 'Já usava o Bookie'); await ir(q, '#/importar'); await q.fill('#form-importar [name=usuario]', 'emilia'); await q.fill('#form-importar [name=senha]', 'senha antiga 1'); await q.keyboard.press('Enter'); await ve(q, 'Gravar 329 livros'); await q.click('[data-acao="importar"][data-faz="gravar"]'); await ve(q, 'Gravando 20 de'); await q.c.setOffline(true); await q.waitForTimeout(1500); await naoVe(q, 'Tudo no lugar'); await q.c.setOffline(false); await q.waitForFunction(() => /Tudo no lugar|parou no meio/.test(document.querySelector('#tela').textContent), null, { timeout: 30000 }); if ((await q.textContent('#tela')).includes('parou no meio')) { console.log('   parou; tentando de novo'); await q.click('[data-faz="repetir"]'); } await ve(q, 'Tudo no lugar', '#tela', 25000); });
       assert.deepEqual(p.erros, []);
+    },
+    async planta() {
+      await acesso('flora@x.com', { nome: 'Flora' }); const p = await abrir('flora@x.com'); await ve(p, 'Três passos'); const A = new Date().getFullYear();
+      const u = (await (await fetch('http://127.0.0.1:9099/identitytoolkit.googleapis.com/v1/projects/demo-bookie/accounts:query', { method: 'POST', headers: H, body: '{}' })).json()).userInfo.find((x) => x.email === 'flora@x.com').localId;
+      const l = (i) => por(`usuarios/${u}/livros/f${i}`, { titulo: `Folha ${i}`, autor: '', inicio: `${A}-01-01`, termino: `${A}-01-01`, genero: '', formato: '', nota: 0, favorito: false, capa: '', atualizadoEm: new Date() }).then(() => fetch(`${FS}/usuarios/${u}/livros/f${i}?updateMask.fieldPaths=excluidoEm`, { method: 'PATCH', headers: H, body: JSON.stringify({ fields: { excluidoEm: { nullValue: null } } }) }));
+      const meta = (n) => por(`usuarios/${u}/ajustes/metas`, { anos: { mapa: { [A]: n } }, semMeta: [], atualizadoEm: new Date() }), fase = (f, t) => p.waitForFunction(([f, t]) => document.querySelector('.vaso')?.dataset.fase === f && document.querySelector('.plaquinha')?.textContent === t, [String(f), t]);
+      await teste('planta da meta: entra pelo Início, cresce a cada 10% e só floresce com a meta cumprida', async () => {
+        await l(0); await p.waitForSelector('.blocos'); await ac(p, 'editarHome'); await ac(p, 'mostrar', 'planta'); await ve(p, 'Defina uma meta', '[data-bloco=planta]'); await p.waitForTimeout(600); await status(p, 'Salvo'); await p.reload(); await ve(p, 'Defina uma meta', '[data-bloco=planta]');
+        await meta(200); await fase(0, '0%'); await meta(10); await fase(1, '10%'); await meta(3); await fase(3, '33%'); await l(1); await fase(6, '66%'); await meta(2); await fase(10, '100%'); await ve(p, 'Meta alcançada!', '[data-bloco=planta]'); await meta(1); await fase(10, '100%');
+        for (let f = 0; f < 11; f++) assert(fs.existsSync(path.join(SITE, `img/planta/${f * 10}.webp`)));
+        const mexe = () => p.$eval('.vaso .folhas', (e) => getComputedStyle(e).animationName); assert.equal(await mexe(), 'planta-danca'); await p.emulateMedia({ reducedMotion: 'reduce' }); assert.equal(await mexe(), 'none'); assert.deepEqual(p.erros, []);
+      });
     },
     async estante() {
       await acesso('eva@x.com', { nome: 'Eva' }); const p = await abrir('eva@x.com'); await ve(p, 'Três passos');

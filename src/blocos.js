@@ -6,6 +6,7 @@ import { estado, ui } from './dados/estado.js';
 import { Banco } from './dados/banco.js';
 import { ehPompom, falaAtual, temOutras } from './falas.js';
 import { quadroPerfil } from './perfil.js';
+import { quadroPlanta } from './planta.js';
 import { barraLeitura, barras, capa, cartaoLivro, colunas, fileira, indicador, parteLida, vazio } from './pecas.js';
 import { anoDe, dataComAno, esc, hora, livros, mesDe, MESES, plural } from './util.js';
 
@@ -69,6 +70,7 @@ export const BLOCOS = {
     return `<div class="cartao metas"><h2>Meta de ${ui.ano}</h2><p class="numero"><strong>${n}</strong> de ${livros(meta)}</p>
       <div class="progresso" role="progressbar" aria-label="Progresso da meta" aria-valuemin="0" aria-valuemax="${meta}" aria-valuenow="${Math.min(n, meta)}"><b style="width:${Math.min(100, (n / meta) * 100)}%"></b>${ritmo ? `<i style="left:${(ritmo / meta) * 100}%"></i>` : ''}</div><p class="suave">${falta > 0 ? `${falta === 1 ? 'Falta' : 'Faltam'} ${falta}.` : 'Meta alcançada!'}</p><button class="ligacao" type="button" data-acao="irMetas">Mudar meta</button></div>`;
   }],
+  planta: ['Planta da meta', quadroPlanta],
   indicadores: ['Resumo do ano', () => {
     const ls = lidos();
     // Mostra os quatro primeiros que têm informação; gênero e formato podem estar em branco.
