@@ -15,6 +15,7 @@ export const estado = {
     home: [['mascote', 'inteira'], ['lendo', 'meia'], ['meta', 'meia'], ['plano', 'inteira'], ['quero', 'inteira'], ['citacao', 'inteira']],
   },
   citacoes: [],
+  listas: [], // listas de livros criadas pela pessoa: { id, nome, descricao, livros: [ids, na ordem] }
   livros: [],
 };
 // Jeito de ver a estante (capas ou lista, tamanho das capas): fica guardado só neste aparelho.

@@ -2,7 +2,7 @@
 const { chromium } = require('playwright'), fs = require('fs'), path = require('path'), assert = require('assert');
 const SITE = path.join(__dirname, '../.firebase/telas'), U = 'http://localhost:4000/', FS = 'http://127.0.0.1:8080/v1/projects/demo-bookie/databases/(default)/documents', H = { authorization: 'Bearer owner', 'content-type': 'application/json' };
 const T = { html: 'text/html', js: 'text/javascript', css: 'text/css', svg: 'image/svg+xml', png: 'image/png', webp: 'image/webp', webmanifest: 'application/manifest+json' };
-const val = (v) => (typeof v === 'number' ? { integerValue: v } : Array.isArray(v) ? { arrayValue: { values: v.map(val) } } : v?.mapa ? { mapValue: { fields: Object.fromEntries(Object.entries(v.mapa).map(([k, x]) => [k, val(x)])) } } : typeof v === 'boolean' ? { booleanValue: v } : v instanceof Date ? { timestampValue: v.toISOString() } : { stringValue: v });
+const val = (v) => (v === null ? { nullValue: null } : typeof v === 'number' ? { integerValue: v } : Array.isArray(v) ? { arrayValue: { values: v.map(val) } } : v?.mapa ? { mapValue: { fields: Object.fromEntries(Object.entries(v.mapa).map(([k, x]) => [k, val(x)])) } } : typeof v === 'boolean' ? { booleanValue: v } : v instanceof Date ? { timestampValue: v.toISOString() } : { stringValue: v });
 const por = (c, o) => fetch(`${FS}/${c}`, { method: 'PATCH', headers: H, body: JSON.stringify({ fields: Object.fromEntries(Object.entries(o).map(([k, v]) => [k, val(v)])) }) }).then((r) => assert(r.ok, 'seed'));
 const lista = async (c) => (await (await fetch(`${FS}/${c}?pageSize=300`, { headers: H })).json()).documents || [];
 const acesso = (e, m = {}) => por(`acessos/${e}`, { nome: e.split('@')[0], papel: 'leitor', temPlanner: true, situacao: 'ativo', criadoEm: new Date(), ...m });
@@ -331,6 +331,53 @@ let falhas = 0;
       await teste('no celular, Salvar fica à vista e nada passa da largura', async () => { await p.setViewportSize({ width: 390, height: 700 }); await ir(p, '#/estante'); await p.waitForSelector('#busca'); await abre(p, '.livro'); const r = await p.locator('#form [type=submit]').boundingBox(); assert(r.y + r.height <= 700, `Salvar em ${r.y}`); await p.click('#form .janela-pe [data-acao=fechar]'); await ac(p, 'voltar'); for (const larg of [320, 390, 768, 1000]) { await p.setViewportSize({ width: larg, height: 700 }); for (const h of ['#/painel', '#/estante', '#/livro/a', '#/livro/d']) { await ir(p, h); await p.waitForTimeout(80); const passa = await p.evaluate(() => (document.documentElement.scrollWidth <= innerWidth ? '' : `${document.documentElement.scrollWidth}: ` + [...document.querySelectorAll('body *')].filter((e) => e.getBoundingClientRect().right > innerWidth + 1).slice(0, 6).map((e) => `${e.tagName}.${e.className} ${Math.round(e.getBoundingClientRect().right)} ${e.textContent.slice(0, 30)}`).join(' | '))); assert(!passa, `${h} passa em ${larg}: ${passa}`); } } });
       assert.deepEqual(p.erros, []);
     },
+    async listas() {
+      await acesso('lis@x.com', { nome: 'Lis' }); const p = await abrir('lis@x.com'), z = await abrir('lis@x.com'), FOTOS = process.env.FOTOS; await ve(p, 'Três passos');
+      const u = (await (await fetch('http://127.0.0.1:9099/identitytoolkit.googleapis.com/v1/projects/demo-bookie/accounts:query', { method: 'POST', headers: H, body: '{}' })).json()).userInfo.find((x) => x.email === 'lis@x.com').localId;
+      const base = { genero: 'Romance', formato: 'Físico', favorito: false, capa: '', atualizadoEm: new Date(), excluidoEm: null };
+      await Promise.all([['a', 'Água viva', '2026-01-02', '2026-01-09', 5], ['b', 'Bagagem', '2026-02-02', '', 0], ['c', 'Contos novos de um título bem comprido, para ver como a linha quebra', '', '', 0], ['d', 'Dom Casmurro', '2025-03-01', '2025-03-20', 4]].map(([id, titulo, inicio, termino, nota]) => por(`usuarios/${u}/livros/${id}`, { ...base, titulo, autor: 'Autora', inicio, termino, nota })));
+      await ve(p, 'Olá'); const nomes = (q = p) => q.$$eval('.ordem strong', (e) => e.map((x) => x.textContent.slice(0, 5))), ordem = (t, q = p) => q.waitForFunction((t) => [...document.querySelectorAll('.ordem strong')].map((x) => x.textContent.slice(0, 5)).join() === t, t, { timeout: 6000 }).catch(async () => assert.equal((await nomes(q)).join(), t));
+      const marca = (t) => p.click(`#lista-corpo label:has-text("${t}")`), envia = () => p.click('#form-lista [type=submit]'), seta = (r) => p.click(`[aria-label^="${r}"]`);
+      const guardadas = async () => { const d = (await lista(`usuarios/${u}/ajustes`)).find((x) => x.name.endsWith('/minhasListas')); return (d?.fields.itens.arrayValue.values || []).map((x) => ({ nome: x.mapValue.fields.nome.stringValue, livros: (x.mapValue.fields.livros.arrayValue.values || []).map((y) => y.stringValue).join('') })); };
+      await teste('listas: criar, escolher os livros e ordenar, também no outro aparelho', async () => {
+        await p.click('.menu a[href="#/listas"]'); await ve(p, 'Nenhuma lista ainda'); assert.equal(await p.getAttribute('.menu a[href="#/listas"]', 'aria-current'), 'page');
+        await ac(p, 'novaLista'); await envia(); await ve(p, 'Escreva o nome', '#erro-lista'); await p.fill('#lista [name=nome]', '<b>Top</b> 3'); await p.fill('#lista [name=descricao]', 'Os melhores'); await envia(); await ve(p, '<b>Top</b> 3', 'h1'); await ve(p, 'ainda não tem livros');
+        await ac(p, 'livrosDaLista'); await p.fill('#lista [type=search]', 'agua'); assert.equal(await p.locator('#lista label:visible').count(), 1); await marca('Água'); await p.fill('#lista [type=search]', ''); await marca('Contos'); await marca('Dom'); await envia(); await ordem('Água ,Conto,Dom C');
+        await seta('Subir Dom'); await ordem('Água ,Dom C,Conto'); await seta('Subir Dom'); await ordem('Dom C,Água ,Conto'); assert(await p.evaluate(() => document.activeElement.getAttribute('aria-label').startsWith('Descer Dom')), 'perdeu o foco na ponta');
+        await status(p, 'Salvo'); assert.deepEqual(await guardadas(), [{ nome: '<b>Top</b> 3', livros: 'dac' }]); await ir(z, '#/listas'); await z.click('.listas a'); await ordem('Dom C,Água ,Conto', z);
+        await ac(p, 'livrosDaLista'); await marca('Água'); await marca('Bagagem'); await envia(); await ordem('Dom C,Conto,Bagag'); await p.click('#aviso button'); await ordem('Dom C,Água ,Conto'); await ordem('Dom C,Água ,Conto', z);
+      });
+      await teste('listas: livro excluído some e volta ao mesmo lugar; abrir um livro e voltar', async () => {
+        await p.click('.ordem [data-id=a].abrir'); await ve(p, 'Água viva', 'h1'); await ve(p, '<b>Top</b> 3', '.livro-partes'); await ac(p, 'voltar'); await ordem('Dom C,Água ,Conto');
+        await p.click('.ordem [data-id=a].abrir'); await p.click('.sobre-o-livro [data-acao=editar]'); await ac(p, 'excluir'); await ordem('Dom C,Conto'); await seta('Descer Dom'); await ordem('Conto,Dom C');
+        await ac(p, 'livrosDaLista'); await envia(); await ir(p, '#/conta'); await faz(p, 'restaurar'); await ir(p, '#/listas'); await p.click('.listas a'); await ordem('Conto,Água ,Dom C');
+      });
+      await teste('listas: pôr em listas pela página do livro, criando outra', async () => {
+        await ir(p, '#/livro/b'); await ve(p, 'não está em nenhuma lista'); await ac(p, 'porEmListas'); await marca('Top'); await p.click('#outra-lista'); await p.fill('#lista [name=nome]', 'Emprestar'); await envia(); await p.waitForFunction(() => document.querySelectorAll('.livro-partes a.etiqueta').length === 2);
+        await status(p, 'Salvo'); assert.deepEqual((await guardadas()).map((x) => x.livros), ['cadb', 'b']); await ac(p, 'porEmListas'); await marca('Top'); await envia(); await p.waitForFunction(() => document.querySelectorAll('.livro-partes a.etiqueta').length === 1); await ir(p, '#/livro/c'); await ve(p, 'Contos', 'h1');
+      });
+      await teste('listas: editar, excluir e desfazer', async () => {
+        await ir(p, '#/listas'); await p.click('.listas a:has-text("Emprestar")'); await ac(p, 'editarLista'); await p.fill('#lista [name=nome]', 'Para emprestar'); await envia(); await ve(p, 'Para emprestar', 'h1'); await ac(p, 'excluirLista'); await ve(p, 'foi excluída', '#aviso'); await naoVe(p, 'Para emprestar'); await ve(p, 'Top'); await p.waitForTimeout(200); await ve(p, 'foi excluída', '#aviso');
+        await p.click('#aviso button'); await ve(p, 'Para emprestar'); await status(p, 'Salvo'); assert.equal((await guardadas()).length, 2);
+      });
+      await teste('listas: bloco do Início, largura e menu em cada tamanho de tela', async () => {
+        await ir(p, '#/painel'); await ac(p, 'editarHome'); await ac(p, 'mostrar', 'listas'); await ac(p, 'editarHome'); await ve(p, 'Top', '[data-bloco=listas]'); await p.click('[data-bloco=listas] a:has-text("Ver todas")'); await ve(p, 'Junte livros');
+        for (const w of [320, 390, 768, 1100]) {
+          await p.setViewportSize({ width: w, height: 850 }); assert.equal(await p.isVisible('.menu a[href="#/listas"]'), w > 960);
+          for (const [n, h] of Object.entries({ inicio: '#/painel', listas: '#/listas', lista: '', livro: '#/livro/c' })) {
+            if (h) await ir(p, h); else await p.locator('.listas a').first().click(); await p.waitForTimeout(80); assert(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `${n} passa da largura em ${w}`);
+            if (FOTOS) await p.screenshot({ path: `${FOTOS}/${n}-${w}.png`, fullPage: true });
+          }
+        }
+        await p.setViewportSize({ width: 390, height: 800 }); await p.click('#menu-conta summary'); if (FOTOS) await p.screenshot({ path: `${FOTOS}/menu.png` }); await p.click('#menu-conta a[href="#/listas"]'); await ve(p, 'Junte livros'); await p.locator('.listas a').first().click(); await ac(p, 'livrosDaLista'); if (FOTOS) await p.screenshot({ path: `${FOTOS}/janela.png` }); await p.click('#lista [data-acao=fechar]'); await p.setViewportSize({ width: 1280, height: 900 });
+      });
+      await teste('listas: vão na cópia e voltam em outra conta', async () => {
+        await ir(p, '#/conta'); const [d] = await Promise.all([p.waitForEvent('download'), faz(p, 'exportar')]), arq = path.join(require('os').tmpdir(), `bookie-listas-${process.pid}.json`); await d.saveAs(arq);
+        await acesso('lis2@x.com'); const q = await abrir('lis2@x.com'); await ve(q, 'Três passos'); await ir(q, '#/importar'); await q.setInputFiles('#arquivo-copia', arq); await q.waitForSelector('#com-ajustes'); await faz(q, 'gravar'); await ve(q, 'Tudo', '#tela', 15000).catch(async () => { throw new Error((await q.textContent('#tela')).slice(0, 200)); });
+        await ir(q, '#/listas'); await q.click('.listas a:has-text("Top")'); await ordem('Conto,Água ,Dom C', q); fs.unlinkSync(arq); await q.c.close();
+      });
+      assert.deepEqual([...p.erros, ...z.erros], []);
+    },
     async offline() {
       await acesso('cid@x.com');
       await teste('o site pode ser instalado como app', async () => {
@@ -342,6 +389,7 @@ let falhas = 0;
       await teste('primeira abertura sem internet não mostra planner vazio', async () => { const p = await abrir('cid@x.com'); await ve(p, 'Três passos'); await p.c.setOffline(true); await p.reload(); await ve(p, 'Não consegui buscar'); await p.c.setOffline(false); await ve(p, 'Três passos'); });
     },
   };
-  const fila = Object.entries(caso); await Promise.all([1, 2, 3, 4].map(async () => { while (fila.length) { const [n, f] = fila.shift(); await f().catch((e) => { falhas++; console.log('FALHA GERAL', n, e.message.split('\n').slice(0, 4).join(' ')); }); } }));
+  // SO=listas,importar roda só esses grupos.
+  const so = process.env.SO?.split(','), fila = Object.entries(caso).filter(([n]) => !so || so.includes(n)); await Promise.all([1, 2, 3, 4, 5, 6].map(async () => { while (fila.length) { const [n, f] = fila.shift(); await f().catch((e) => { falhas++; console.log('FALHA GERAL', n, e.message.split('\n').slice(0, 4).join(' ')); }); } }));
   await b.close(); console.log(falhas ? `${falhas} falhas` : 'TUDO CERTO'); process.exit(falhas ? 1 : 0);
 })();

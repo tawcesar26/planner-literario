@@ -30,7 +30,7 @@ export function soltarBloco(id, noLugarDe) {
   mudarHome((h) => { const onde = (x) => h.findIndex(([b]) => b === x), ate = onde(noLugarDe); h.splice(ate, 0, ...h.splice(onde(id), 1)); return h; });
   destacar(id);
 }
-export function mostrarBloco(id) { mudarHome((h) => [...h, [id, id === 'perfil' ? 'inteira' : 'meia']]); destacar(id); }
+export function mostrarBloco(id) { mudarHome((h) => [...h, [id, ['perfil', 'listas'].includes(id) ? 'inteira' : 'meia']]); destacar(id); }
 export const ocultarBloco = (id) => mudarHome((h) => h.filter(([b]) => b !== id));
 export const mudarLargura = (id) => mudarHome((h) => h.map(([b, w]) => [b, b === id ? (w === 'meia' ? 'inteira' : 'meia') : w]), `[data-bloco="${id}"]`);
 /** Meta do ano com ou sem a planta, no mesmo lugar e na mesma largura. */

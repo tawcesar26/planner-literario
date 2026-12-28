@@ -7,6 +7,7 @@ import { Admin } from './telas/admin.js';
 import { estante } from './telas/estante.js';
 import { estatisticas } from './telas/estatisticas.js';
 import { Importar } from './telas/importar.js';
+import { lista, listas } from './telas/listas.js';
 import { livro } from './telas/livro.js';
 import { metas } from './telas/metas.js';
 import { painel } from './telas/painel.js';
@@ -14,7 +15,7 @@ import { personalizar } from './telas/personalizar.js';
 import { continuar } from './pompom.js';
 import { $, tela } from './util.js';
 
-const ROTAS = { painel: [painel, 'Início'], estante: [estante, 'Estante'], livro: [livro, 'Livro'], estatisticas: [estatisticas, 'Estatísticas'], personalizar: [personalizar, 'Personalizar'], metas: [metas, 'Metas'], conta: [() => Conta.secao(), 'Conta'], importar: [() => Importar.tela(), 'Trazer livros'], admin: [() => Admin.tela(), 'Administração'], entrar: [() => Conta.entrada(), 'Entrar'] };
+const ROTAS = { painel: [painel, 'Início'], estante: [estante, 'Estante'], livro: [livro, 'Livro'], listas: [listas, 'Listas'], lista: [lista, 'Lista'], estatisticas: [estatisticas, 'Estatísticas'], personalizar: [personalizar, 'Personalizar'], metas: [metas, 'Metas'], conta: [() => Conta.secao(), 'Conta'], importar: [() => Importar.tela(), 'Trazer livros'], admin: [() => Admin.tela(), 'Administração'], entrar: [() => Conta.entrada(), 'Entrar'] };
 // Sem conta liberada, só existe a entrada. Só o administrador abre a administração; sem planner próprio, é tudo o que ele vê.
 // Esconder a tela não é proteção: as regras do banco conferem cada pedido.
 export const rota = () => {
@@ -45,7 +46,7 @@ export function desenhar() {
   const mascote = tela.querySelector('.companhia .vivo'), falaAntes = tela.querySelector('.companhia p')?.textContent;
   tela.innerHTML = espera ? '' : Banco.fase() === 'semContato' ? '<div class="nada" role="alert"><h2>Não consegui buscar suas leituras</h2><p class="suave">Confira a internet deste aparelho.</p><button class="botao" type="button" data-acao="tentar">Tentar de novo</button></div>' : ROTAS[rota()][0]();
   if (falaAntes && falaAntes === tela.querySelector('.companhia p')?.textContent) continuar(mascote);
-  document.querySelectorAll('.menu a').forEach((a) => (a.hash === `#/${rota() === 'livro' ? 'estante' : rota()}` ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current')));
+  document.querySelectorAll('.menu a').forEach((a) => (a.hash === `#/${{ livro: 'estante', lista: 'listas' }[rota()] || rota()}` ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current')));
   // Uma fila de livros rolada continua no mesmo ponto quando a tela é redesenhada.
   if (rotaAntes === rota()) filas.forEach(([b, x]) => { const f = b && x && tela.querySelector(`[data-bloco="${b}"] .fileira`); if (f) f.scrollLeft = x; });
   tela.dataset.rota = rota();

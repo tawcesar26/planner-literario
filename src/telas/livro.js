@@ -35,6 +35,10 @@ function historico(l) {
     <span><button class="ligacao" type="button" data-acao="voltarLeitura" data-id="${i}" aria-label="Voltar para esta leitura, de ${dataComAno(r.inicio)}">Voltar para esta</button> <button class="ligacao" type="button" data-acao="apagarLeitura" data-id="${i}" aria-label="Apagar a leitura de ${dataComAno(r.inicio)}">Apagar</button></span></li>`;
   return `<section class="cartao historico"><h2>Leituras anteriores</h2><ul>${l.leituras.map(linha).reverse().join('')}</ul></section>`;
 }
+function emListas(l) {
+  const ls = estado.listas.filter((x) => x.livros.includes(l.id));
+  return `<section class="cartao historico"><div class="titulo-bloco"><h2>Listas</h2><button class="ligacao" type="button" data-acao="porEmListas" data-id="${esc(l.id)}">Pôr em listas</button></div>${ls.length ? `<p class="etiquetas">${ls.map((x) => `<a class="etiqueta" href="#/lista/${esc(x.id)}">${esc(x.nome)}</a>`).join('')}</p>` : '<p class="suave">Este livro não está em nenhuma lista.</p>'}</section>`;
+}
 export function livro() {
   const l = livroAberto(), volta = `<button class="ligacao volta" type="button" data-acao="voltar">${ICONES.esquerda}Voltar</button>`;
   if (!l) return `${volta}<div class="nada"><h2>Este livro não está mais na estante</h2><a class="botao" href="#/estante">Ver a estante</a></div>`;
@@ -45,7 +49,7 @@ export function livro() {
     ${etiquetas.length ? `<p class="etiquetas">${etiquetas.map((e) => `<span class="etiqueta">${esc(e)}</span>`).join('')}</p>` : ''}${l.termino ? `<p>${estrelas(l.nota)}</p>` : ''}
     <div class="linha">${principal}<button class="botao claro" type="button" data-acao="editar" data-id="${esc(l.id)}">Editar</button><button class="filtro" type="button" data-acao="favoritar" data-id="${esc(l.id)}" aria-pressed="${!!l.favorito}"><span aria-hidden="true">♥</span><span class="nome">Favorito</span></button></div></div></header>
   <div class="livro-partes">${l.inicio && !l.termino ? progresso(l) : `<section class="cartao"><h2>${l.termino ? 'Leitura' : 'Sobre o livro'}</h2><dl class="dados">${dado('Início', dataComAno(l.inicio))}${dado('Término', dataComAno(l.termino))}${dado('Tempo de leitura', l.termino && plural(dias(l), 'dia', 'dias'))}${dado('Tamanho', l.paginas && paginas(l.paginas))}${meta(l)}</dl></section>`}
-    <section class="cartao"><h2><label for="anotacoes">Minhas anotações</label></h2><textarea id="anotacoes" data-livro="${esc(l.id)}" rows="6" maxlength="5000" placeholder="${l.termino ? 'O que ficou desta leitura?' : 'O que você quer lembrar?'}">${esc(l.anotacoes)}</textarea><p class="dica" id="situacao-anotacoes" role="status">Salva sozinho enquanto você escreve.</p></section>${historico(l)}</div>`;
+    <section class="cartao"><h2><label for="anotacoes">Minhas anotações</label></h2><textarea id="anotacoes" data-livro="${esc(l.id)}" rows="6" maxlength="5000" placeholder="${l.termino ? 'O que ficou desta leitura?' : 'O que você quer lembrar?'}">${esc(l.anotacoes)}</textarea><p class="dica" id="situacao-anotacoes" role="status">Salva sozinho enquanto você escreve.</p></section>${historico(l)}${emListas(l)}</div>`;
 }
 
 /* ---------- ações ---------- */

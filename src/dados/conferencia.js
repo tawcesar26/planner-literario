@@ -6,6 +6,13 @@ import { CAPAS_PRONTAS } from '../capas-prontas.js';
 export const texto = (v, max) => String(v ?? '').trim().slice(0, max);
 export const opcoes = (lista, padrao) => { const l = [...new Set(lista.map((x) => texto(x, 100)).filter(Boolean))].slice(0, 200); return l.length ? l : padrao; };
 export const citacoes = (lista) => ({ itens: lista.map((c) => ({ texto: texto(c?.texto, 2000), fonte: texto(c?.fonte, 500) })).filter((c) => c.texto).slice(0, 1000) });
+const ID = /^[\w-]{1,100}$/;
+/** Listas de livros, sem repetir lista nem livro. */
+export const listasValidas = (lista) => {
+  const vistas = new Set();
+  return lista.filter((l) => ID.test(l?.id) && texto(l.nome, 80) && !vistas.has(l.id) && vistas.add(l.id)).slice(0, 200)
+    .map((l) => ({ id: l.id, nome: texto(l.nome, 80), descricao: texto(l.descricao, 300), livros: [...new Set(Array.isArray(l.livros) ? l.livros.filter((x) => ID.test(x)) : [])].slice(0, 1000) }));
+};
 export const anosValidos = (metas) => Object.fromEntries(Object.entries(metas).map(([a, n]) => [a, Math.min(999, Math.round(Number(n)))]).filter(([a, n]) => /^\d{4}$/.test(a) && n > 0).slice(0, 200));
 /** Anos marcados como sem meta, menos os que têm uma. */
 export const anosSemMeta = (lista, anos) => [...new Set(lista.map(Number))].filter((a) => Number.isInteger(a) && a > 999 && a < 10000 && !anos[a]).slice(0, 200).sort();

@@ -5,7 +5,7 @@ import { reduzir } from '../formulario.js';
 import { Banco } from './banco.js';
 import { opcionais } from '../util.js';
 import { capaEnviada, idDaCapa } from './capas.js';
-import { anosSemMeta, anosValidos, citacoes, homeValida, imagensDoPerfil, mesesProprios, mesesValidos, opcoes, perfilValido, texto } from './conferencia.js';
+import { anosSemMeta, anosValidos, citacoes, homeValida, imagensDoPerfil, listasValidas, mesesProprios, mesesValidos, opcoes, perfilValido, texto } from './conferencia.js';
 import { estado } from './estado.js';
 import { auth, db } from './firebase.js';
 import { casarCapas } from './so-capas.js';
@@ -125,6 +125,8 @@ export async function daCopia(t) {
       metas: { anos, semMeta: anosSemMeta(m.semMeta, anos) },
       listas: { generos: opcoes(l.generos, padrao.listas.generos), formatos: opcoes(l.formatos, padrao.listas.formatos) },
       citacoes: citacoes(doTipo('citacoes').itens),
+      // Uma cópia feita antes de existirem as listas não apaga as de agora.
+      ...(a.minhasListas && { minhasListas: { itens: listasValidas(doTipo('minhasListas').itens) } }),
     };
   }
   return p;

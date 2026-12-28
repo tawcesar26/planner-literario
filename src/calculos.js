@@ -26,6 +26,8 @@ export const porPrazo = (a, b) => (a.quando || '9999').localeCompare(b.quando ||
 export const planejados = (ano) => [...concluidos(), ...estado.livros.filter((l) => !l.termino)].filter((l) => l.quando === String(ano)).sort((a, b) => !!a.termino - !!b.termino || !a.inicio - !b.inicio || chegada(b, a));
 // O quadro abre no ano atual; no fim do ano, se só o próximo tem livros escolhidos, abre nele.
 export const anoPlano = () => { const a = new Date().getFullYear(); return ui.anoPlano || (!planejados(a).length && planejados(a + 1).length ? a + 1 : a); };
+// Um livro na lixeira some da lista, mas guarda o lugar.
+export const livrosDaLista = (l) => l.livros.map((id) => estado.livros.find((x) => x.id === id)).filter(Boolean);
 export const lendo = () => estado.livros.filter((l) => l.inicio && !l.termino).sort((a, b) => b.inicio.localeCompare(a.inicio));
 export const media = (ls) => {
   const n = ls.filter((l) => l.nota);

@@ -43,6 +43,7 @@ try { const a = JSON.parse(localStorage.getItem('bookie-aparencia')); if (a) { O
   <nav class="menu" aria-label="Principal">
     <a href="#/painel"><svg class="icone" viewBox="0 0 24 24" aria-hidden="true"><path d="m4 11 8-7 8 7v8a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1z"/></svg><span>Início</span></a>
     <a href="#/estante"><svg class="icone" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h4v16H5zM9 4h4v16H9zM14.500 5l3.800-1 3 15.200-3.800.8z"/></svg><span>Estante</span></a>
+    <a class="so-computador" href="#/listas"><span>Listas</span></a>
     <a href="#/estatisticas"><svg class="icone" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20v-7M12 20V4M19 20v-11"/></svg><span>Estatísticas</span></a>
   </nav>
   <button class="botao" type="button" data-acao="novo" aria-label="Novo livro"><svg class="icone" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span>Novo livro</span></button>
@@ -128,6 +129,13 @@ try { const a = JSON.parse(localStorage.getItem('bookie-aparencia')); if (a) { O
     <div class="onde depois" id="atualizar-onde"></div>
     <p class="erro" id="erro-atualizar" role="alert"></p>
     <div class="janela-pe"><button class="botao claro" type="button" data-acao="fechar">Cancelar</button><button class="botao" type="submit">Salvar</button></div>
+  </form>
+</dialog>
+<dialog id="lista" class="pequena" aria-labelledby="lista-titulo">
+  <form id="form-lista" novalidate>
+    <div class="janela-topo"><h2 id="lista-titulo"></h2><button class="fechar" type="button" data-acao="fechar" aria-label="Fechar">×</button></div>
+    <div id="lista-corpo"></div>
+    <div class="janela-pe fixo"><p class="erro" id="erro-lista" role="alert"></p><button class="botao claro" type="button" data-acao="fechar">Cancelar</button><button class="botao" type="submit">Salvar</button></div>
   </form>
 </dialog>
 <dialog id="escolher" class="pequena" aria-labelledby="escolher-titulo">

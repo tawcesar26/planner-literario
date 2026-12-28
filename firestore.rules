@@ -103,6 +103,10 @@ service cloud.firestore {
         || (parte == 'citacoes'
           && campos(['itens', 'atualizadoEm'])
           && novo().itens is list && novo().itens.size() <= 1000)
+        // As listas de livros. A parte 'listas', acima, guarda os gêneros e formatos.
+        || (parte == 'minhasListas'
+          && campos(['itens', 'atualizadoEm'])
+          && novo().itens is list && novo().itens.size() <= 200)
       );
     }
 

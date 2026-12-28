@@ -1,6 +1,6 @@
 // Pedaços de tela usados em mais de um lugar.
 import { corMes } from './aparencia.js';
-import { anos, porMes } from './calculos.js';
+import { anos, livrosDaLista, porMes } from './calculos.js';
 import { ui } from './dados/estado.js';
 import { enderecoDaCapa, idDaCapa } from './dados/capas.js';
 import { dataComAno, esc, interrompida, livros, MESES } from './util.js';
@@ -44,3 +44,5 @@ export const colunas = () => {
 };
 export const fileira = (ls, aviso) => (ls.length ? `<div class="fileira">${ls.map(cartaoLivro).join('')}</div>` : vazio(aviso));
 export const seletorAno = (todos) => `<select class="ano" data-ano aria-label="Ano">${todos ? `<option value="0" ${ui.todos ? 'selected' : ''}>Todos os anos</option>` : ''}${anos().map((a) => `<option ${a === ui.ano && !(todos && ui.todos) ? 'selected' : ''}>${a}</option>`).join('')}</select>`;
+/** Cada lista com as quatro primeiras capas. */
+export const quadroListas = (ls) => `<ul class="listas">${ls.map((l) => { const dela = livrosDaLista(l); return `<li><a href="#/lista/${esc(l.id)}"><span class="leque">${dela.slice(0, 4).map(capa).join('') || '<span class="capa tom0"></span>'}</span><strong>${esc(l.nome)}</strong><small>${livros(dela.length)}</small></a></li>`; }).join('')}</ul>`;

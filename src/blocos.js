@@ -7,7 +7,7 @@ import { Banco } from './dados/banco.js';
 import { ehPompom, falaAtual, temOutras } from './falas.js';
 import { quadroPerfil } from './perfil.js';
 import { metaComPlanta, metaSimples } from './meta.js';
-import { barraLeitura, barras, capa, cartaoLivro, colunas, fileira, indicador, parteLida, vazio } from './pecas.js';
+import { barraLeitura, barras, capa, cartaoLivro, colunas, fileira, indicador, parteLida, quadroListas, vazio } from './pecas.js';
 import { anoDe, dataComAno, esc, hora, livros, mesDe, MESES, plural } from './util.js';
 
 export const MODELOS = {
@@ -80,6 +80,7 @@ export const BLOCOS = {
   recentes: ['Últimos lidos', () => `<div class="cartao"><h2>Últimos lidos</h2>${fileira(concluidos().sort((a, b) => b.termino.localeCompare(a.termino)).slice(0, 8), 'Os livros concluídos aparecem aqui.')}</div>`],
   anos: ['Todos os anos', () => `<div class="cartao"><h2>Todos os anos</h2>${barras(porAno())}</div>`],
   favoritos: ['Favoritos', () => `<div class="cartao"><h2>Favoritos e 5 estrelas</h2>${fileira(favoritosDe(lidos()), 'Marque um livro como favorito, ou dê 5 estrelas, para ele aparecer aqui.')}</div>`],
+  listas: ['Listas', () => { const ls = estado.listas; return `<div class="cartao"><div class="titulo-bloco"><h2>Listas</h2>${ls.length ? '<a class="ligacao" href="#/listas">Ver todas</a>' : ''}</div>${ls.length ? quadroListas(ls.slice(0, 3)) : `${vazio('Junte livros do jeito que quiser: um top 10, os melhores de suspense…')}<button class="botao claro depois" type="button" data-acao="novaLista">Criar lista</button>`}</div>`; }],
 };
 /** O Perfil fica sempre em primeiro; os outros mantêm a ordem. */
 export const perfilNoTopo = (h) => [...h.filter(([b]) => b === 'perfil'), ...h.filter(([b]) => b !== 'perfil')];

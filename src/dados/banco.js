@@ -8,7 +8,7 @@ import { desenhar, redesenhar } from '../navegacao.js';
 import { desfazerAjuste } from '../pagina.js';
 import { $, avisar, opcionais } from '../util.js';
 import { capaEnviada, guardarCapa, idDaCapa, refDaCapa } from './capas.js';
-import { anosSemMeta, anosValidos, citacoes as citacoesValidas, homeValida, imagensDoPerfil, mesesProprios, mesesValidos, opcoes, perfilValido } from './conferencia.js';
+import { anosSemMeta, anosValidos, citacoes as citacoesValidas, homeValida, imagensDoPerfil, listasValidas, mesesProprios, mesesValidos, opcoes, perfilValido } from './conferencia.js';
 import { estado, ui } from './estado.js';
 import { auth, db } from './firebase.js';
 
@@ -39,11 +39,12 @@ export const Banco = (() => {
       metas: { anos: { ...c.metas }, semMeta: [...c.semMeta].sort() },
       listas: { generos: [...c.generos], formatos: [...c.formatos] },
       citacoes: { itens: estado.citacoes.map(({ texto, fonte }) => ({ texto, fonte })) },
+      minhasListas: { itens: estado.listas.map((l) => ({ ...l, livros: [...l.livros] })) }, // `listas`, acima, são os gêneros e formatos
     };
   }
   // Uma versão futura pode gravar temas ou blocos que esta não conhece: esses ficam de fora. Um item estragado também, para não impedir o site de abrir.
   function aplicar(p) {
-    const { aparencia: a, metas, listas, citacoes } = structuredClone(p), c = estado.config;
+    const { aparencia: a, metas, listas, citacoes, minhasListas } = structuredClone(p), c = estado.config;
     c.nome = a.nome || PADRAO.aparencia.nome; c.fala = a.fala;
     c.tema = Object.hasOwn(TEMAS, a.tema) ? a.tema : PADRAO.aparencia.tema;
     c.fonte = Object.hasOwn(FONTES, a.fonte) ? a.fonte : PADRAO.aparencia.fonte;
@@ -56,7 +57,7 @@ export const Banco = (() => {
     if (a.mascoteImagem) c.mascotes.push(['Meu mascote', a.mascoteImagem]);
     c.mascote = (c.mascotes.find((m) => m[0] === a.mascote) || c.mascotes[0])[1];
     c.metas = anosValidos(metas.anos); c.semMeta = anosSemMeta(metas.semMeta, c.metas);
-    c.generos = opcoes(listas.generos, PADRAO.listas.generos); c.formatos = opcoes(listas.formatos, PADRAO.listas.formatos); estado.citacoes = citacoesValidas(citacoes.itens).itens;
+    c.generos = opcoes(listas.generos, PADRAO.listas.generos); c.formatos = opcoes(listas.formatos, PADRAO.listas.formatos); estado.citacoes = citacoesValidas(citacoes.itens).itens; estado.listas = listasValidas(minhasListas.itens);
   }
   const juntar = (base, mudancas) => Object.fromEntries(Object.keys(base).map((k) => [k, { ...base[k], ...mudancas?.[k] }]));
   /** Só os campos mudados e não salvos, para um aparelho não desfazer o que outro fez; null se não houver. */
