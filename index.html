@@ -135,7 +135,7 @@ try { const a = JSON.parse(localStorage.getItem('bookie-aparencia')); if (a) { O
   <form id="form-lista" novalidate>
     <div class="janela-topo"><h2 id="lista-titulo"></h2><button class="fechar" type="button" data-acao="fechar" aria-label="Fechar">×</button></div>
     <div id="lista-corpo"></div>
-    <div class="janela-pe fixo"><p class="erro" id="erro-lista" role="alert"></p><button class="botao claro" type="button" data-acao="fechar">Cancelar</button><button class="botao" type="submit">Salvar</button></div>
+    <div class="janela-pe fixo"><p class="erro" id="erro-lista" role="alert"></p><button class="botao perigo" type="button" data-acao="excluirLista" id="excluir-lista" hidden>Excluir</button><button class="botao claro" type="button" data-acao="fechar">Cancelar</button><button class="botao" type="submit">Salvar</button></div>
   </form>
 </dialog>
 <dialog id="escolher" class="pequena" aria-labelledby="escolher-titulo">

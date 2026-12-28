@@ -1,35 +1,43 @@
 // Listas: juntar livros do jeito que a pessoa quiser e na ordem dela. Ficam nos ajustes, que salvam a cada mudança e têm Desfazer.
-import { semAcento, $, avisar, esc, focar, livros, tela } from '../util.js';
-import { livrosDaLista } from '../calculos.js';
+import { semAcento, $, avisar, esc, focar, plural, tela } from '../util.js';
+import { livrosDaLista, resumoDaLista } from '../calculos.js';
 import { Banco } from '../dados/banco.js';
-import { estado } from '../dados/estado.js';
+import { estado, ui } from '../dados/estado.js';
 import { desenhar } from '../navegacao.js';
 import { desfazerAjuste } from '../pagina.js';
-import { cabeca, capa, ICONES, notaTexto, quadroListas } from '../pecas.js';
+import { cabeca, capa, cartaoLivro, ICONES, quadroListas } from '../pecas.js';
 
 const MAXIMO = 200, achar = (id) => estado.listas.find((l) => l.id === id);
 const situacao = (l) => (l.termino ? 'Lido' : l.inicio ? 'Lendo' : 'Quero ler');
 
 /* ---------- telas ---------- */
-export const listas = () => `${cabeca('Listas', 'Junte livros do jeito que quiser.', '<button class="botao" type="button" data-acao="novaLista">Nova lista</button>')}
-  ${estado.listas.length ? quadroListas(estado.listas) : '<div class="nada"><h2>Nenhuma lista ainda</h2><p class="suave">Um top 10, os melhores de suspense, os para emprestar…</p></div>'}`;
+const nada = (titulo, texto, botao) => `<div class="nada"><h2>${titulo}</h2>${texto ? `<p class="suave">${texto}</p>` : ''}${botao}</div>`;
+const nova = '<button class="botao" type="button" data-acao="novaLista">Nova lista</button>';
+export const listas = () => (estado.listas.length ? `${cabeca('Listas', 'Junte livros do jeito que quiser.', nova)}${quadroListas(estado.listas)}`
+  : `${cabeca('Listas', 'Junte livros do jeito que quiser.')}${nada('Nenhuma lista ainda', 'Um top 10, os melhores de suspense, os para emprestar…', nova)}`);
+/** As linhas com setas, só enquanto a pessoa muda a ordem. */
+function linhas(ls) {
+  const seta = (x, passo, rotulo, s, fim) => `<button type="button" data-acao="moverNaLista" data-id="${esc(x.id)}" data-faz="${passo}" aria-label="${rotulo} ${esc(x.titulo)}" ${fim ? 'disabled' : ''}>${s}</button>`;
+  return `<ol class="cartao ordem">${ls.map((x, i) => `<li><span class="lugar">${i + 1}</span>${capa(x)}<span class="nome-livro"><strong>${esc(x.titulo)}</strong><small>${esc(x.autor)}</small></span><span class="setas">${seta(x, -1, 'Subir', '↑', !i)}${seta(x, 1, 'Descer', '↓', i === ls.length - 1)}</span></li>`).join('')}</ol>`;
+}
 export function lista() {
   const l = achar(location.hash.split('/')[2]), volta = `<a class="ligacao volta" href="#/listas">${ICONES.esquerda}Listas</a>`;
-  if (!l) return `${volta}<div class="nada"><h2>Esta lista não existe mais</h2><a class="botao" href="#/listas">Ver as listas</a></div>`;
-  const ls = livrosDaLista(l), id = esc(l.id);
-  const seta = (x, passo, rotulo, s, fim) => `<button type="button" data-acao="moverNaLista" data-id="${esc(x.id)}" data-faz="${passo}" aria-label="${rotulo} ${esc(x.titulo)}" ${fim ? 'disabled' : ''}>${s}</button>`;
-  const item = (x, i) => `<li><span class="lugar">${i + 1}</span><button class="abrir" type="button" data-acao="livro" data-id="${esc(x.id)}">${capa(x)}<span><strong>${esc(x.titulo)}</strong><small>${esc([x.autor, situacao(x), x.termino && x.nota && `★ ${notaTexto(x.nota)}`].filter(Boolean).join(' · '))}</small></span></button>
-    <span class="setas">${seta(x, -1, 'Subir', '↑', !i)}${seta(x, 1, 'Descer', '↓', i === ls.length - 1)}</span></li>`;
-  return `${volta}${cabeca(esc(l.nome), esc(l.descricao) || livros(ls.length), `<button class="botao" type="button" data-acao="livrosDaLista" data-id="${id}">Escolher livros</button><button class="botao claro" type="button" data-acao="editarLista" data-id="${id}">Editar</button><button class="ligacao" type="button" data-acao="excluirLista" data-id="${id}">Excluir</button>`)}
-  ${ls.length ? `<ol class="cartao ordem">${ls.map(item).join('')}</ol>` : '<div class="nada"><h2>Esta lista ainda não tem livros</h2></div>'}`;
+  if (!l) return `${volta}${nada('Esta lista não existe mais', '', '<a class="botao" href="#/listas">Ver as listas</a>')}`;
+  const ls = livrosDaLista(l), id = esc(l.id), ordenando = ui.ordenando && ls.length > 1;
+  const escolher = `<button class="botao" type="button" data-acao="livrosDaLista" data-id="${id}">Escolher livros</button>`;
+  const botoes = ordenando ? '<button class="botao" type="button" data-acao="ordenarLista">Concluir</button>'
+    : `${ls.length ? escolher : ''}${ls.length > 1 ? '<button class="botao claro" type="button" data-acao="ordenarLista">Mudar ordem</button>' : ''}<button class="botao claro so-icone" type="button" data-acao="editarLista" data-id="${id}" aria-label="Editar lista" title="Editar lista">${ICONES.lapis}</button>`;
+  return `${volta}<header class="cabeca"><div><h1>${esc(l.nome)}</h1>${l.descricao ? `<p>${esc(l.descricao)}</p>` : ''}<p class="suave">${ordenando ? 'As setas mudam o lugar de cada livro. Salva sozinho.' : resumoDaLista(ls)}</p></div><div class="controles">${botoes}</div></header>
+  ${!ls.length ? nada('Esta lista ainda não tem livros', '', escolher) : ordenando ? linhas(ls) : `<ol class="capas-lista">${ls.map((x, i) => `<li>${cartaoLivro(x)}<span class="lugar" aria-hidden="true">${i + 1}</span></li>`).join('')}</ol>`}`;
 }
 
 /* ---------- janela ---------- */
 export const janela = $('#lista');
 const corpo = $('#lista-corpo'), erro = $('#erro-lista'), marcados = () => [...corpo.querySelectorAll(':checked')].map((c) => c.value);
 let salvar = null;
-/** `aoSalvar` devolve o texto do erro, ou nada se deu certo. */
-function abrir(titulo, html, aoSalvar) {
+/** `aoSalvar` devolve o texto do erro, ou nada se deu certo. `excluir` é o id da lista que o botão Excluir apaga. */
+function abrir(titulo, html, aoSalvar, excluir = '') {
+  $('#excluir-lista').hidden = !excluir; $('#excluir-lista').dataset.id = excluir;
   $('#lista-titulo').textContent = titulo; corpo.innerHTML = html; erro.textContent = ''; salvar = aoSalvar;
   if (!janela.open) janela.showModal();
   janela.scrollTop = 0;
@@ -39,6 +47,8 @@ $('#form-lista').addEventListener('submit', (e) => {
   const problema = salvar(); if (problema) { erro.textContent = problema; return; }
   janela.close(); desenhar();
 });
+const contar = () => { const c = $('#escolhidos'), n = marcados().length; if (c) c.textContent = n ? plural(n, 'escolhido', 'escolhidos') : 'Nenhum escolhido'; };
+corpo.addEventListener('change', contar);
 corpo.addEventListener('input', (e) => {
   if (e.target.type !== 'search') return;
   const termo = semAcento(e.target.value.trim());
@@ -52,7 +62,7 @@ function formulario(l, aoSalvar) {
     const campo = (k) => corpo.querySelector(`[name=${k}]`).value.trim(), nome = campo('nome');
     if (!nome) return 'Escreva o nome da lista.';
     return aoSalvar({ nome, descricao: campo('descricao') });
-  });
+  }, l?.id);
   focar(corpo.querySelector('[name=nome]'));
 }
 function criar(ids, depois) {
@@ -69,12 +79,14 @@ export const novaLista = () => criar([], (id) => { location.hash = `#/lista/${id
 export const editarLista = (id) => { const l = achar(id); if (l) formulario(l, (dados) => { trocar(id, () => dados); }); };
 export function escolherLivros(id) {
   const l = achar(id); if (!l) return;
-  const todos = [...estado.livros].sort((a, b) => a.titulo.localeCompare(b.titulo, 'pt-BR'));
-  abrir('Escolher livros', todos.length ? `<input type="search" placeholder="Filtrar" aria-label="Filtrar livros" autocomplete="off"><div class="escolhas">${todos.map((x) => opcao(x.id, x.titulo, l.livros.includes(x.id), x)).join('')}</div>` : '<p class="suave">Cadastre um livro primeiro.</p>', () => {
+  // Os da lista vêm primeiro: numa estante grande, dá para ver de uma vez o que já foi escolhido.
+  const nela = (x) => l.livros.includes(x.id), todos = [...estado.livros].sort((a, b) => nela(b) - nela(a) || a.titulo.localeCompare(b.titulo, 'pt-BR'));
+  abrir('Escolher livros', todos.length ? `<input type="search" placeholder="Filtrar" aria-label="Filtrar livros" autocomplete="off"><p class="dica" id="escolhidos" role="status"></p><div class="escolhas">${todos.map((x) => opcao(x.id, x.titulo, nela(x), x)).join('')}</div>` : '<p class="suave">Cadastre um livro primeiro.</p>', () => {
     const m = marcados(), naTela = [...corpo.querySelectorAll('[type=checkbox]')].map((c) => c.value);
     // Quem já estava mantém o lugar, e os novos entram no fim. Um livro na lixeira continua guardado, para voltar ao mesmo lugar se for restaurado.
     trocar(id, ({ livros: antes }) => ({ livros: [...antes.filter((x) => (naTela.includes(x) ? m.includes(x) : Banco.guardados().has(x))), ...m.filter((x) => !antes.includes(x))] }));
   });
+  contar();
 }
 export function porEmListas(id) {
   if (!estado.listas.length) return criar([id]);
@@ -87,9 +99,11 @@ export function porEmListas(id) {
 }
 export function excluirLista(id) {
   const l = achar(id); if (!l) return;
+  janela.close();
   estado.listas = estado.listas.filter((x) => x.id !== id); Banco.observar();
   location.hash = '#/listas'; avisar(`A lista ${l.nome} foi excluída. Os livros continuam na estante.`, ['Desfazer', desfazerAjuste]);
 }
+export function ordenarLista() { ui.ordenando = !ui.ordenando; desenhar(); }
 export function moverNaLista(idLivro, passo) {
   const l = achar(location.hash.split('/')[2]); if (!l) return;
   const vizinho = livrosDaLista(l).map((x) => x.id), outro = vizinho[vizinho.indexOf(idLivro) + passo]; if (!outro) return;

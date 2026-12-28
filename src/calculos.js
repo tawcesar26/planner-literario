@@ -1,6 +1,6 @@
 // Contas feitas a partir dos livros e das metas. Nada aqui é guardado.
 import { estado, ui } from './dados/estado.js';
-import { anoDe, decimal, hojeISO, mesDe, MESES, semAcento } from './util.js';
+import { anoDe, decimal, hojeISO, livros, mesDe, MESES, plural, semAcento } from './util.js';
 
 // Toda vez que um livro foi lido, contando as leituras anteriores: um livro relido, ou de volta a Quero ler, continua valendo no ano em que foi lido.
 export const leituras = () => estado.livros.flatMap((l) => [...(l.leituras || []).map((r) => ({ ...l, quando: '', ...r })), ...(l.inicio ? [l] : [])]);
@@ -28,6 +28,7 @@ export const planejados = (ano) => [...concluidos(), ...estado.livros.filter((l)
 export const anoPlano = () => { const a = new Date().getFullYear(); return ui.anoPlano || (!planejados(a).length && planejados(a + 1).length ? a + 1 : a); };
 // Um livro na lixeira some da lista, mas guarda o lugar.
 export const livrosDaLista = (l) => l.livros.map((id) => estado.livros.find((x) => x.id === id)).filter(Boolean);
+export const resumoDaLista = (ls) => { const n = ls.filter((l) => l.termino || l.leituras?.some((r) => r.termino)).length; return `${livros(ls.length)}${n ? ` · ${plural(n, 'lido', 'lidos')}` : ''}`; };
 export const lendo = () => estado.livros.filter((l) => l.inicio && !l.termino).sort((a, b) => b.inicio.localeCompare(a.inicio));
 export const media = (ls) => {
   const n = ls.filter((l) => l.nota);

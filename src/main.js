@@ -15,6 +15,7 @@ addEventListener('hashchange', (e) => {
   if (!noLivro && !voltou) { ui.busca = ''; ui.filtrosAbertos = false; }
   // Sair do Início termina a edição: tudo já foi salvo.
   if (ui.editarHome && !['', '#/painel'].includes(location.hash)) { ui.editarHome = false; Banco.esquecerMudancas(); }
+  if (!location.hash.startsWith('#/lista/')) ui.ordenando = false;
   Importar.recomecar(); desenhar(); scrollTo(0, voltou ? v.y : 0);
   ((voltou && [...tela.querySelectorAll('[data-acao="livro"]')].find((x) => x.dataset.id === v.id)) || tela).focus({ preventScroll: true });
 });

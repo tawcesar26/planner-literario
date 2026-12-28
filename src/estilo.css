@@ -205,33 +205,56 @@ span.capa::before { content:""; position:absolute; inset:7%; border:1px solid cu
 .na-lista td:last-child .suave { margin-right:12px; font-weight:400; }
 .na-lista .botao { min-height:36px; padding:4px 16px; }
 /* Listas de livros. */
-.listas { list-style:none; margin:0; padding:0; display:grid; grid-template-columns:repeat(auto-fill, minmax(min(100%, 240px), 1fr)); gap:20px; }
-.listas a { display:grid; align-content:start; gap:2px; height:100%; padding:18px; border-radius:20px; background:var(--papel); color:var(--tinta); text-decoration:none; overflow-wrap:anywhere; }
-.cartao .listas a { padding:14px; border-radius:16px; background:var(--fundo); }
-.listas a:hover { background:var(--faixa); }
-.listas small, .ordem small { color:var(--suave); }
+.listas { list-style:none; margin:0; padding:0; display:grid; grid-template-columns:repeat(auto-fill, minmax(min(100%, 300px), 1fr)); gap:16px; }
+.listas li { min-width:0; container-type:inline-size; }
+.listas a { display:grid; grid-template-columns:128px minmax(0,1fr); align-items:center; gap:18px; height:100%; padding:16px 18px; border-radius:20px; background:var(--cor-card, var(--papel)); color:var(--tinta); text-decoration:none; }
+.cartao .listas a { --cor-card:var(--fundo); }
+.listas a:hover { --cor-card:var(--faixa); }
 [data-cantos="retos"] .listas a { border-radius:3px; }
-.leque { display:grid; grid-template-columns:repeat(4, 1fr); gap:8px; margin-bottom:8px; }
-.leque .capa { font-size:22px; border-radius:6px; }
-.ordem { list-style:none; margin:0; padding-block:8px; }
-.ordem li { display:grid; grid-template-columns:28px minmax(0,1fr) auto; align-items:center; gap:12px; padding:12px 0; }
-.ordem li + li { border-top:1px solid var(--borda); }
-.ordem .abrir { display:grid; grid-template-columns:48px minmax(0,1fr); gap:14px; align-items:center; text-align:left; overflow-wrap:anywhere; }
-.ordem .abrir > span:last-child { display:grid; }
-.ordem .capa { font-size:20px; border-radius:6px; }
+/* As capas ficam uma atrás da outra, com a primeira na frente. */
+.leque { display:flex; }
+.leque .capa { flex:none; width:60px; border-radius:7px; font-size:20px; box-shadow:0 0 0 3px var(--cor-card, var(--papel)); }
+.leque .capa + .capa { margin-left:-26px; }
+.leque .capa:nth-child(1) { z-index:2; }
+.leque .capa:nth-child(2) { z-index:1; }
+.leque .vazia { background:color-mix(in srgb, var(--cor) 12%, var(--cor-card, var(--papel))); }
+.sobre-lista { display:grid; gap:3px; overflow-wrap:anywhere; }
+.sobre-lista strong { font:600 18px/1.25 var(--titulo); }
+.sobre-lista :is(strong, span) { display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }
+.sobre-lista span { font-size:14px; line-height:1.35; }
+.sobre-lista small, .ordem small { color:var(--suave); }
+@container (max-width:240px) { .listas a { grid-template-columns:minmax(0,1fr); gap:10px; padding:12px; } .leque .capa { width:44px; font-size:16px; } .leque .capa + .capa { margin-left:-16px; } }
+/* Dentro da lista: as capas, com o lugar de cada livro. */
+.capas-lista { list-style:none; margin:0; padding:0; display:grid; grid-template-columns:repeat(auto-fill, minmax(140px, 1fr)); gap:28px 20px; }
+.capas-lista li { position:relative; display:grid; min-width:0; }
+.capas-lista .livro { width:100%; }
 .lugar { font:600 20px/1 var(--titulo); color:var(--cor); }
+.capas-lista .lugar { position:absolute; top:8px; left:8px; display:grid; place-items:center; min-width:30px; height:30px; padding:0 8px; border-radius:99px; background:var(--papel); font-size:16px; pointer-events:none; transition:transform .15s; }
+.capas-lista li:hover .lugar { transform:translateY(-4px); }
+/* Mudando a ordem: uma linha por livro, com as setas. */
+.ordem { list-style:none; margin:0; padding-block:8px; max-width:720px; }
+.ordem li { display:grid; grid-template-columns:28px 44px minmax(0,1fr) auto; align-items:center; gap:14px; padding:10px 0; }
+.ordem li + li { border-top:1px solid var(--borda); }
+.ordem .capa { font-size:18px; border-radius:6px; }
+.nome-livro { display:grid; overflow-wrap:anywhere; }
+.nome-livro strong { display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }
 .setas { display:flex; }
 .setas button { width:44px; height:44px; border-radius:12px; text-align:center; font-weight:600; font-size:18px; }
 .setas button:hover:enabled { background:var(--faixa); }
 .setas button:disabled { opacity:.3; }
+.botao.so-icone { width:44px; padding:0; justify-content:center; }
+.botao.so-icone .icone { width:20px; height:20px; }
 a.etiqueta, a.volta, .titulo-bloco a { text-decoration:none; }
 .titulo-bloco a { display:inline-flex; align-items:center; }
-/* No celular, as setas ficam uma sobre a outra, para o título ter espaço. */
 @media (max-width:640px) {
-  .ordem li { grid-template-columns:20px minmax(0,1fr) auto; gap:8px; padding:8px 0; }
-  .ordem .setas { display:grid; margin-right:-10px; }
+  .capas-lista { grid-template-columns:repeat(3, minmax(0,1fr)); gap:18px 12px; }
+  .capas-lista .lugar { top:6px; left:6px; min-width:24px; height:24px; padding:0 6px; font-size:14px; }
+  .ordem li { grid-template-columns:18px 40px minmax(0,1fr) auto; gap:10px; padding:8px 0; }
+  .ordem .setas { margin-right:-10px; }
 }
 #lista-corpo [type=search] { width:100%; }
+#escolhidos { margin:10px 0 -2px; }
+@media (max-width:359px) { [data-rota="lista"] .controles { gap:6px; } [data-rota="lista"] .controles .botao:not(.so-icone) { padding-inline:10px; } }
 .escolhas label[hidden], .menu-conta .so-celular { display:none; }
 .escolhas .sem-capa { grid-template-columns:20px minmax(0,1fr); min-height:44px; }
 .escolhas { display:grid; margin-top:12px; }
