@@ -35,6 +35,11 @@ try { const a = JSON.parse(localStorage.getItem('bookie-aparencia')); if (a) { O
       <g class="chama"><path fill="#58150c" d="M163 226c3 14 22 26 22 42 0 12-10 18-22 18s-22-6-22-18c0-9 6-13 9-19l4 5c4-8 8-16 9-28z"/><path fill="#f79824" d="M163 238c3 11 16 20 16 31 0 9-7 13-16 13s-16-4-16-13c0-6 3-9 5-13l4 5c4-7 6-14 7-23z"/><path fill="#fedba5" d="M163 254c2 7 9 11 9 18 0 6-4 9-9 9s-9-3-9-9c0-7 7-11 9-18z"/><path fill="#3a1410" d="M160 272q3-4 6 0v14h-6z"/></g>
     </g>
   </svg>
+  <img class="nome" alt="Bookie" width="589" height="241">
+  <script>
+  // Em fundo escuro, o nome fica claro.
+  { const n = parseInt(getComputedStyle(document.documentElement).getPropertyValue('--fundo').trim().slice(1), 16), luz = 0.2126 * (n >> 16) + 0.7152 * (n >> 8 & 255) + 0.0722 * (n & 255); document.querySelector('.abertura .nome').src = luz < 118 ? '/img/nome-escuro.webp' : '/img/nome.webp'; }
+  </script>
   <p>Abrindo sua estante<i>.</i><i>.</i><i>.</i></p>
 </div>
 <header class="topo" inert>
