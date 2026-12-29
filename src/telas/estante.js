@@ -2,7 +2,7 @@
 import { corMes } from '../aparencia.js';
 import { anos, chegada, concluidos, lendo, media, porMes, porPrazo, quero } from '../calculos.js';
 import { estado, ui } from '../dados/estado.js';
-import { botaoComecar, capa, ICONES, itemLivro, notaTexto, parteLida, segmentos } from '../pecas.js';
+import { botaoComecar, capa, FILTRO_NOTA, ICONES, itemLivro, notaTexto, parteLida, passaNota, segmentos } from '../pecas.js';
 import { $, anoDe, dataComAno, dataCurta, esc, livros, mesDe, MESES, semAcento } from '../util.js';
 
 function periodo() {
@@ -21,7 +21,7 @@ function periodo() {
 // Sem escolha feita, abre nos lidos; quem ainda não terminou nenhum livro começa pelo que está lendo ou quer ler.
 const aba = () => ui.aba || (concluidos().length || !estado.livros.length ? 'lidos' : lendo().length ? 'lendo' : 'quero');
 const filtrando = () => Object.values(ui.filtros).filter(Boolean).length;
-const passa = (l) => { const f = ui.filtros; return (!f.genero || l.genero === f.genero) && (!f.formato || l.formato === f.formato) && (!f.nota || l.nota >= Number(f.nota)) && (!f.favorito || l.favorito); };
+const passa = (l) => { const f = ui.filtros; return (!f.genero || l.genero === f.genero) && (!f.formato || l.formato === f.formato) && passaNota(l.nota, f.nota) && (!f.favorito || l.favorito); };
 
 // Devolve título, resumo e livros da estante; a busca olha todos os anos e as três abas.
 function conteudoEstante() {
@@ -52,7 +52,7 @@ function filtros() {
   const usados = (campo, lista) => [...new Set([...lista, ...estado.livros.map((l) => l[campo]).filter(Boolean)])].map((x) => [x, x]);
   return `<div class="filtros ${ui.filtrosAbertos ? 'abertos' : ''}" id="filtros">
     ${escolha('genero', 'Gênero', [['', 'Gênero'], ...usados('genero', estado.config.generos)], f.genero)}${escolha('formato', 'Formato', [['', 'Formato'], ...usados('formato', estado.config.formatos)], f.formato)}
-    ${aba() === 'quero' ? '' : escolha('nota', 'Nota', [['', 'Nota'], ['5', '5 estrelas'], ['4', '4 ou mais'], ['3', '3 ou mais']], f.nota)}${escolha('ordem', 'Ordem', [['recentes', 'Mais recentes'], ['antigos', 'Mais antigos']], ui.ordem)}
+    ${aba() === 'quero' ? '' : escolha('nota', 'Nota', FILTRO_NOTA, f.nota)}${escolha('ordem', 'Ordem', [['recentes', 'Mais recentes'], ['antigos', 'Mais antigos']], ui.ordem)}
     <button class="filtro" type="button" data-acao="favoritos" aria-pressed="${f.favorito}"><span aria-hidden="true">♥</span> Favoritos</button>
     ${ui.modo === 'grade' ? segmentos('tamanho', 'Tamanho das capas', [['P', ICONES.pequena, 'Capas pequenas'], ['M', ICONES.media, 'Capas médias'], ['G', ICONES.grande, 'Capas grandes']], ui.tamanho) : ''}
     ${segmentos('modo', 'Visualização', [['grade', ICONES.grade, 'Capas'], ['tabela', ICONES.tabela, 'Lista']], ui.modo)}</div>`;

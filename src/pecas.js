@@ -24,6 +24,11 @@ export const capa = (l) => (enderecoDaCapa(l.capa) ? `<img class="capa" src="${e
 // Capa que não carrega (link que saiu do ar, por exemplo) volta a mostrar a inicial.
 document.addEventListener('error', (e) => { if (e.target.matches?.('img.capa')) e.target.outerHTML = capa({ titulo: e.target.dataset.titulo || '' }); }, true);
 export const notaTexto = (n) => n.toLocaleString('pt-BR');
+export const NOTAS = [5, 4.5, 4, 3.5, 3, 2.5, 2, 1.5, 1, 0.5];
+export const nomeNota = (n) => `${notaTexto(n)} ${n > 1 ? 'estrelas' : 'estrela'}`;
+/** Filtro de nota: cada nota sozinha, quem ficou sem nota e as faixas ("4+" é 4 ou mais). */
+export const FILTRO_NOTA = [['', 'Nota'], ...NOTAS.map((n) => [String(n), nomeNota(n)]), ['sem', 'Sem nota'], ['4+', '4 ou mais'], ['3+', '3 ou mais']];
+export const passaNota = (nota, f) => !f || (f === 'sem' ? !nota : f.endsWith('+') ? nota >= parseFloat(f) : nota === Number(f));
 export const estrelas = (n) => (n ? `<span class="estrelas" style="--parte:${n * 20}%" role="img" aria-label="Nota ${notaTexto(n)} de 5">★★★★★</span>` : '<span class="suave">Sem nota</span>');
 export const parteLida = (l) => (l.paginas ? Math.min(100, Math.round(((l.pagina || 0) / l.paginas) * 100)) : 0);
 export const barraLeitura = (l) => { const parte = parteLida(l); return `<div class="leitura"><div class="progresso" role="progressbar" aria-label="Progresso da leitura" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${parte}"><b style="width:${parte}%"></b></div><span>${parte}%</span></div>`; };

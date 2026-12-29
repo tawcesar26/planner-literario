@@ -97,8 +97,9 @@ const ACOES = {
 };
 const fecharPeriodo = () => { const d = tela.querySelector('.periodo details[open]'); if (d) d.open = false; return d; };
 const fecharConta = () => { const d = $('#menu-conta[open]'); if (d) d.open = false; return d; };
+addEventListener('hashchange', fecharConta);
 document.addEventListener('keydown', (e) => { if (e.key === 'Escape') (fecharPeriodo() || fecharConta())?.querySelector('summary').focus(); });
-document.addEventListener('click', (e) => { if (!e.target.closest('.periodo details')) fecharPeriodo(); if (!e.target.closest('#menu-conta') || e.target.closest('#menu-conta a')) fecharConta(); const b = e.target.closest('[data-acao]'); if (b) ACOES[b.dataset.acao](b.dataset, b); });
+document.addEventListener('click', (e) => { if (!e.target.closest('.periodo details')) fecharPeriodo(); if (!e.target.closest('#menu-conta > *') || e.target.closest('#menu-conta a')) fecharConta(); const b = e.target.closest('[data-acao]'); if (b) ACOES[b.dataset.acao](b.dataset, b); });
 tela.addEventListener('input', (e) => {
   if (e.target.id === 'busca') return buscar(e.target.value);
   if (e.target.id === 'anotacoes') return anotar(e.target);

@@ -2,7 +2,7 @@
 import { concluidos, contar, favoritosDe, lidos, metaDe, porAno, porMes } from '../calculos.js';
 import { ui } from '../dados/estado.js';
 import { desenhar, rota } from '../navegacao.js';
-import { barras, cabeca, fileira, indicador, notaTexto, seletorAno } from '../pecas.js';
+import { barras, cabeca, fileira, indicador, nomeNota, NOTAS, seletorAno } from '../pecas.js';
 import { dias, livros, MESES, plural } from '../util.js';
 
 const larguraGrafico = () => (innerWidth <= 640 ? 340 : innerWidth <= 960 ? 700 : 960);
@@ -38,7 +38,7 @@ export function estatisticas() {
   </section>
   <section class="cartao"><h2>${t ? 'Livros por ano' : `Ritmo de ${ui.ano}`}</h2>${t ? barras(pa) : ritmo()}</section>
   <section class="dois">
-    <div class="cartao"><h2>Notas</h2>${barras([5, 4.5, 4, 3.5, 3, 2.5, 2, 1.5, 1, 0.5].map((n) => [`${notaTexto(n)} ${n > 1 ? 'estrelas' : 'estrela'}`, ls.filter((l) => l.nota === n).length]).filter(([, n]) => n))}</div>
+    <div class="cartao"><h2>Notas</h2>${barras(NOTAS.map((n) => [nomeNota(n), ls.filter((l) => l.nota === n).length]).filter(([, n]) => n))}</div>
     <div class="cartao"><h2>Gêneros</h2>${barras(contar(ls, 'genero').slice(0, 8), 'Preencha o gênero dos livros para ver este gráfico.')}</div>
     <div class="cartao"><h2>Formatos</h2>${barras(contar(ls, 'formato'))}</div>
     <div class="cartao"><h2>Autores mais lidos</h2>${barras(contar(ls, 'autor').slice(0, 5))}</div>
