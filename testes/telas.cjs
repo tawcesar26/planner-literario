@@ -364,9 +364,9 @@ let falhas = 0;
       await teste('celular: ao filtrar os livros da lista, a janela não muda de tamanho', async () => {
         await ir(p, '#/lista/t'); await ac(p, 'livrosDaLista'); const antes = await caixa('#lista'); assert.equal(antes.width, 390); await p.fill('#lista [type=search]', 'nada disso'); assert.deepEqual(await caixa('#lista'), antes); await p.click('#lista .fechar');
       });
-      await teste('celular: a abertura mostra o nome Bookie, claro ou escuro conforme o tema', async () => {
-        await ir(p, '#/painel'); await ve(p, 'Olá, Cel!', '.cabeca'); const nome = (src) => p.waitForFunction((s) => { const i = document.querySelector('#abertura .nome'); return i.getAttribute('src') === s && i.naturalWidth === 589; }, src); await nome('/img/nome.webp');
-        await p.evaluate(() => localStorage.setItem('bookie-aparencia', JSON.stringify({ tema: 'noite', fonte: 'classica', estilo: '' }))); await p.reload(); await nome('/img/nome-escuro.webp'); await ve(p, 'Olá, Cel!', '.cabeca'); await p.reload(); await nome('/img/nome.webp'); await ve(p, 'Olá, Cel!', '.cabeca');
+      await teste('celular: a abertura mostra só a logomarca, clara ou escura conforme o tema', async () => {
+        await ir(p, '#/painel'); await ve(p, 'Olá, Cel!', '.cabeca'); const logo = (src) => p.waitForFunction((s) => { const a = document.querySelector('#abertura'), i = a.querySelector('.logo'); return i.src.endsWith(s) && i.naturalWidth === 960 && !a.innerText.trim() && a.querySelectorAll('img, svg').length === 1; }, src); await logo('/img/logo.webp');
+        await p.evaluate(() => localStorage.setItem('bookie-aparencia', JSON.stringify({ tema: 'noite', fonte: 'classica', estilo: '' }))); await p.reload(); await logo('/img/logo-escura.webp'); await ve(p, 'Olá, Cel!', '.cabeca'); await p.reload(); await logo('/img/logo.webp'); await ve(p, 'Olá, Cel!', '.cabeca');
       });
       assert.deepEqual(p.erros, []); await p.c.close();
     },
