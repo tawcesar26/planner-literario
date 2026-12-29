@@ -43,7 +43,7 @@ function conteudoEstante() {
         : [lidos ? `Nenhum livro lido em ${mes < 0 ? ano : `${MESES[mes].toLowerCase()} de ${ano}`}` : aba() === 'lendo' ? 'Nenhuma leitura em andamento' : 'Sua lista está vazia', 'novo', 'Adicionar livro', ''];
     return `<div class="nada"><img src="${esc(estado.config.mascote)}" alt=""><h2>${texto}</h2><button class="botao ${classe}" type="button" data-acao="${acao}">${botao}</button></div>`;
   };
-  const resumo = livros(lista.length) + (termo ? ' em todos os anos' : lista.some((l) => l.nota) ? ` · nota média ${media(lista)}` : '');
+  const resumo = `<span>${livros(lista.length)}</span>${termo ? ' <span>em todos os anos</span>' : lista.some((l) => l.nota) ? `<i> · </i><span>nota média ${media(lista)}</span>` : ''}`;
   return { titulo: `${termo ? '<h1>Busca</h1>' : lidos ? periodo() : aba() === 'lendo' ? '<h1>Lendo agora</h1>' : '<h1>Quero ler</h1>'}<p class="suave">${resumo}</p>`, corpo: lista.length ? corpo() : nada() };
 }
 function filtros() {

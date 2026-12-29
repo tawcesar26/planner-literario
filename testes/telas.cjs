@@ -121,7 +121,7 @@ let falhas = 0;
       await teste('meta do ano: a planta cresce a cada 10% e só floresce com a meta cumprida', async () => {
         await l(0); await ve(p, 'Definir meta', '[data-bloco=meta]'); assert.equal(await p.locator('[data-bloco=meta] .progresso').count(), 0); await meta(200); await fase(0, '0.5'); await meta(10); await fase(1, '10'); await meta(3); await fase(3, '33.3'); await l(1); await fase(6, '66.6'); await meta(2); await fase(10, '100'); await ve(p, 'Meta alcançada!', '[data-bloco=meta]'); await meta(1); await fase(10, '100');
         for (let f = 0; f < 11; f++) assert(fs.existsSync(path.join(SITE, `img/planta/${f * 10}.webp`)));
-        const mexe = () => p.$eval('.vaso .folhas', (e) => getComputedStyle(e).animationName); assert.equal(await mexe(), 'planta-danca'); await p.emulateMedia({ reducedMotion: 'reduce' }); assert.equal(await mexe(), 'none'); assert.deepEqual(p.erros, []);
+        const mexe = () => p.evaluate(() => getComputedStyle(document.querySelector('.vaso .folhas')).animationName); assert.equal(await mexe(), 'planta-danca'); await p.emulateMedia({ reducedMotion: 'reduce' }); assert.equal(await mexe(), 'none'); assert.deepEqual(p.erros, []);
       });
       await teste('meta do ano: a pessoa escolhe com ou sem planta, e a escolha fica', async () => {
         const home = () => p.$$eval('.blocos .bloco', (e) => e.map((x) => x.dataset.bloco)), antes = await home(), sem = antes.map((x) => (x === 'meta' ? 'metaSimples' : x)); await ac(p, 'editarHome'); await p.click('text=Usar sem planta'); assert.deepEqual(await home(), sem); assert.equal(await p.locator('[data-acao=mostrar][data-id^=meta]').count(), 0);
@@ -295,11 +295,11 @@ let falhas = 0;
         await p.click('[data-acao=editarHome]:visible'); await ac(p, 'ocultar', 'perfil'); assert.deepEqual(await home(), antes); await p.click('.barra-editar [data-acao=editarHome]'); await ve(p, 'Olá, Eva!', '.cabeca'); await salvo();
       });
       await teste('remover um formato deixa o foco na mesma lista', async () => { await ir(p, '#/personalizar'); await ac(p, 'secao', 'listas'); await p.focus('[data-acao=remover][data-campo=formatos][data-id="0"]'); await p.keyboard.press('Enter'); assert.equal(await p.evaluate(() => document.activeElement.dataset.campo), 'formatos'); await p.click('#aviso button'); await ve(p, 'Desfeito', '#aviso'); });
-      await teste('estante: no computador, meses pequenos dividem a linha; no celular, cada um fica com a sua', async () => {
+      await teste('estante: no computador e no celular, meses pequenos dividem a linha', async () => {
         const id = (i) => `lado${i}`; await Promise.all([1, 2, 3].map((m) => l(id(m), `Lado ${m}`, `${A - 7}-0${m}-01`, `${A - 7}-0${m}-02`)));
         await p.evaluate(() => { location.hash = '#/estante'; }); await p.waitForSelector('#busca'); await ac(p, 'aba', 'lidos'); while (!(await p.textContent('.periodo h1')).includes(String(A - 7))) await ac(p, 'passo', '-1'); await ac(p, 'modo', 'grade');
         const linhas = () => p.$$eval('.grupo', (g) => [g.length, new Set(g.map((e) => Math.round(e.getBoundingClientRect().top))).size]);
-        assert.deepEqual(await linhas(), [3, 1]); await p.setViewportSize({ width: 390, height: 800 }); assert.deepEqual(await linhas(), [3, 3]); await p.setViewportSize({ width: 1280, height: 900 });
+        assert.deepEqual(await linhas(), [3, 1]); await p.setViewportSize({ width: 390, height: 800 }); assert.deepEqual(await linhas(), [3, 1]); await p.setViewportSize({ width: 1280, height: 900 });
         await Promise.all([1, 2, 3].map((m) => fetch(`${FS}/usuarios/${u}/livros/${id(m)}`, { method: 'DELETE', headers: H }))); await p.waitForTimeout(400); });
       await teste('no celular, dois blocos em meia largura ficam lado a lado e com a mesma altura', async () => {
         await p.setViewportSize({ width: 390, height: 800 }); await p.goto(`${U}#/painel`); await p.waitForSelector('.bloco.meia');
@@ -335,6 +335,26 @@ let falhas = 0;
         await ir(p, '#/metas'); await ve(p, 'Metas por ano'); await fetch(`${FS}/usuarios/${u}/livros/dz`, { method: 'DELETE', headers: H }); await p.waitForTimeout(400); });
       await teste('no celular, Salvar fica à vista e nada passa da largura', async () => { await p.setViewportSize({ width: 390, height: 700 }); await ir(p, '#/estante'); await p.waitForSelector('#busca'); await abre(p, '.livro'); const r = await p.locator('#form [type=submit]').boundingBox(); assert(r.y + r.height <= 700, `Salvar em ${r.y}`); await p.click('#form .janela-pe [data-acao=fechar]'); await ac(p, 'voltar'); for (const larg of [320, 390, 768, 1000]) { await p.setViewportSize({ width: larg, height: 700 }); for (const h of ['#/painel', '#/estante', '#/livro/a', '#/livro/d']) { await ir(p, h); await p.waitForTimeout(80); const passa = await p.evaluate(() => (document.documentElement.scrollWidth <= innerWidth ? '' : `${document.documentElement.scrollWidth}: ` + [...document.querySelectorAll('body *')].filter((e) => e.getBoundingClientRect().right > innerWidth + 1).slice(0, 6).map((e) => `${e.tagName}.${e.className} ${Math.round(e.getBoundingClientRect().right)} ${e.textContent.slice(0, 30)}`).join(' | '))); assert(!passa, `${h} passa em ${larg}: ${passa}`); } } });
       assert.deepEqual(p.erros, []);
+    },
+    async celular() {
+      await acesso('cel@x.com', { nome: 'Cel' }); const p = await abrir('cel@x.com', true, { viewport: { width: 390, height: 800 } }); await ve(p, 'Três passos');
+      const u = (await (await fetch('http://127.0.0.1:9099/identitytoolkit.googleapis.com/v1/projects/demo-bookie/accounts:query', { method: 'POST', headers: H, body: '{}' })).json()).userInfo.find((x) => x.email === 'cel@x.com').localId, A = new Date().getFullYear() - 1;
+      const base = { genero: 'Romance', formato: 'Físico', favorito: false, capa: '', autor: 'Autora', nota: 0, atualizadoEm: new Date(), excluidoEm: null };
+      await Promise.all([['m3', '03'], ['m5', '05'], ['m7', '07'], ['q1', ''], ['q2', '']].map(([id, m]) => por(`usuarios/${u}/livros/${id}`, { ...base, titulo: `Livro ${id}`, inicio: m && `${A}-${m}-01`, termino: m && `${A}-${m}-20` })));
+      await por(`usuarios/${u}/ajustes/minhasListas`, { itens: [{ mapa: { id: 't', nome: 'Top', descricao: '', livros: ['m3', 'm5'] } }], atualizadoEm: new Date() }); await ve(p, 'Olá');
+      const topos = (s) => p.$$eval(s, (l) => l.map((e) => Math.round(e.getBoundingClientRect().top))), caixa = (s) => p.locator(s).boundingBox();
+      await teste('celular: meses pequenos dividem a linha, e os prazos ficam com a linha inteira', async () => {
+        await ir(p, '#/estante'); await ac(p, 'aba', 'lidos'); await ve(p, 'Livro m7').catch(() => ac(p, 'passo', '-1')); await ve(p, 'Livro m7'); assert.equal(new Set(await topos('.grupo')).size, 1); assert.equal((await topos('.grupo')).length, 3);
+        await por(`usuarios/${u}/livros/q1`, { ...base, titulo: 'Livro q1', inicio: '', termino: '', quando: String(A + 2) }); await ac(p, 'aba', 'quero'); await ve(p, `Para ${A + 2}`); assert.equal(new Set(await topos('.grupo')).size, 2);
+      });
+      await teste('celular: botões do livro em uma linha, e o lápis continua se chamando Editar', async () => {
+        await p.setViewportSize({ width: 360, height: 800 }); await ir(p, '#/livro/m3'); await ve(p, 'Ler de novo'); assert.equal(new Set(await topos('.sobre-o-livro .linha > .botao')).size, 1); assert(!await p.isVisible('.marca')); const editar = p.getByRole('button', { name: 'Editar', exact: true }); assert.equal((await editar.boundingBox()).width, 44); await p.setViewportSize({ width: 1100, height: 800 }); assert((await editar.boundingBox()).width > 70, 'Editar espremido no computador'); await p.setViewportSize({ width: 360, height: 800 });
+        await p.getByRole('button', { name: 'Editar', exact: true }).click(); await p.waitForSelector('#janela[open]'); await p.setViewportSize({ width: 390, height: 800 }); const j = await caixa('#janela'); assert.deepEqual([j.x, j.width, Math.round(j.y + j.height)], [0, 390, 800]); const s = await caixa('#form [type=submit]'); assert(s.y > 700 && s.y + s.height <= 800); await p.click('#janela .fechar');
+      });
+      await teste('celular: ao filtrar os livros da lista, a janela não muda de tamanho', async () => {
+        await ir(p, '#/lista/t'); await ac(p, 'livrosDaLista'); const antes = await caixa('#lista'); assert.equal(antes.width, 390); await p.fill('#lista [type=search]', 'nada disso'); assert.deepEqual(await caixa('#lista'), antes); await p.click('#lista .fechar');
+      });
+      assert.deepEqual(p.erros, []); await p.c.close();
     },
     async listas() {
       await acesso('lis@x.com', { nome: 'Lis' }); const p = await abrir('lis@x.com'), z = await abrir('lis@x.com'), FOTOS = process.env.FOTOS; await ve(p, 'Três passos');

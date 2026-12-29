@@ -167,6 +167,8 @@ span.capa::before { content:""; position:absolute; inset:7%; border:1px solid cu
 .volta { display:inline-flex; align-items:center; justify-self:start; gap:4px; min-height:44px; margin:-8px 0 -4px -6px; }
 .sobre-o-livro { display:flex; gap:28px; align-items:center; margin-bottom:4px; }
 .sobre-o-livro > .capa { flex:none; width:168px; font-size:64px; border-radius:12px; }
+/* No computador, Editar é uma palavra; no celular, o lápis. */
+.vira-lapis .icone { display:none; }
 .sobre-o-livro > div { display:grid; gap:8px; min-width:0; justify-items:start; overflow-wrap:anywhere; }
 .sobre-o-livro h1, .sobre-o-livro p { margin:0; }
 .sobre-o-livro .linha { margin-top:8px; }
@@ -849,10 +851,9 @@ dialog:has(.janela-pe.fixo) { scroll-padding-bottom:110px; }
   .situacao-dados:not([data-estado="erro"]) span { display:none; }
   .situacao-dados { font-size:12px; max-width:120px; }
   .situacao-dados[data-estado="erro"] span { width:min-content; min-width:64px; }
-  /* No Início a saudação é o topo; na Estante, as abas. Sem internet, a marca volta com o aviso. */
-  body:is([data-rota="painel"], [data-rota="estante"]):not(:has(#situacao[data-estado="erro"]:not([hidden]))) .topo { padding:0; }
-  body:is([data-rota="painel"], [data-rota="estante"]):not(:has(#situacao[data-estado="erro"]:not([hidden]))) :is(.marca, #situacao) { display:none; }
-  body[data-rota="painel"] main { padding-top:18px; }
+  /* O título de cada tela é o topo; na Estante, as abas. Sem internet, a marca volta com o aviso. */
+  body:not([data-rota="entrar"], .sem-planner):not(:has(#situacao[data-estado="erro"]:not([hidden]))) .topo { padding:0; }
+  body:not([data-rota="entrar"], .sem-planner):not(:has(#situacao[data-estado="erro"]:not([hidden]))) :is(.marca, #situacao) { display:none; }
   body[data-rota="estante"] main { padding-top:12px; }
   .editar-fim { display:grid; justify-items:center; }
   .cabeca:has(~ .editar-fim) .controles { display:none; }
@@ -863,12 +864,24 @@ dialog:has(.janela-pe.fixo) { scroll-padding-bottom:110px; }
   .filtros .filtro { grid-column:1/-1; }
   .filtros :is(select, button) { width:100%; max-width:none; }
   .barra-estante .alternar button:has(.icone) { width:44px; padding:0; justify-content:center; }
-  main { gap:16px; padding-top:8px; }
+  main { gap:16px; padding-top:18px; }
+  /* O total e a nota média ficam ao lado do ano, para as capas subirem. */
+  #estante-titulo { width:100%; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:0 12px; }
+  #estante-titulo > p { margin:0; font-size:14px; line-height:1.35; text-align:right; }
+  #estante-titulo:not(:has(.com-mes)) > p span { display:block; }
+  #estante-titulo:not(:has(.com-mes)) > p i { display:none; }
   .cartao { padding:18px; }
   .fileira { --beira:18px; gap:14px; }
   .lista-adm li { flex-wrap:wrap; gap:4px 16px; }
   .sobre-o-livro .linha { gap:6px; }
   .sobre-o-livro .botao { padding-inline:14px; }
+  .sobre-o-livro .botao.vira-lapis { width:44px; padding:0; justify-content:center; }
+  .vira-lapis .icone { display:block; width:20px; height:20px; }
+  .vira-lapis span { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); }
+  a.etiqueta { display:inline-flex; align-items:center; min-height:40px; padding-inline:16px; font-size:14px; }
+  .dados select.ano { min-height:44px; }
+  /* A caixa de texto cresce com o que está escrito. */
+  .livro-partes textarea { field-sizing:content; min-height:104px; max-height:60vh; }
   /* O coração fica no canto da capa, e os botões cabem em uma linha. */
   .sobre-o-livro { position:relative; }
   .sobre-o-livro .filtro { position:absolute; left:62px; top:6px; width:44px; padding:0; }
@@ -889,10 +902,11 @@ dialog:has(.janela-pe.fixo) { scroll-padding-bottom:110px; }
   .livro-partes { grid-template-columns:minmax(0,1fr); gap:14px; }
   .grupos { gap:20px; }
   .grupo { gap:12px; }
-  /* No celular a linha é curta demais para dois meses: cada um fica com a sua. */
-  .grupos.lado-a-lado { --colunas:3; --minimo:3; --entre:12px; --linhas:18px; row-gap:20px; }
-  .grupos.tamanho-P { --colunas:5; --minimo:5; --entre:8px; --linhas:8px; }
-  .grupos.tamanho-G { --colunas:2; --minimo:2; --entre:14px; --linhas:22px; }
+  /* No celular os meses pequenos também dividem a linha. Anos e prazos, com nomes maiores, ficam com a linha inteira. */
+  .grupos.lado-a-lado { --colunas:3; --entre:12px; --linhas:18px; row-gap:20px; }
+  .grupos.tamanho-P { --colunas:6; --entre:8px; --linhas:8px; }
+  .grupos.tamanho-G { --colunas:2; --entre:14px; --linhas:22px; }
+  .lado-a-lado .grupo:has(> .marca-mes:not(.colorida)) { --minimo:var(--colunas); }
   .grade .livro strong { font-size:14px; }
   .livro .estrelas { font-size:13px; }
   .livro .etiqueta { padding-inline:6px; font-size:11px; white-space:nowrap; }
@@ -920,7 +934,8 @@ dialog:has(.janela-pe.fixo) { scroll-padding-bottom:110px; }
   .abas { gap:22px; margin-inline:-16px; padding-inline:16px; }
   .menu-periodo { left:-44px; }
   .cabeca .controles { width:100%; }
-  .busca { width:100%; }
+  body:is([data-rota="listas"], [data-rota="estatisticas"]) .cabeca .controles { width:auto; }
+  .busca { flex-basis:180px; }
 
   /* A tabela vira lista: capa, título e nota em cima, autor e data embaixo. */
   .lista-livros { min-width:0; }
@@ -948,6 +963,15 @@ dialog:has(.janela-pe.fixo) { scroll-padding-bottom:110px; }
 
   dialog { padding:18px; }
   .janela-pe.fixo { bottom:-18px; margin:12px -18px -18px; padding:10px 18px 14px; }
+  .janela-pe .botao:not(.claro, .perigo) { flex:1 1 auto; }
+  /* Janelas grandes sobem da borda de baixo e usam a largura toda. As pequenas ficam no meio, longe do teclado. */
+  dialog:is(:not(.pequena), #escolher, :has([aria-label^="Filtrar"])) { width:100%; max-width:100%; max-height:calc(100dvh - 20px - env(safe-area-inset-top)); margin:auto 0 0; border-radius:24px 24px 0 0; }
+  dialog:is(:not(.pequena), #escolher, :has([aria-label^="Filtrar"])) .janela-pe.fixo { padding-bottom:calc(14px + env(safe-area-inset-bottom)); }
+  /* Ao filtrar, a janela não encolhe: o campo fica parado onde o dedo está. */
+  dialog:has([aria-label^="Filtrar"]) { height:100dvh; }
+  dialog:has([aria-label^="Filtrar"]) form { display:flex; flex-direction:column; min-height:100%; }
+  dialog:has([aria-label^="Filtrar"]) .janela-pe.fixo { margin-top:auto; }
+  dialog:has([aria-label^="Filtrar"]) .escolhas { max-height:none; margin-bottom:12px; overflow:visible; }
   .janela-corpo { grid-template-columns:minmax(0,1fr); gap:16px; }
   .campo-capa { grid-template-columns:56px auto; align-items:center; justify-content:start; }
   .campo-capa .capa { font-size:26px; }
@@ -962,8 +986,12 @@ dialog:has(.janela-pe.fixo) { scroll-padding-bottom:110px; }
   .bases > div { width:100%; }
   .bases .botao { flex:1 1 auto; padding-inline:9px; }
   .conjuntos button:last-child:nth-child(odd) { grid-column:1/-1; }
-  .temas button { padding:10px; }
-  .temas span { font-size:14px; }
+  /* Os 30 temas cabem quase todos em uma tela. */
+  .temas { grid-template-columns:repeat(4, minmax(0,1fr)); gap:8px; }
+  .temas button { padding:6px; border-radius:14px; }
+  .temas i { height:36px; border-radius:8px; margin-bottom:2px; }
+  .temas span { font-size:12px; text-align:center; }
+  .temas [aria-pressed="true"]::after { top:13px; right:12px; }
   .janela-pe .botao:not(.perigo) { padding-inline:14px; }
 }
 /* Resumo do ano em meia largura: dois números por linha, para as palavras não quebrarem. */
@@ -1048,10 +1076,19 @@ dialog:has(.janela-pe.fixo) { scroll-padding-bottom:110px; }
   body:not(.sem-planner) .menu-conta summary { display:flex; justify-content:center; align-items:center; gap:8px; height:46px; min-height:46px; }
   .aviso { bottom:calc(58px + env(safe-area-inset-bottom)); }
 }
+/* Celular de 360px: a capa cede um pouco, e os botões do livro continuam em uma linha. */
+@media (max-width:374px) {
+  .sobre-o-livro > .capa { width:96px; }
+  .sobre-o-livro .filtro { left:46px; }
+  .sobre-o-livro .botao { padding-inline:10px; }
+}
 /* Celulares bem estreitos. */
 @media (max-width:359px) {
   .blocos { grid-template-columns:minmax(0,1fr); }
-  .janela-corpo .campos, .temas { grid-template-columns:repeat(2, minmax(0,1fr)); }
+  .janela-corpo .campos { grid-template-columns:repeat(2, minmax(0,1fr)); }
+  .temas { grid-template-columns:repeat(3, minmax(0,1fr)); }
+  .grupos.tamanho-P { --colunas:4; }
+  #estante-titulo:has(.periodo) > p :is(span, i) { display:inline; }
   .janela-corpo .campos > * { grid-column:1/-1; }
   .janela-pe { gap:6px; }
   .janela-pe .botao:not(.perigo) { padding-inline:10px; }
