@@ -417,6 +417,44 @@ let falhas = 0;
       });
       assert.deepEqual([...p.erros, ...z.erros], []);
     },
+    async conquistas() {
+      await acesso('con@x.com', { nome: 'Con' }); const p = await abrir('con@x.com'), FOTOS = process.env.FOTOS, A = new Date().getFullYear(); await ve(p, 'Três passos');
+      const u = (await (await fetch('http://127.0.0.1:9099/identitytoolkit.googleapis.com/v1/projects/demo-bookie/accounts:query', { method: 'POST', headers: H, body: '{}' })).json()).userInfo.find((x) => x.email === 'con@x.com').localId;
+      const l = (id, titulo, autor, dia, mais) => por(`usuarios/${u}/livros/${id}`, { titulo, autor, inicio: dia, termino: dia, genero: '', formato: '', nota: 0, favorito: false, capa: '', atualizadoEm: new Date(), excluidoEm: null, ...mais });
+      const metas = (m) => por(`usuarios/${u}/ajustes/metas`, { anos: { mapa: m }, semMeta: [], atualizadoEm: new Date() });
+      const card = (id, ...ts) => Promise.all(ts.map((t) => p.waitForFunction(([id, t]) => document.querySelector(`[data-acao=conquista][data-id=${id}]`)?.getAttribute('aria-label').includes(t), [id, t], { timeout: 6000 }).catch(async () => assert.fail(`${id}: queria "${t}", veio "${await p.getAttribute(`[data-acao=conquista][data-id=${id}]`, 'aria-label')}"`))));
+      const cacto = (f, t) => p.waitForFunction(([f, t]) => { const i = document.querySelector('.cacto img'); return i?.getAttribute('src') === `img/cacto/${f}.webp` && i.naturalWidth === 240 && document.querySelector('.cacto').textContent.includes(t); }, [f, t], { timeout: 6000 }).catch(async () => assert.fail(`cacto: queria ${f} "${t}", veio ${await p.getAttribute('.cacto img', 'src')} "${await p.textContent('.cacto')}"`));
+      await teste('conquistas: sem livros nem meta, tudo começa do zero', async () => {
+        await p.click('.menu a[href="#/conquistas"]'); await ve(p, 'Conquistas', 'h1'); assert.equal(await p.getAttribute('.menu a[href="#/conquistas"]', 'aria-current'), 'page'); await cacto(0, 'Definir meta'); await ve(p, '0 de 4 medalhas'); await ve(p, '0 de 12 medalhas'); await card('livros', 'Livros lidos: 0.', 'Faltam 10 para a primeira'); await card('metas', 'Falta 1 para a primeira');
+        assert.equal(await p.locator('.medalha').count(), 16); assert.equal(await p.locator('.medalha:not(.falta)').count(), 0); for (let f = 0; f < 11; f++) assert(fs.existsSync(path.join(SITE, `img/cacto/${f * 10}.webp`)));
+      });
+      await teste('conquistas: contam os livros antigos, as releituras e cada autor uma vez', async () => {
+        await Promise.all([...Array.from({ length: 9 }, (_, i) => l(`v${i}`, `Velho ${i}`, `Autora ${i}`, `${A - 1}-03-1${i}`)), l('r', '<b>Relido</b>', 'Autora 0', `${A}-01-02`, { leituras: [{ mapa: { inicio: `${A - 1}-04-01`, termino: `${A - 1}-04-05`, nota: 0 } }] }), l('n', 'Novo', 'AUTÓRA 1', `${A}-01-03`), l('s', 'Sem autor', '', `${A}-01-04`), l('q', 'Na fila', 'Outra', ''), metas({ [A - 1]: 10, [A]: 5 })]);
+        await card('ano', 'Livros no ano: 3.', '0 de 4', 'Faltam 9 para a primeira'); await card('livros', 'Livros lidos: 13.', '1 de 4', 'Faltam 37 para 50'); await card('autores', 'Autores diferentes: 9.', 'Falta 1 para a primeira'); await card('metas', 'Metas alcançadas: 1.', 'Faltam 2 para 3'); await ve(p, '2 de 12 medalhas'); assert.equal(await p.locator('.medalha.bronze:not(.falta)').count(), 2);
+      });
+      await teste('conquistas: a janela mostra o livro e o dia de cada medalha', async () => {
+        await p.click('[data-acao=conquista][data-id=livros]'); await ve(p, 'Você já leu 13 livros.', '#conquista'); const linhas = await p.$$eval('#conquista li', (e) => e.map((x) => x.textContent)); assert.deepEqual(linhas, [`Bronze: 10 livros<b>Relido</b>05/04/${A - 1}`, 'Prata: 50 livrosFaltam 37', 'Ouro: 100 livrosFaltam 87', 'Diamante: 250 livrosFaltam 237']);
+        await p.click('#conquista .fechar'); assert(!await p.isVisible('#conquista')); await p.click('[data-acao=conquista][data-id=metas]'); await ve(p, `Bronze: 1 anoMeta de ${A - 1}: 10 livros05/04/${A - 1}`, '#conquista'); await p.keyboard.press('Escape'); assert.equal(await p.evaluate(() => document.activeElement.dataset.id), 'metas');
+      });
+      await teste('conquistas: o cacto diz quanto falta para mudar', async () => {
+        await cacto(60, 'Faltam 2. Com mais 1, ele ganha outra flor.'); await metas({ [A - 1]: 10, [A]: 4 }); await cacto(70, 'Falta 1 para ele florescer por inteiro.'); await metas({ [A - 1]: 10, [A]: 40 }); await cacto(0, 'Faltam 37. Com mais 1, ele vira um cacto.'); await metas({ [A - 1]: 10, [A]: 3 }); await cacto(100, 'Meta alcançada! Ele floresceu por inteiro.'); await card('metas', 'Metas alcançadas: 2.');
+      });
+      await teste('conquistas: o ano muda o cacto e Livros no ano, e a página volta a abrir no ano atual', async () => {
+        await p.selectOption('[data-ano]', String(A - 1)); await cacto(100, `Meta de ${A - 1}`); await card('ano', 'Livros no ano: 10.', 'Faltaram 2 para a primeira'); await card('livros', 'Livros lidos: 13.'); await metas({ [A - 1]: 20, [A]: 3 }); await cacto(50, 'Faltaram 10.'); await ir(p, '#/estatisticas'); await ve(p, 'Estatísticas', 'h1'); await ir(p, '#/conquistas'); await cacto(100, `Meta de ${A}`); assert.equal(await p.inputValue('[data-ano]'), String(A));
+      });
+      await teste('conquistas: excluir um livro refaz a conta', async () => { await fetch(`${FS}/usuarios/${u}/livros/n`, { method: 'DELETE', headers: H }); await card('livros', 'Livros lidos: 12.'); await card('metas', 'Metas alcançadas: 0.'); });
+      await teste('conquistas: cabem em cada tamanho de tela, e a janela sobe da borda no celular', async () => {
+        await Promise.all(Array.from({ length: 40 }, (_, i) => l(`m${i}`, `Muito ${i}`, `Pessoa ${i}`, `${A}-01-${10 + (i % 18)}`))); await metas({ [A]: 55 }); await card('livros', 'Livros lidos: 52.');
+        for (const w of [320, 360, 390, 640, 768, 961, 1000, 1100, 1280]) {
+          await p.setViewportSize({ width: w, height: 850 }); await p.waitForTimeout(80); assert.equal(await p.isVisible('.menu a[href="#/conquistas"]'), w > 960);
+          assert(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `passa da largura em ${w}`); assert.equal(await p.evaluate(() => [...document.querySelectorAll('.conquista *, .cacto *, .topo, .menu')].filter((e) => e.scrollWidth > e.clientWidth + 1 && getComputedStyle(e).display !== 'inline').length), 0, `algo cortado em ${w}`);
+          if (w > 960) assert(await p.evaluate(() => { const r = [...document.querySelectorAll('.topo > *')].filter((e) => e.offsetWidth).map((e) => e.getBoundingClientRect()); return r.every((x, i) => !i || x.left >= r[i - 1].right) && r.at(-1).right <= innerWidth && document.querySelector('.topo').offsetHeight < 110; }), `topo apertado em ${w}`);
+          if (FOTOS) await p.screenshot({ path: `${FOTOS}/conquistas-${w}.png`, fullPage: true });
+        }
+        await p.setViewportSize({ width: 390, height: 800 }); await ac(p, 'conquista', 'livros'); const j = await p.locator('#conquista').boundingBox(); assert.deepEqual([j.x, j.width, Math.round(j.y + j.height)], [0, 390, 800]); if (FOTOS) await p.screenshot({ path: `${FOTOS}/conquistas-janela.png` }); await p.click('#conquista .fechar');
+        await ir(p, '#/painel'); await ve(p, 'Olá'); await p.click('#menu-conta summary'); await p.click('#menu-conta a[href="#/conquistas"]'); await ve(p, 'Conquistas', 'h1'); assert.deepEqual(p.erros, []); await p.c.close();
+      });
+    },
     async offline() {
       await acesso('cid@x.com');
       await teste('o site pode ser instalado como app', async () => {

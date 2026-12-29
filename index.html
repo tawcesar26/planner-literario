@@ -28,7 +28,6 @@ try { const a = JSON.parse(localStorage.getItem('bookie-aparencia')); if (a) { O
   // Em fundo escuro, o nome da logomarca fica claro.
   { const n = parseInt(getComputedStyle(document.documentElement).getPropertyValue('--fundo').trim().slice(1), 16), luz = 0.2126 * (n >> 16) + 0.7152 * (n >> 8 & 255) + 0.0722 * (n & 255); document.querySelector('.abertura .logo').src = luz < 118 ? '/img/logo-escura.webp' : '/img/logo.webp'; }
   </script>
-  <p>Abrindo sua estante<i>.</i><i>.</i><i>.</i></p>
 </div>
 <header class="topo" inert>
   <a class="marca" href="#/painel"><img class="logo" src="/img/logo.webp" alt="Bookie" width="960" height="319"></a>
@@ -38,6 +37,7 @@ try { const a = JSON.parse(localStorage.getItem('bookie-aparencia')); if (a) { O
     <a href="#/estante"><svg class="icone" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h4v16H5zM9 4h4v16H9zM14.500 5l3.800-1 3 15.200-3.800.8z"/></svg><span>Estante</span></a>
     <a class="so-computador" href="#/listas"><span>Listas</span></a>
     <a href="#/estatisticas"><svg class="icone" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20v-7M12 20V4M19 20v-11"/></svg><span>Estatísticas</span></a>
+    <a class="so-computador" href="#/conquistas"><span>Conquistas</span></a>
   </nav>
   <button class="botao" type="button" data-acao="novo" aria-label="Novo livro"><svg class="icone" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span>Novo livro</span></button>
   <details class="menu-conta" id="menu-conta" hidden></details>
@@ -138,6 +138,10 @@ try { const a = JSON.parse(localStorage.getItem('bookie-aparencia')); if (a) { O
     <div class="escolhas" id="escolhas"></div>
     <div class="janela-pe fixo"><button class="botao claro" type="button" data-acao="fechar">Cancelar</button><button class="botao" type="submit">Salvar escolha</button></div>
   </form>
+</dialog>
+<dialog id="conquista" class="pequena" aria-labelledby="conquista-titulo">
+  <div class="janela-topo"><h2 id="conquista-titulo"></h2><button class="fechar" type="button" data-acao="fechar" aria-label="Fechar">×</button></div>
+  <div id="conquista-corpo"></div>
 </dialog>
 <div id="aviso" class="aviso" role="status"></div>
 <div id="dica-grafico" class="flutuante" hidden></div>

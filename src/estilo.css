@@ -461,6 +461,54 @@ tbody td { border-top:1px solid var(--borda); }
 .metas :is(.botao, .ligacao) { justify-self:start; }
 .numero { font-size:17px; color:var(--suave); }
 .numero strong { font:700 52px/1 var(--titulo); color:var(--tinta); margin-right:4px; }
+/* ---------- conquistas ---------- */
+.parte { display:grid; grid-template-columns:minmax(0,1fr); gap:16px; }
+.parte + .parte { margin-top:16px; }
+.titulo-parte { display:flex; align-items:center; justify-content:space-between; gap:12px; }
+.titulo-parte h2 { margin:0; font-size:22px; }
+.titulo-parte p { margin-top:2px; font-size:14px; }
+.meta-e-ano { display:grid; grid-template-columns:minmax(0,2fr) minmax(0,1fr); gap:16px; }
+/* O cacto da meta. */
+.cacto { display:flex; align-items:center; gap:32px; }
+.cacto img { flex:none; width:150px; height:auto; }
+.cacto > div { flex:1; display:grid; justify-items:start; gap:10px; min-width:0; }
+.cacto h2 { margin:0; }
+.cacto .progresso { justify-self:stretch; background:var(--papel); }
+.cacto .botao { background:var(--cor); color:var(--sobre-cor); }
+.conquistas { display:grid; grid-template-columns:repeat(3, minmax(0,1fr)); gap:16px; list-style:none; margin:0; padding:0; }
+.meta-e-ano .conquistas { grid-template-columns:minmax(0,1fr); }
+.conquistas li { display:grid; }
+.conquista { display:flex; flex-direction:column; justify-content:space-between; gap:10px; width:100%; padding:14px 16px 16px; }
+.conquista > span { width:100%; }
+.conquista:hover .nome-conquista { color:var(--cor); }
+.nome-conquista { display:flex; align-items:baseline; justify-content:space-between; gap:10px; font-family:var(--titulo); line-height:1.25; }
+.nome-conquista strong { font-size:18px; font-weight:600; }
+.nome-conquista b { font-size:22px; }
+.medalhas { display:grid; grid-template-columns:repeat(4, minmax(0,1fr)); gap:8px; }
+.medalhas span { display:grid; justify-items:center; gap:2px; font-size:13px; color:var(--suave); }
+.medalhas .ganha { color:var(--tinta); font-weight:600; }
+.rumo { display:flex; align-items:center; gap:12px; }
+.rumo .progresso { flex:1; height:8px; }
+/* Do primeiro ao quarto nível. As cores dos metais são as mesmas em todos os temas; só a fita acompanha o tema. */
+.medalha { flex:none; width:52px; height:60px; fill:var(--metal); }
+.bronze { --metal:#b86f3c; --claro:#eab98f; --escuro:#55290c; }
+.prata { --metal:#8f9aab; --claro:#e3e8ef; --escuro:#364152; }
+.ouro { --metal:#d99a16; --claro:#fbdc7c; --escuro:#5a3c00; }
+.diamante { --metal:#3fa3d1; --claro:#c9effc; --escuro:#0b4763; }
+.medalha .fita { fill:var(--cor); }
+.medalha .centro { fill:var(--claro); }
+.medalha :is(.reflexo, .desenho) { fill:none; stroke-linecap:round; stroke-linejoin:round; }
+.medalha .reflexo { stroke:#fff; stroke-width:3; opacity:.85; }
+.medalha .desenho { stroke:var(--escuro); stroke-width:1.7; }
+.medalha.falta .ondas { fill-opacity:.14; stroke:var(--metal); stroke-width:2; stroke-dasharray:4 4; }
+.medalha.falta .desenho { stroke:var(--suave); }
+#conquista-corpo ul { list-style:none; margin:8px 0 0; padding:0; }
+#conquista-corpo li { display:flex; align-items:center; gap:14px; padding:10px 0; border-top:1px solid var(--borda); color:var(--suave); }
+#conquista-corpo li:first-child { border-top:0; }
+#conquista-corpo li > span { flex:1; display:grid; min-width:0; overflow-wrap:anywhere; }
+#conquista-corpo strong { font-weight:600; }
+#conquista-corpo .ganha strong { color:var(--tinta); }
+
 .relogio { display:flex; align-items:center; gap:28px; }
 .relogio strong { font:700 clamp(44px, 9cqi, 72px)/1 var(--titulo); color:var(--cor); font-variant-numeric:tabular-nums; }
 .relogio h2 { margin:0 0 4px; }
@@ -788,7 +836,7 @@ dialog:has(.janela-pe.fixo) { scroll-padding-bottom:110px; }
   .menu { position:fixed; z-index:5; inset:auto 0 0; gap:0; background:var(--papel); border-top:1px solid var(--borda); padding:6px 6px calc(6px + env(safe-area-inset-bottom)); }
   .menu a { flex:1; display:grid; justify-items:center; gap:2px; font-size:12px; padding:6px 2px; border:0; }
   .menu .icone { display:block; width:24px; height:24px; }
-  /* No menu de baixo só cabem quatro: no celular, Listas fica em Conta. */
+  /* No menu de baixo só cabem quatro: no celular, Listas e Conquistas ficam em Mais. */
   .menu .so-computador { display:none; }
   .menu-conta .so-celular { display:flex; }
   /* Novo livro fica no meio do menu de baixo, ao alcance do polegar. */
@@ -802,7 +850,7 @@ dialog:has(.janela-pe.fixo) { scroll-padding-bottom:110px; }
   body:not(.sem-planner) .menu-conta > div { top:auto; bottom:calc(100% + 10px); right:6px; }
   /* Com o balão aberto, a página escurece atrás dele, como nas janelas; tocar fora só fecha. */
   body:not(.sem-planner) .menu-conta[open]::before { content:''; position:fixed; inset:0; background:rgb(30 15 25 / .45); }
-  body:is([data-rota="listas"], [data-rota="lista"], [data-rota="personalizar"], [data-rota="metas"], [data-rota="conta"], [data-rota="importar"], [data-rota="admin"]) .menu-conta summary { color:var(--cor); }  .topo > .botao { position:fixed; z-index:6; left:50%; bottom:calc(9px + env(safe-area-inset-bottom)); width:52px; height:52px; margin-left:-26px; padding:0; border-radius:50%; }
+  body:is([data-rota="listas"], [data-rota="lista"], [data-rota="personalizar"], [data-rota="metas"], [data-rota="conquistas"], [data-rota="conta"], [data-rota="importar"], [data-rota="admin"]) .menu-conta summary { color:var(--cor); }  .topo > .botao { position:fixed; z-index:6; left:50%; bottom:calc(9px + env(safe-area-inset-bottom)); width:52px; height:52px; margin-left:-26px; padding:0; border-radius:50%; }
   .topo > .botao span { display:none; }
   .topo > .botao .icone { width:28px; height:28px; stroke-width:2.4; }
   main { padding-bottom:calc(92px + env(safe-area-inset-bottom)); }
@@ -826,6 +874,9 @@ dialog:has(.janela-pe.fixo) { scroll-padding-bottom:110px; }
   /* Avisos acima do menu de baixo. */
   .aviso { bottom:calc(82px + env(safe-area-inset-bottom)); }
   .dois, .tres { grid-template-columns:minmax(0,1fr); }
+  .meta-e-ano { grid-template-columns:minmax(0,1fr); }
+  .conquistas { grid-template-columns:repeat(2, minmax(0,1fr)); }
+  .conquistas li:last-child:nth-child(odd) { grid-column:1 / -1; }
   .modelos { grid-template-columns:repeat(2, minmax(0,1fr)); }
   .temas { grid-template-columns:repeat(3, minmax(0,1fr)); }
 }
@@ -928,6 +979,12 @@ dialog:has(.janela-pe.fixo) { scroll-padding-bottom:110px; }
   .abas { gap:22px; margin-inline:-16px; padding-inline:16px; }
   .menu-periodo { left:-44px; }
   .cabeca .controles { width:100%; }
+  .parte { gap:12px; }
+  .meta-e-ano, .conquistas { gap:12px; }
+  .conquistas { grid-template-columns:minmax(0,1fr); }
+  .cacto { gap:18px; padding:18px; }
+  .cacto img { width:min(146px, 38vw); }
+  .cacto p { font-size:14px; }
   body:is([data-rota="listas"], [data-rota="estatisticas"]) .cabeca .controles { width:auto; }
   .busca { flex-basis:180px; }
 
@@ -959,8 +1016,8 @@ dialog:has(.janela-pe.fixo) { scroll-padding-bottom:110px; }
   .janela-pe.fixo { bottom:-18px; margin:12px -18px -18px; padding:10px 18px 14px; }
   .janela-pe .botao:not(.claro, .perigo) { flex:1 1 auto; }
   /* Janelas grandes sobem da borda de baixo e usam a largura toda. As pequenas ficam no meio, longe do teclado. */
-  dialog:is(:not(.pequena), #escolher, :has([aria-label^="Filtrar"])) { width:100%; max-width:100%; max-height:calc(100dvh - 20px - env(safe-area-inset-top)); margin:auto 0 0; border-radius:24px 24px 0 0; }
-  dialog:is(:not(.pequena), #escolher, :has([aria-label^="Filtrar"])) .janela-pe.fixo { padding-bottom:calc(14px + env(safe-area-inset-bottom)); }
+  dialog:is(:not(.pequena), #escolher, #conquista, :has([aria-label^="Filtrar"])) { width:100%; max-width:100%; max-height:calc(100dvh - 20px - env(safe-area-inset-top)); margin:auto 0 0; border-radius:24px 24px 0 0; }
+  dialog:is(:not(.pequena), #escolher, #conquista, :has([aria-label^="Filtrar"])) .janela-pe.fixo { padding-bottom:calc(14px + env(safe-area-inset-bottom)); }
   /* Ao filtrar, a janela não encolhe: o campo fica parado onde o dedo está. */
   dialog:has([aria-label^="Filtrar"]) { height:100dvh; }
   dialog:has([aria-label^="Filtrar"]) form { display:flex; flex-direction:column; min-height:100%; }

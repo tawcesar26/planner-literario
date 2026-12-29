@@ -42,7 +42,7 @@ export const Conta = (() => {
     const c = Banco.conta(), m = $('#menu-conta');
     m.hidden = !c;
     const html = c ? `<summary><i class="avatar" aria-hidden="true">${esc(c.nome[0].toUpperCase())}</i><span>Mais</span></summary>
-      <div><p><strong>${esc(c.nome)}</strong><small>${esc(c.email)}</small></p>${c.temPlanner ? '<a class="so-celular" href="#/listas">Listas</a><a href="#/metas">Metas</a><a href="#/personalizar">Personalizar</a><a href="#/conta">Conta</a>' : ''}${c.temPlanner && c.papel === 'admin' ? '<a href="#/admin">Administração</a>' : ''}
+      <div><p><strong>${esc(c.nome)}</strong><small>${esc(c.email)}</small></p>${c.temPlanner ? '<a class="so-celular" href="#/listas">Listas</a><a class="so-celular" href="#/conquistas">Conquistas</a><a href="#/metas">Metas</a><a href="#/personalizar">Personalizar</a><a href="#/conta">Conta</a>' : ''}${c.temPlanner && c.papel === 'admin' ? '<a href="#/admin">Administração</a>' : ''}
         <button type="button" data-acao="conta" data-faz="sair">Sair</button></div>` : '';
     if (html !== menuAtual) m.innerHTML = menuAtual = html;
   }

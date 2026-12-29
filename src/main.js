@@ -16,6 +16,7 @@ addEventListener('hashchange', (e) => {
   // Sair do Início termina a edição: tudo já foi salvo.
   if (ui.editarHome && !['', '#/painel'].includes(location.hash)) { ui.editarHome = false; Banco.esquecerMudancas(); }
   if (!location.hash.startsWith('#/lista/')) ui.ordenando = false;
+  if (location.hash === '#/conquistas') ui.ano = new Date().getFullYear(); // abre sempre no ano atual
   Importar.recomecar(); desenhar(); scrollTo(0, voltou ? v.y : 0);
   ((voltou && [...tela.querySelectorAll('[data-acao="livro"]')].find((x) => x.dataset.id === v.id)) || tela).focus({ preventScroll: true });
 });

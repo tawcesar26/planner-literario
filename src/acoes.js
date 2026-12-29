@@ -14,6 +14,7 @@ import { buscar } from './telas/estante.js';
 import { Admin } from './telas/admin.js';
 import { editarPerfil, janela as janelaPerfil } from './perfil.js';
 import { editarLista, escolherLivros, excluirLista, janela as janelaLista, moverNaLista, novaLista, ordenarLista, porEmListas } from './telas/listas.js';
+import { abrirConquista, janela as janelaConquista } from './telas/conquistas.js';
 import { mostrarMetas } from './telas/metas.js';
 import { Importar } from './telas/importar.js';
 import { $, avisar, focar, janela, tela } from './util.js';
@@ -44,9 +45,10 @@ setInterval(() => {
 const ACOES = {
   editarPerfil,
   achar, maisAchados, usarAchado: (d) => usarAchado(ui.achados[d.id]),
-  novo: (d) => abrir(null, d.id), editar: (d) => abrir(d.id), livro: (d) => abrirLivro(d.id), voltar, andar: (d) => passo(Number(d.id)), medir: (d) => medir(d.id), buscarTotal: (_, b) => buscarTotal(b), favoritar: (d) => favoritar(d.id), reler: (d) => reler(d.id), voltarLeitura: (d) => voltarLeitura(Number(d.id)), apagarLeitura: (d) => apagarLeitura(Number(d.id)), fechar: () => { fechar(); fim.close(); escolha.close(); progresso.close(); janelaPerfil.close(); janelaLista.close(); }, atualizar: (d) => atualizar(d.id), somarPagina: (d) => somarPagina(Number(d.id)), terminei: (d) => terminar(d.id), comecar: (d) => { comecar(d.id); tela.focus({ preventScroll: true }); },
+  novo: (d) => abrir(null, d.id), editar: (d) => abrir(d.id), livro: (d) => abrirLivro(d.id), voltar, andar: (d) => passo(Number(d.id)), medir: (d) => medir(d.id), buscarTotal: (_, b) => buscarTotal(b), favoritar: (d) => favoritar(d.id), reler: (d) => reler(d.id), voltarLeitura: (d) => voltarLeitura(Number(d.id)), apagarLeitura: (d) => apagarLeitura(Number(d.id)), fechar: () => { fechar(); fim.close(); escolha.close(); progresso.close(); janelaPerfil.close(); janelaLista.close(); janelaConquista.close(); }, atualizar: (d) => atualizar(d.id), somarPagina: (d) => somarPagina(Number(d.id)), terminei: (d) => terminar(d.id), comecar: (d) => { comecar(d.id); tela.focus({ preventScroll: true }); },
   escolherPlano: (d) => escolher(Number(d.id)),
   novaLista, ordenarLista, editarLista: (d) => editarLista(d.id), livrosDaLista: (d) => escolherLivros(d.id), porEmListas: (d) => porEmListas(d.id), excluirLista: (d) => excluirLista(d.id), moverNaLista: (d) => moverNaLista(d.id, Number(d.faz)),
+  conquista: (d) => abrirConquista(d.id),
   verLendo: () => { ui.busca = ''; ui.filtros = semFiltros(); ui.aba = 'lendo'; location.hash = '#/estante'; },
   verQuero: () => { ui.busca = ''; ui.filtros = semFiltros(); ui.aba = 'quero'; location.hash = '#/estante'; },
   excluir: () => {
