@@ -103,6 +103,14 @@ try { const a = JSON.parse(localStorage.getItem('bookie-aparencia')); if (a) { O
     <div class="janela-pe fixo"><p class="erro" id="erro-perfil" role="alert"></p><button class="botao claro" type="button" data-acao="fechar">Cancelar</button><button class="botao" type="submit">Salvar</button></div>
   </form>
 </dialog>
+<dialog id="nome-cacto" class="pequena" aria-labelledby="nome-cacto-titulo">
+  <form id="form-cacto" novalidate>
+    <div class="janela-topo"><h2 id="nome-cacto-titulo">Nome do cacto</h2><button class="fechar" type="button" data-acao="fechar" aria-label="Fechar">×</button></div>
+    <label class="perfil-campo">Como ele se chama?<input name="cacto" maxlength="20" placeholder="Caco" autocomplete="off"></label>
+    <p class="dica">Em branco, ele volta a se chamar Caco.</p>
+    <div class="janela-pe depois"><button class="botao claro" type="button" data-acao="fechar">Cancelar</button><button class="botao" type="submit">Salvar</button></div>
+  </form>
+</dialog>
 <dialog id="terminar" class="pequena" aria-labelledby="terminar-titulo">
   <form id="form-terminar" novalidate>
     <div class="janela-topo"><h2 id="terminar-titulo">Terminou de ler?</h2><button class="fechar" type="button" data-acao="fechar" aria-label="Fechar">×</button></div>

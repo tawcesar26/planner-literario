@@ -2,6 +2,7 @@
 import { corValida } from '../aparencia.js';
 import { BLOCOS } from '../blocos.js';
 import { CAPAS_PRONTAS } from '../capas-prontas.js';
+import { NOME_DO_CACTO } from './estado.js';
 
 export const texto = (v, max) => String(v ?? '').trim().slice(0, max);
 export const opcoes = (lista, padrao) => { const l = [...new Set(lista.map((x) => texto(x, 100)).filter(Boolean))].slice(0, 200); return l.length ? l : padrao; };
@@ -24,6 +25,8 @@ export function homeValida(lista) {
 /** As cores de Personalizadas, guardadas junto das cores trocadas à mão; null se a pessoa ainda não tem. */
 export const mesesProprios = (cores) => (Array.isArray(cores?.meses) ? mesesValidos(cores.meses, null) : null);
 export const mesesValidos = (cores, padrao) => (cores.length === 12 ? cores.map((c) => (corValida(c) ? c : '')) : padrao);
+/** O nome do cacto, guardado junto das cores; em branco, volta a ser o de sempre. */
+export const nomeDoCacto = (v) => (typeof v === 'string' && texto(v, 20).trim()) || NOME_DO_CACTO;
 const ENVIADA = /^enviada:[\w-]{1,100}$/;
 /** Capa, foto e frase do quadro Perfil, guardadas junto das cores; `antes` são imagens trocadas que ainda faltam apagar. null se a pessoa nunca o editou. */
 export const perfilValido = (p) => (p && typeof p === 'object' && !Array.isArray(p) ? {

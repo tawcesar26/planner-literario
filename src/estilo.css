@@ -470,11 +470,110 @@ tbody td { border-top:1px solid var(--borda); }
 .meta-e-ano { display:grid; grid-template-columns:minmax(0,2fr) minmax(0,1fr); gap:16px; }
 /* O cacto da meta. */
 .cacto { display:flex; align-items:center; gap:32px; }
-.cacto img { flex:none; width:150px; height:auto; }
-.cacto > div { flex:1; display:grid; justify-items:start; gap:10px; min-width:0; }
+.cacto-e-nome { flex:none; width:150px; display:grid; grid-template-columns:minmax(0,1fr); justify-items:center; gap:2px; }
+.cacto-e-nome .ligacao { display:inline-flex; align-items:center; justify-content:center; gap:6px; max-width:100%; min-height:44px; padding:0 6px; font:600 18px/1.2 var(--titulo); text-align:center; overflow-wrap:anywhere; }
+.cacto-e-nome .icone { width:16px; height:16px; }
+.sobre-cacto { flex:1; display:grid; grid-template-columns:minmax(0,1fr); justify-items:start; gap:10px; min-width:0; overflow-wrap:anywhere; }
 .cacto h2 { margin:0; }
 .cacto .progresso { justify-self:stretch; background:var(--papel); }
 .cacto .botao { background:var(--cor); color:var(--sobre-cor); }
+/* A imagem de cada fase traz as 11 peças do cacto lado a lado, todas do tamanho do desenho inteiro: --n é o lugar da peça na fila. */
+.caco { position:relative; width:100%; aspect-ratio:240/270; }
+.caco :is(i, span) { position:absolute; inset:0; }
+.caco i { background:var(--desenho) calc(var(--n) * 10%) 0/1100% 100% no-repeat; }
+.caco .pote { --n:0; }
+.caco .corpo { --n:1; }
+/* Com --lado, o mesmo movimento serve para os dois braços: ângulo positivo levanta, negativo abaixa. No broto, são as folhas. */
+.caco .braco { --n:2; --lado:1; transform-origin:29% 54%; }
+.caco .direito { --n:3; --lado:-1; transform-origin:71% 54%; }
+.caco .olhos { --n:4; transform-origin:50% 45%; }
+.caco .boca { --n:5; transform-origin:50% 46%; }
+.caco .laco { --n:6; transform-origin:50% 64%; }
+.caco .flores { --n:7; transform-origin:52% 32%; }
+.caco .brilho { --n:8; transform-origin:50% 20%; animation:planta-brilha 2.4s ease-in-out infinite; }
+.caco .outro { --n:9; animation-delay:-1.2s; }
+.caco .riscos { --n:10; transform-origin:50% 45%; }
+/* O corpo se inclina e estica a partir da terra. */
+.caco .mexe { transform-origin:50% 59%; }
+.caco .tudo { transform-origin:50% 99%; }
+.caco:is([data-fase="3"], [data-fase="4"], [data-fase="5"]) .olhos { animation:caco-pisca 4.4s linear infinite; }
+/* 0: o broto abre e fecha as folhas. */
+.caco[data-fase="0"] .mexe { animation:caco-brota 3.4s ease-in-out infinite; }
+.caco[data-fase="0"] .braco { transform-origin:50% 51%; animation:caco-folha 3.4s ease-in-out infinite; }
+/* 1: faz força para sair da terra. */
+.caco[data-fase="1"] .mexe { animation:caco-empurra 3.6s ease-in-out infinite; }
+/* 2: abriu os olhos e espia para os dois lados. */
+.caco[data-fase="2"] .mexe { animation:caco-espia 5s ease-in-out infinite; }
+.caco[data-fase="2"] .olhos { transform-origin:50% 51%; animation:caco-procura 5s ease-in-out infinite; }
+/* 3: ri. */
+.caco[data-fase="3"] .mexe { animation:caco-ri 3s ease-in-out infinite; }
+.caco[data-fase="3"] .boca { animation:caco-fala 3s ease-in-out infinite; }
+/* 4: acena com o primeiro braço. */
+.caco[data-fase="4"] .mexe { animation:caco-chama 3.4s ease-in-out infinite; }
+.caco[data-fase="4"] .direito { animation:caco-acena 3.4s ease-in-out infinite; }
+.caco[data-fase="4"] .riscos { animation:caco-riscos 3.4s ease-in-out infinite; }
+.caco[data-fase="4"] .boca { animation:caco-fala 3.4s ease-in-out infinite; }
+/* 5: com dois braços, sobe um e desce o outro. */
+.caco[data-fase="5"] .mexe { animation:caco-ginga 2.6s ease-in-out infinite; }
+.caco[data-fase="5"] .braco { animation:caco-reveza 2.6s ease-in-out infinite; }
+.caco:is([data-fase="5"], [data-fase="8"]) .direito { animation-delay:-1.3s; }
+.caco[data-fase="5"] .riscos { transform-origin:18% 45%; animation:caco-pulsa 2.6s ease-in-out infinite; }
+/* 6: ergue a flor e olha para ela. */
+.caco[data-fase="6"] .mexe { animation:caco-oferece 4.4s ease-in-out infinite; }
+.caco[data-fase="6"] .braco { animation:caco-anima 4.4s ease-in-out infinite; }
+.caco[data-fase="6"] .direito { animation-name:caco-mostra; }
+.caco[data-fase="6"] .olhos { animation:caco-olha 4.4s ease-in-out infinite; }
+.caco[data-fase="6"] .boca { animation:caco-fala 4.4s ease-in-out infinite; }
+/* 7: gargalha, e o laço balança junto. */
+.caco[data-fase="7"] .mexe { animation:caco-ri 2.6s ease-in-out infinite; }
+.caco[data-fase="7"] .braco { animation:caco-bate 2.6s ease-in-out infinite; }
+.caco[data-fase="7"] .boca { animation:caco-fala 2.6s ease-in-out infinite; }
+.caco[data-fase="7"] .laco { animation:caco-laco 2.6s ease-in-out infinite; }
+/* 8: dança com uma flor em cada mão. */
+.caco[data-fase="8"] .mexe { animation:caco-danca 2.6s ease-in-out infinite; }
+.caco[data-fase="8"] .braco { animation:caco-reveza 2.6s ease-in-out infinite; }
+.caco[data-fase="8"] .laco { animation:caco-gira 2.6s ease-in-out infinite; }
+/* 9: dança mais, e as flores da cabeça vêm atrás. */
+.caco[data-fase="9"] .mexe { animation:caco-danca 2s ease-in-out infinite; }
+.caco[data-fase="9"] .braco { animation:caco-festeja 1s ease-in-out infinite; }
+.caco[data-fase="9"] .flores { animation:caco-coroa 2s ease-in-out infinite; }
+.caco[data-fase="9"] .laco { animation:caco-gira 2s ease-in-out infinite; }
+/* 10: pula com vaso e tudo. */
+.caco[data-fase="10"] .tudo { animation:caco-pula 1.7s ease-in-out infinite; }
+.caco[data-fase="10"] .mexe { animation:caco-danca 3.4s ease-in-out infinite; }
+.caco[data-fase="10"] .braco { animation:caco-comemora 1.7s ease-in-out infinite; }
+.caco[data-fase="10"] .flores { animation:caco-solta 1.7s ease-in-out infinite; }
+.caco[data-fase="10"] .boca { animation:caco-grita 1.7s ease-in-out infinite; }
+.caco[data-fase="10"] .brilho { animation-duration:1.1s; }
+.caco[data-fase="10"] .outro { animation-delay:-.55s; }
+@keyframes caco-pisca { 0%, 44%, 50%, 90%, 96%, 100% { scale:1; } 47%, 93% { scale:1 .2; } }
+@keyframes caco-brota { 0%, 100% { transform:skewX(-2deg) scaleY(.95); } 50% { transform:skewX(2deg) scaleY(1.1); } }
+@keyframes caco-folha { 0%, 100% { rotate:calc(var(--lado) * -5deg); } 50% { rotate:calc(var(--lado) * 9deg); } }
+@keyframes caco-empurra { 0%, 25%, 100% { transform:none; } 38% { transform:scale(1.05, .88); } 50% { transform:skewX(-3deg) scale(.97, 1.12); } 58% { transform:skewX(3deg) scale(.97, 1.1); } 66% { transform:skewX(-3deg) scale(.98, 1.08); } 80% { transform:scale(1.02, .97); } }
+@keyframes caco-espia { 0%, 10%, 72%, 100% { transform:none; } 20%, 34% { transform:skewX(4deg) scaleY(1.05); } 46%, 60% { transform:skewX(-4deg) scaleY(1.05); } }
+@keyframes caco-procura { 0%, 10%, 72%, 84%, 90%, 100% { translate:0; scale:1; } 20%, 34% { translate:-1.7% 0; scale:1; } 40% { translate:0; scale:1 .2; } 46%, 60% { translate:1.7% 0; scale:1; } 87% { translate:0; scale:1 .2; } }
+@keyframes caco-ri { 0%, 40%, 100% { transform:none; } 50%, 66%, 82% { transform:scale(.985, 1.055); } 58%, 74%, 90% { transform:scale(1.02, .955); } }
+@keyframes caco-fala { 0%, 38%, 100% { scale:1; } 50%, 66%, 82% { scale:1.12 1.35; } 58%, 74% { scale:1 .9; } }
+@keyframes caco-chama { 0%, 42%, 100% { transform:none; } 54%, 88% { transform:skewX(2.5deg) scaleY(1.02); } }
+@keyframes caco-acena { 0%, 42%, 100% { rotate:0deg; } 52%, 68%, 84% { rotate:12deg; } 60%, 76%, 92% { rotate:-7deg; } }
+@keyframes caco-riscos { 0%, 42%, 100% { opacity:.35; scale:.97; } 52%, 68%, 84% { opacity:1; scale:1.03; } 60%, 76%, 92% { opacity:.35; scale:.97; } }
+@keyframes caco-ginga { 0%, 100% { transform:skewX(-2.5deg); } 25%, 75% { transform:scaleY(1.03); } 50% { transform:skewX(2.5deg); } }
+@keyframes caco-reveza { 0%, 100% { rotate:calc(var(--lado) * 11deg); } 50% { rotate:calc(var(--lado) * -9deg); } }
+@keyframes caco-pulsa { 0%, 100% { opacity:1; scale:1.05; } 50% { opacity:.3; scale:.95; } }
+@keyframes caco-oferece { 0%, 22%, 92%, 100% { transform:none; } 36%, 78% { transform:skewX(-3deg) scaleY(1.03); } }
+@keyframes caco-mostra { 0%, 22%, 92%, 100% { rotate:0deg; } 34%, 50%, 66% { rotate:-11deg; } 42%, 58%, 76% { rotate:-3deg; } }
+@keyframes caco-anima { 0%, 22%, 92%, 100% { rotate:0deg; } 36%, 78% { rotate:9deg; } }
+@keyframes caco-olha { 0%, 10%, 16%, 22%, 90%, 100% { translate:0; scale:1; } 13% { translate:0; scale:1 .2; } 34%, 80% { translate:1.7% -.4%; scale:1; } }
+@keyframes caco-bate { 0%, 40%, 100% { rotate:0deg; } 50%, 66%, 82% { rotate:calc(var(--lado) * 11deg); } 58%, 74%, 90% { rotate:calc(var(--lado) * -7deg); } }
+@keyframes caco-laco { 0%, 40%, 100% { rotate:0deg; scale:1; } 50%, 82% { rotate:-4deg; scale:1.05 .98; } 66% { rotate:4deg; scale:1.05 .98; } 58%, 74%, 90% { rotate:0deg; scale:.98 1.03; } }
+@keyframes caco-danca { 0%, 100% { transform:skewX(-5deg); } 25%, 75% { transform:scale(.985, 1.05); } 50% { transform:skewX(5deg); } }
+@keyframes caco-gira { 0%, 100% { rotate:-4deg; } 50% { rotate:4deg; } }
+@keyframes caco-festeja { 0%, 100% { rotate:calc(var(--lado) * -8deg); } 50% { rotate:calc(var(--lado) * 10deg); } }
+@keyframes caco-coroa { 0%, 100% { rotate:-4deg; translate:0; } 30%, 80% { rotate:0deg; translate:0 -1.6%; } 55% { rotate:4deg; translate:0; } }
+@keyframes caco-pula { 0%, 100% { transform:scale(1.03, .96); } 14%, 78% { transform:none; } 44% { transform:translateY(-6%); } 88% { transform:scale(1.04, .95); } }
+@keyframes caco-comemora { 0%, 100% { rotate:calc(var(--lado) * -9deg); } 38%, 56% { rotate:calc(var(--lado) * 12deg); } }
+@keyframes caco-solta { 0%, 40%, 100% { translate:0; rotate:0deg; } 62% { translate:0 -3%; rotate:3deg; } 84% { translate:0 .5%; rotate:-1deg; } }
+@keyframes caco-grita { 0%, 100% { scale:1; } 40%, 58% { scale:1.15 1.4; } }
 .conquistas { display:grid; grid-template-columns:repeat(3, minmax(0,1fr)); gap:16px; list-style:none; margin:0; padding:0; }
 .meta-e-ano .conquistas { grid-template-columns:minmax(0,1fr); }
 .conquistas li { display:grid; }
@@ -553,6 +652,7 @@ tbody td { border-top:1px solid var(--borda); }
 .perfil-campo { display:grid; gap:8px; margin:16px 0 0; padding:0; border:0; font-size:14px; font-weight:500; }
 .perfil-campo legend { padding:0; margin-bottom:8px; }
 .perfil-campo > .botao { justify-self:start; }
+.perfil-campo + .dica { margin-top:8px; }
 .perfil-campo label.botao { display:inline-flex; align-items:center; justify-content:center; cursor:pointer; }
 .perfil-campo label.botao:focus-within { outline:3px solid var(--cor); outline-offset:2px; }
 .perfil-capas { display:grid; grid-template-columns:repeat(3, minmax(0,1fr)); gap:10px; }
@@ -829,7 +929,7 @@ dialog:has(.janela-pe.fixo) { scroll-padding-bottom:110px; }
   .passos li { grid-template-columns:44px minmax(0,1fr); gap:10px 14px; }
   .passos li .botao { grid-column:2; justify-self:start; }
 }
-@media (prefers-reduced-motion:reduce) { * { transition:none !important; } :is(.companhia, .planta) * { animation:none !important; } .palpebras, .folha { display:none; } }
+@media (prefers-reduced-motion:reduce) { * { transition:none !important; } :is(.companhia, .planta, .caco) * { animation:none !important; } .palpebras, .folha { display:none; } }
 
 @media (max-width:1130px) {
   .grupos.lado-a-lado { --colunas:6; }
@@ -990,7 +1090,7 @@ dialog:has(.janela-pe.fixo) { scroll-padding-bottom:110px; }
   .meta-e-ano, .conquistas { gap:12px; }
   .conquistas { grid-template-columns:minmax(0,1fr); }
   .cacto { gap:18px; padding:18px; }
-  .cacto img { width:min(146px, 38vw); }
+  .cacto-e-nome { width:min(146px, 38vw); }
   .cacto p { font-size:14px; }
   body:is([data-rota="listas"], [data-rota="estatisticas"]) .cabeca .controles { width:auto; }
   .busca { flex-basis:180px; }

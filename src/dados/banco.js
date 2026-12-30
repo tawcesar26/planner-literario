@@ -8,8 +8,8 @@ import { desenhar, redesenhar } from '../navegacao.js';
 import { desfazerAjuste } from '../pagina.js';
 import { $, avisar, opcionais } from '../util.js';
 import { capaEnviada, guardarCapa, idDaCapa, refDaCapa } from './capas.js';
-import { anosSemMeta, anosValidos, citacoes as citacoesValidas, homeValida, imagensDoPerfil, listasValidas, mesesProprios, mesesValidos, opcoes, perfilValido } from './conferencia.js';
-import { estado, ui } from './estado.js';
+import { anosSemMeta, anosValidos, citacoes as citacoesValidas, homeValida, imagensDoPerfil, listasValidas, mesesProprios, mesesValidos, nomeDoCacto, opcoes, perfilValido } from './conferencia.js';
+import { NOME_DO_CACTO, estado, ui } from './estado.js';
 import { auth, db } from './firebase.js';
 
 export const Banco = (() => {
@@ -33,7 +33,7 @@ export const Banco = (() => {
     return {
       aparencia: {
         nome: c.nome, mascote: c.mascotes.find((m) => m[1] === c.mascote)[0], mascoteImagem: proprio ? proprio[1] : '', fala: c.fala, tema: c.tema,
-        cores: { ...Object.fromEntries(Object.keys(CORES).filter((k) => c.cores[k]).map((k) => [k, c.cores[k]])), ...(c.mesesProprios && { meses: [...c.mesesProprios] }), ...(c.perfil && { perfil: structuredClone(c.perfil) }) }, fonte: c.fonte, cantos: c.cantos,
+        cores: { ...Object.fromEntries(Object.keys(CORES).filter((k) => c.cores[k]).map((k) => [k, c.cores[k]])), ...(c.mesesProprios && { meses: [...c.mesesProprios] }), ...(c.perfil && { perfil: structuredClone(c.perfil) }), ...(c.cacto !== NOME_DO_CACTO && { cacto: c.cacto }) }, fonte: c.fonte, cantos: c.cantos,
         coresMeses: [...c.coresMeses], home: c.home.map(([bloco, largura]) => ({ bloco, largura })),
       },
       metas: { anos: { ...c.metas }, semMeta: [...c.semMeta].sort() },
@@ -51,7 +51,7 @@ export const Banco = (() => {
     c.cantos = Object.hasOwn(CANTOS, a.cantos) ? a.cantos : PADRAO.aparencia.cantos;
     c.cores = Object.fromEntries(Object.entries(a.cores).filter(([k, v]) => Object.hasOwn(CORES, k) && corValida(v)));
     c.coresMeses = mesesValidos(a.coresMeses, PADRAO.aparencia.coresMeses);
-    c.mesesProprios = mesesProprios(a.cores); c.perfil = perfilValido(a.cores.perfil);
+    c.mesesProprios = mesesProprios(a.cores); c.perfil = perfilValido(a.cores.perfil); c.cacto = nomeDoCacto(a.cores.cacto);
     c.home = perfilNoTopo(homeValida(a.home).map(({ bloco, largura }) => [bloco, largura]));
     c.mascotes = c.mascotes.filter((m) => m[0] !== 'Meu mascote');
     if (a.mascoteImagem) c.mascotes.push(['Meu mascote', a.mascoteImagem]);

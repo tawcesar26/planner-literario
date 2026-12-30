@@ -5,8 +5,8 @@ import { reduzir } from '../formulario.js';
 import { Banco } from './banco.js';
 import { opcionais } from '../util.js';
 import { capaEnviada, idDaCapa } from './capas.js';
-import { anosSemMeta, anosValidos, citacoes, homeValida, imagensDoPerfil, listasValidas, mesesProprios, mesesValidos, opcoes, perfilValido, texto } from './conferencia.js';
-import { estado } from './estado.js';
+import { anosSemMeta, anosValidos, citacoes, homeValida, imagensDoPerfil, listasValidas, mesesProprios, mesesValidos, nomeDoCacto, opcoes, perfilValido, texto } from './conferencia.js';
+import { NOME_DO_CACTO, estado } from './estado.js';
 import { auth, db } from './firebase.js';
 import { casarCapas } from './so-capas.js';
 
@@ -64,6 +64,8 @@ async function perfilDaCopia(p, veio, capas) {
   novo.antes = imagensDoPerfil(tem).filter((c) => c !== novo.capa && c !== novo.foto);
   return { perfil: novo };
 }
+/** O nome do cacto que veio na cópia. Sem ele, fica o de agora. */
+function cactoDaCopia(veio) { const cacto = nomeDoCacto(veio || estado.config.cacto); return cacto === NOME_DO_CACTO ? {} : { cacto }; }
 /** O que veio da planilha: configurações em texto, do jeito que o script guarda. */
 export async function daPlanilha(d) {
   const p = await prepararLivros(d.livros), g = d.config || {}, padrao = Banco.padrao(), tem = (lista, v, k) => (Object.hasOwn(lista, v) ? v : padrao.aparencia[k]);
@@ -79,7 +81,7 @@ export async function daPlanilha(d) {
     aparencia: {
       nome: texto(g.nome, 40) || padrao.aparencia.nome, mascote: ['Gato', 'Coruja', 'Fantasma'].includes(g.mascote) || (g.mascote === 'Meu mascote' && propria) ? g.mascote : 'Leitora', // a inicial do site antigo
       mascoteImagem: propria, fala: texto(g.fala, 90), tema: tem(TEMAS, g.tema, 'tema'), fonte: tem(FONTES, g.fonte, 'fonte'), cantos: tem(CANTOS, g.cantos, 'cantos'),
-      cores: { ...Object.fromEntries(String(g.cores ?? '').split(',').map((x) => x.trim().split(':')).filter(([k, v]) => Object.hasOwn(CORES, k) && corValida(v))), ...await perfilDaCopia(p) },
+      cores: { ...Object.fromEntries(String(g.cores ?? '').split(',').map((x) => x.trim().split(':')).filter(([k, v]) => Object.hasOwn(CORES, k) && corValida(v))), ...await perfilDaCopia(p), ...cactoDaCopia() },
       coresMeses: mesesValidos(cores, padrao.aparencia.coresMeses), home,
     },
     metas: { anos, semMeta: anosSemMeta(String(g.semMeta ?? '').split(','), anos) },
@@ -119,7 +121,7 @@ export async function daCopia(t) {
     p.ajustes = {
       aparencia: {
         nome: texto(v.nome, 40) || padrao.aparencia.nome, mascote: texto(v.mascote, 40), mascoteImagem: await imagem(v.mascoteImagem, true), fala: texto(v.fala, 90),
-        tema: texto(v.tema, 30), fonte: texto(v.fonte, 30), cantos: texto(v.cantos, 30), cores: { ...Object.fromEntries(Object.entries(v.cores).filter(([k, c]) => Object.hasOwn(CORES, k) && corValida(c))), ...(mesesProprios(v.cores) && { meses: mesesProprios(v.cores) }), ...await perfilDaCopia(p, v.cores.perfil, d.capas) },
+        tema: texto(v.tema, 30), fonte: texto(v.fonte, 30), cantos: texto(v.cantos, 30), cores: { ...Object.fromEntries(Object.entries(v.cores).filter(([k, c]) => Object.hasOwn(CORES, k) && corValida(c))), ...(mesesProprios(v.cores) && { meses: mesesProprios(v.cores) }), ...await perfilDaCopia(p, v.cores.perfil, d.capas), ...cactoDaCopia(v.cores.cacto) },
         coresMeses: mesesValidos(v.coresMeses, padrao.aparencia.coresMeses), home: homeValida(v.home),
       },
       metas: { anos, semMeta: anosSemMeta(m.semMeta, anos) },
