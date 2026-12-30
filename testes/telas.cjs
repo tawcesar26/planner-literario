@@ -145,14 +145,17 @@ let falhas = 0;
         for (let i = 0; i < 60 && await noBau(); i++) { assert.equal(await fala(), dita, 'a fala mudou no meio da cena'); await p.waitForTimeout(250); }
         assert(!await noBau()); await p.waitForTimeout(2000); assert.equal(await fala(), dita, 'a fala mudou logo que a cena acabou');
       });
-      await teste('mascote: vira morcego com a fala dele, volta ao normal e não deixa nada fora do lugar', async () => {
+      await teste('mascote: vira morcego com a fala dele, volta ao normal, e depois de um toque a fala continua trocando sozinha', async () => {
         const { gestoDe } = await import('../src/dialogos.js'), fala = () => p.textContent('.companhia p'), aparece = (n) => p.evaluate((n) => Number(getComputedStyle(document.querySelector(`.companhia [data-b="${n}"]`)).opacity), n);
+        // Clique de verdade: deixa o cursor e o foco no desenho, como quem acabou de tocar nele.
+        await p.click('[data-acao="conversar"]');
         for (let i = 0; i < 400 && gestoDe.get(await fala()) !== 'virar'; i++) await p.evaluate(() => document.querySelector('[data-acao="conversar"]').click());
         const dita = await fala(); assert.equal(gestoDe.get(dita), 'virar');
         await p.waitForFunction(() => getComputedStyle(document.querySelector('.companhia [data-b="capa"]')).opacity === '1', null, { timeout: 6000 }); assert(!await p.evaluate(() => document.querySelector('.companhia .vivo').getAnimations({ subtree: true }).some((x) => x.playState === 'running' && x.effect.target.dataset.b === 'boca')), 'a capa fechou antes de ele terminar de falar');
         await p.waitForFunction(() => getComputedStyle(document.querySelector('.companhia [data-b="vampiro"]')).opacity === '1', null, { timeout: 6000 }); assert.equal(await aparece('frente'), 0, 'o cachorro e o morcego juntos');
         await p.waitForFunction(() => !document.querySelector('.companhia .vivo').getAnimations({ subtree: true }).some((x) => x.effect.target.dataset.b === 'vampiro'), null, { timeout: 15000 }); assert.equal(await fala(), dita, 'a fala mudou no meio da cena');
         assert.equal(await aparece('frente'), 1); for (const n of ['vampiro', 'capa', 'caido', 'nuvem', 'tonto', 'puf0', 'volta0']) assert.equal(await aparece(n), 0, `${n} ficou na tela`);
+        await p.waitForFunction((x) => document.querySelector('.companhia p').textContent !== x, dita, { timeout: 9000 });
       });
       await teste('Personalizar fica no menu da conta, também no celular', async () => { for (const larg of [390, 1280]) { await p.setViewportSize({ width: larg, height: 800 }); assert.equal(await p.locator('.menu a[href="#/personalizar"]').count(), 0); await ir(p, '#/estante'); await p.click('#menu-conta summary'); await p.click('#menu-conta a[href="#/personalizar"]'); await ve(p, 'Deixe o planner'); } });
       await teste('estante: mês mais recente primeiro, e a ordem pode inverter', async () => { await ir(p, '#/estante'); await espera(['Janeiro dois', 'Janeiro um']); await p.selectOption('[data-filtro=ordem]', 'antigos'); await espera(['Janeiro um', 'Janeiro dois']); await p.selectOption('[data-filtro=ordem]', 'recentes'); });

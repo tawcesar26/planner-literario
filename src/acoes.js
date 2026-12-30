@@ -31,14 +31,16 @@ function falar(pedida) {
 }
 const INTERVALO = 15000, DESCANSO = 5000, calmo = matchMedia('(prefers-reduced-motion: reduce)');
 let proxima = Date.now() + INTERVALO;
-// Espera quem está com o cursor ou o foco nele, com outra aba aberta, ou arrumando a página.
+// Espera quem está com o cursor no balão, chegou nele pelo teclado, está com outra aba aberta ou arrumando a página.
+// O clique deixa o foco e o cursor no desenho, e o toque também: isso não pode segurar a fala, senão ela para de trocar.
+const comCursor = matchMedia('(hover: hover)'), lendoBalao = () => tela.querySelector(`.companhia :focus-visible${comCursor.matches ? ', .companhia p:hover' : ''}`);
 setInterval(() => {
   if (!ehPompom()) return;
   const fala = tela.querySelector('.companhia p')?.textContent;
   if (fala && faltaEncenar(fala)) { proxima = Date.now() + INTERVALO; return dizer(fala); }
   // O tempo da próxima fala conta do fim da cena, para as mais longas não serem atropeladas.
   if (encenando()) proxima = Math.max(proxima, Date.now() + DESCANSO);
-  const hora = Date.now() > proxima && !estado.config.fala && !ui.editarHome && !document.hidden && !calmo.matches && !document.querySelector('dialog[open]') && !tela.querySelector('.companhia:is(:hover, :focus-within)');
+  const hora = Date.now() > proxima && !estado.config.fala && !ui.editarHome && !document.hidden && !calmo.matches && !document.querySelector('dialog[open]') && !lendoBalao();
   // Com uma fala fixa, escolhida pela pessoa, ele pode fazer de tudo.
   if (!hora) vidaPropria(!!estado.config.fala); else if (!emAto()) falar(false);
 }, 1000);
