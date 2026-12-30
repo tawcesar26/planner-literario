@@ -470,9 +470,8 @@ tbody td { border-top:1px solid var(--borda); }
 .meta-e-ano { display:grid; grid-template-columns:minmax(0,2fr) minmax(0,1fr); gap:16px; }
 /* O cacto da meta. */
 .cacto { display:flex; align-items:center; gap:32px; }
-.cacto-e-nome { flex:none; width:150px; display:grid; grid-template-columns:minmax(0,1fr); justify-items:center; gap:2px; }
-.cacto-e-nome .ligacao { display:inline-flex; align-items:center; justify-content:center; gap:6px; max-width:100%; min-height:44px; padding:0 6px; font:600 18px/1.2 var(--titulo); text-align:center; overflow-wrap:anywhere; }
-.cacto-e-nome .icone { width:16px; height:16px; }
+.cacto-e-nome { flex:none; width:150px; display:grid; grid-template-columns:minmax(0,1fr); justify-items:center; gap:10px; }
+.cacto-e-nome strong { max-width:100%; font:600 18px/1.2 var(--titulo); text-align:center; overflow-wrap:anywhere; }
 .sobre-cacto { flex:1; display:grid; grid-template-columns:minmax(0,1fr); justify-items:start; gap:10px; min-width:0; overflow-wrap:anywhere; }
 .cacto h2 { margin:0; }
 .cacto .progresso { justify-self:stretch; background:var(--papel); }
@@ -652,7 +651,6 @@ tbody td { border-top:1px solid var(--borda); }
 .perfil-campo { display:grid; gap:8px; margin:16px 0 0; padding:0; border:0; font-size:14px; font-weight:500; }
 .perfil-campo legend { padding:0; margin-bottom:8px; }
 .perfil-campo > .botao { justify-self:start; }
-.perfil-campo + .dica { margin-top:8px; }
 .perfil-campo label.botao { display:inline-flex; align-items:center; justify-content:center; cursor:pointer; }
 .perfil-campo label.botao:focus-within { outline:3px solid var(--cor); outline-offset:2px; }
 .perfil-capas { display:grid; grid-template-columns:repeat(3, minmax(0,1fr)); gap:10px; }

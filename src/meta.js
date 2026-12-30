@@ -4,7 +4,6 @@
 import { lidos, metaDe, ritmoHoje, semMeta } from './calculos.js';
 import { estado, ui } from './dados/estado.js';
 import { faltam } from './conquistas.js';
-import { ICONES } from './pecas.js';
 import { esc, livros } from './util.js';
 
 const FASES = ['um broto', 'um botão', 'de olhos abertos', 'sorrindo', 'acenando', 'rindo', 'com uma flor', 'com um laço', 'com flores no vaso', 'quase toda florida', 'toda florida'];
@@ -38,5 +37,5 @@ export function metaComCacto() {
   // Numa meta pequena, um livro pode pular fases: vale a fase em que ele deixa o cacto.
   const mais = Math.ceil(((fase + 1) * meta) / 10) - n, passou = ui.ano < new Date().getFullYear();
   const texto = falta <= 0 ? `Meta alcançada! ${nome} floresceu por inteiro.` : passou ? `${faltam(falta, true)}.` : mais >= falta ? `${faltam(falta)} para ${nome} florescer por inteiro.` : `${faltam(falta)}. Com mais ${mais}, ${nome} ${GANHA[faseDe(n + mais, meta)]}.`;
-  return `<div class="faixa cacto"><div class="cacto-e-nome">${desenho(fase, nome)}<button class="ligacao" type="button" data-acao="nomearCacto" aria-haspopup="dialog" aria-label="${nome}. Mudar o nome do cacto" title="Mudar o nome">${nome}${ICONES.lapis}</button></div><div class="sobre-cacto">${titulo}${numero}${meta ? `<div class="progresso" role="progressbar" aria-label="Progresso da meta" aria-valuemin="0" aria-valuemax="${meta}" aria-valuenow="${Math.min(n, meta)}"><b style="width:${Math.min(100, (n / meta) * 100)}%"></b></div><p>${texto}</p>` : resto}</div></div>`;
+  return `<div class="faixa cacto"><div class="cacto-e-nome">${desenho(fase, nome)}<strong>${nome}</strong></div><div class="sobre-cacto">${titulo}${numero}${meta ? `<div class="progresso" role="progressbar" aria-label="Progresso da meta" aria-valuemin="0" aria-valuemax="${meta}" aria-valuenow="${Math.min(n, meta)}"><b style="width:${Math.min(100, (n / meta) * 100)}%"></b></div><p>${texto}</p>` : resto}</div></div>`;
 }

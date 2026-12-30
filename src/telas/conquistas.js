@@ -1,9 +1,6 @@
 // Conquistas: o cacto da meta e as medalhas, do ano escolhido e de sempre.
 import { conquistas as todas, faltam, ganhas, METAIS, proxima } from '../conquistas.js';
-import { nomeDoCacto } from '../dados/conferencia.js';
-import { estado } from '../dados/estado.js';
 import { metaComCacto } from '../meta.js';
-import { desenhar } from '../navegacao.js';
 import { seletorAno } from '../pecas.js';
 import { $, dataCurta, esc, plural } from '../util.js';
 
@@ -35,12 +32,6 @@ export function conquistas() {
   <section class="parte" aria-labelledby="de-sempre"><div class="titulo-parte"><div><h2 id="de-sempre">De sempre</h2><p class="suave">${soma(sempre)}, somando todos os anos</p></div></div>
     <ul class="conquistas">${sempre.map(cartao).join('')}</ul></section>`;
 }
-
-/* ---------- nome do cacto ---------- */
-export const janelaNome = $('#nome-cacto');
-const formNome = $('#form-cacto');
-export function nomearCacto() { formNome.cacto.value = estado.config.cacto; janelaNome.showModal(); formNome.cacto.select(); }
-formNome.addEventListener('submit', (e) => { e.preventDefault(); janelaNome.close(); estado.config.cacto = nomeDoCacto(formNome.cacto.value); desenhar(); });
 
 /* ---------- janela ---------- */
 export const janela = $('#conquista');
