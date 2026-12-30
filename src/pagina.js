@@ -33,12 +33,6 @@ export function soltarBloco(id, noLugarDe) {
 export function mostrarBloco(id) { mudarHome((h) => [...h, [id, ['perfil', 'listas'].includes(id) ? 'inteira' : 'meia']]); destacar(id); }
 export const ocultarBloco = (id) => mudarHome((h) => h.filter(([b]) => b !== id));
 export const mudarLargura = (id) => mudarHome((h) => h.map(([b, w]) => [b, b === id ? (w === 'meia' ? 'inteira' : 'meia') : w]), `[data-bloco="${id}"]`);
-/** Meta do ano com ou sem a planta, no mesmo lugar e na mesma largura. */
-export function trocarPlanta(id) {
-  const outro = id === 'meta' ? 'metaSimples' : 'meta';
-  mudarHome((h) => h.map(([b, w]) => [b === id ? outro : b, w]));
-  bloco(outro).querySelector('[data-acao="planta"]').focus({ preventScroll: true });
-}
 export const usarModelo = (id) => mudarHome(() => blocosDoModelo(id), '.modelos');
 /** Desfaz a última mudança dos blocos, de Personalizar ou das metas. */
 export function desfazerAjuste() {

@@ -9,13 +9,13 @@ import { estado, guardarVisao, semFiltros, ui } from './dados/estado.js';
 import { Banco } from './dados/banco.js';
 import { abrir, achar, atualizar, comecar, escolha, escolher, fechar, fim, lerImagem, maisAchados, progresso, somarPagina, terminar, usarAchado } from './formulario.js';
 import { cabecalho, desenhar, rota } from './navegacao.js';
-import { desfazerAjuste, editarHome, mostrarBloco, moverBloco, mudarLargura, ocultarBloco, trocarPlanta, usarModelo } from './pagina.js';
+import { desfazerAjuste, editarHome, mostrarBloco, moverBloco, mudarLargura, ocultarBloco, usarModelo } from './pagina.js';
 import { abrirLivro, anotar, apagarLeitura, buscarTotal, favoritar, guardarAnotacao, medir, mudarMeta, mudarProgresso, passo, reler, voltar, voltarLeitura } from './telas/livro.js';
 import { buscar } from './telas/estante.js';
 import { Admin } from './telas/admin.js';
 import { editarPerfil, janela as janelaPerfil } from './perfil.js';
 import { editarLista, escolherLivros, excluirLista, janela as janelaLista, moverNaLista, novaLista, ordenarLista, porEmListas } from './telas/listas.js';
-import { abrirConquista, janela as janelaConquista } from './telas/conquistas.js';
+import { abrirConquista, abrirFases, janela as janelaConquista, verFase } from './telas/conquistas.js';
 import { mostrarMetas } from './telas/metas.js';
 import { Importar } from './telas/importar.js';
 import { $, avisar, focar, janela, tela } from './util.js';
@@ -51,7 +51,7 @@ const ACOES = {
   novo: (d) => abrir(null, d.id), editar: (d) => abrir(d.id), livro: (d) => abrirLivro(d.id), voltar, andar: (d) => passo(Number(d.id)), medir: (d) => medir(d.id), buscarTotal: (_, b) => buscarTotal(b), favoritar: (d) => favoritar(d.id), reler: (d) => reler(d.id), voltarLeitura: (d) => voltarLeitura(Number(d.id)), apagarLeitura: (d) => apagarLeitura(Number(d.id)), fechar: () => { fechar(); fim.close(); escolha.close(); progresso.close(); janelaPerfil.close(); janelaLista.close(); janelaConquista.close(); }, atualizar: (d) => atualizar(d.id), somarPagina: (d) => somarPagina(Number(d.id)), terminei: (d) => terminar(d.id), comecar: (d) => { comecar(d.id); tela.focus({ preventScroll: true }); },
   escolherPlano: (d) => escolher(Number(d.id)),
   novaLista, ordenarLista, editarLista: (d) => editarLista(d.id), livrosDaLista: (d) => escolherLivros(d.id), porEmListas: (d) => porEmListas(d.id), excluirLista: (d) => excluirLista(d.id), moverNaLista: (d) => moverNaLista(d.id, Number(d.faz)),
-  conquista: (d) => abrirConquista(d.id),
+  conquista: (d) => abrirConquista(d.id), fasesDoCacto: abrirFases, verFase: (d) => verFase(Number(d.id)),
   verLendo: () => { ui.busca = ''; ui.filtros = semFiltros(); ui.aba = 'lendo'; location.hash = '#/estante'; },
   verQuero: () => { ui.busca = ''; ui.filtros = semFiltros(); ui.aba = 'quero'; location.hash = '#/estante'; },
   excluir: () => {
@@ -92,7 +92,7 @@ const ACOES = {
   irMetas: () => { location.hash = '#/metas'; },
   irCores: () => { ui.secao = 'aparencia'; location.hash = '#/personalizar'; },
   irEditar: () => { ui.editarHome = true; Banco.esquecerMudancas(); location.hash = '#/painel'; },
-  modelo: (d) => usarModelo(d.id), planta: (d) => trocarPlanta(d.id), mostrar: (d) => mostrarBloco(d.id), ocultar: (d) => ocultarBloco(d.id), largura: (d) => mudarLargura(d.id),
+  modelo: (d) => usarModelo(d.id), mostrar: (d) => mostrarBloco(d.id), ocultar: (d) => ocultarBloco(d.id), largura: (d) => mudarLargura(d.id),
   subir: (d) => moverBloco(d.id, -1), descer: (d) => moverBloco(d.id, 1),
   remover: (d) => {
     estado.config[d.campo].splice(Number(d.id), 1); desenhar();

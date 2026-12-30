@@ -17,10 +17,10 @@ export const listasValidas = (lista) => {
 export const anosValidos = (metas) => Object.fromEntries(Object.entries(metas).map(([a, n]) => [a, Math.min(999, Math.round(Number(n)))]).filter(([a, n]) => /^\d{4}$/.test(a) && n > 0).slice(0, 200));
 /** Anos marcados como sem meta, menos os que têm uma. */
 export const anosSemMeta = (lista, anos) => [...new Set(lista.map(Number))].filter((a) => Number.isInteger(a) && a > 999 && a < 10000 && !anos[a]).slice(0, 200).sort();
-/** Blocos que esta versão conhece, sem repetir. Meta do ano com e sem planta contam como o mesmo. */
+/** Blocos que esta versão conhece, sem repetir. metaSimples é o card Meta do ano sem desenho, de quando havia dois: hoje é o mesmo bloco. */
 export function homeValida(lista) {
-  const vistos = new Set(), chave = (b) => (b === 'metaSimples' ? 'meta' : b);
-  return lista.filter((b) => b && Object.hasOwn(BLOCOS, b.bloco) && ['meia', 'inteira'].includes(b.largura) && !vistos.has(chave(b.bloco)) && vistos.add(chave(b.bloco))).map(({ bloco, largura }) => ({ bloco, largura }));
+  const vistos = new Set();
+  return lista.filter(Boolean).map(({ bloco, largura }) => ({ bloco: bloco === 'metaSimples' ? 'meta' : bloco, largura })).filter((b) => Object.hasOwn(BLOCOS, b.bloco) && ['meia', 'inteira'].includes(b.largura) && !vistos.has(b.bloco) && vistos.add(b.bloco));
 }
 /** As cores de Personalizadas, guardadas junto das cores trocadas à mão; null se a pessoa ainda não tem. */
 export const mesesProprios = (cores) => (Array.isArray(cores?.meses) ? mesesValidos(cores.meses, null) : null);
