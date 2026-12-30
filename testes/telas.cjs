@@ -148,7 +148,9 @@ let falhas = 0;
       await teste('mascote: vira morcego com a fala dele, volta ao normal e não deixa nada fora do lugar', async () => {
         const { gestoDe } = await import('../src/dialogos.js'), fala = () => p.textContent('.companhia p'), aparece = (n) => p.evaluate((n) => Number(getComputedStyle(document.querySelector(`.companhia [data-b="${n}"]`)).opacity), n);
         for (let i = 0; i < 400 && gestoDe.get(await fala()) !== 'virar'; i++) await p.evaluate(() => document.querySelector('[data-acao="conversar"]').click());
-        const dita = await fala(); assert.equal(gestoDe.get(dita), 'virar'); await p.waitForFunction(() => getComputedStyle(document.querySelector('.companhia [data-b="vampiro"]')).opacity === '1', null, { timeout: 6000 }); assert.equal(await aparece('frente'), 0, 'o cachorro e o morcego juntos');
+        const dita = await fala(); assert.equal(gestoDe.get(dita), 'virar');
+        await p.waitForFunction(() => getComputedStyle(document.querySelector('.companhia [data-b="capa"]')).opacity === '1', null, { timeout: 6000 }); assert(!await p.evaluate(() => document.querySelector('.companhia .vivo').getAnimations({ subtree: true }).some((x) => x.playState === 'running' && x.effect.target.dataset.b === 'boca')), 'a capa fechou antes de ele terminar de falar');
+        await p.waitForFunction(() => getComputedStyle(document.querySelector('.companhia [data-b="vampiro"]')).opacity === '1', null, { timeout: 6000 }); assert.equal(await aparece('frente'), 0, 'o cachorro e o morcego juntos');
         await p.waitForFunction(() => !document.querySelector('.companhia .vivo').getAnimations({ subtree: true }).some((x) => x.effect.target.dataset.b === 'vampiro'), null, { timeout: 15000 }); assert.equal(await fala(), dita, 'a fala mudou no meio da cena');
         assert.equal(await aparece('frente'), 1); for (const n of ['vampiro', 'capa', 'caido', 'nuvem', 'tonto', 'puf0', 'volta0']) assert.equal(await aparece(n), 0, `${n} ficou na tela`);
       });

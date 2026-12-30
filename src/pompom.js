@@ -133,30 +133,31 @@ const ATOS = {
   },
   // Fecha a capa, vira um morcego, dá uma volta, se pendura na lua e volta tonto de tanto rodar.
   virar: () => {
-    const t = 10800, cena = roteiro(t), nada = 'none', fino = 'translateY(-34px) scale(.06, 1.04)', largo = 'translateY(-34px) scale(1, 1.04)', fechada = 'scale(.02, 1)';
+    const t = 11400, cena = roteiro(t), nada = 'none', fino = 'translateY(-34px) scale(.06, 1.04)', largo = 'translateY(-34px) scale(1, 1.04)', fechada = 'scale(.02, 1)';
     const em = (x, y, graus = 0, k = 1) => `translate(${x}px, ${y}px) rotate(${graus}deg) scale(${k})`;
     const bate = (l, s, ...m) => cena(`asa${l}`, ...m.map(([ms, graus, k = 1]) => [ms, `rotate(${s * graus}deg) scaleX(${k})`]));
     const voo = (de, ate) => Array.from({ length: Math.floor((ate - de) / 130) }, (_, i) => [de + i * 130, i % 2 ? -24 : 26]);
-    const asas = (l, s, aceno) => bate(l, s, [0, 0], ...voo(2700, 4800), [4850, 0], [5100, 0, 0.42], ...aceno, [6600, 0, 0.42], ...voo(6700, 7600), [t, 0]);
-    const estrela = (i) => mover(`volta${i}`, Array.from({ length: 13 }, (_, k) => { const a = (i / 3 + k / 12) * 2 * Math.PI; return { opacity: 1, transform: `translate(${390 + Math.cos(a) * 150}px, ${46 + Math.sin(a) * 26}px) scale(${0.85 + Math.sin(a) * 0.25})` }; }), 850, { delay: 8250, iterations: 2, easing: 'linear' });
+    const asas = (l, s, aceno) => bate(l, s, [0, 0], ...voo(3300, 5400), [5450, 0], [5700, 0, 0.42], ...aceno, [7200, 0, 0.42], ...voo(7300, 8200), [t, 0]);
+    const estrela = (i) => mover(`volta${i}`, Array.from({ length: 13 }, (_, k) => { const a = (i / 3 + k / 12) * 2 * Math.PI; return { opacity: 1, transform: `translate(${390 + Math.cos(a) * 150}px, ${46 + Math.sin(a) * 26}px) scale(${0.85 + Math.sin(a) * 0.25})` }; }), 850, { delay: 8850, iterations: 2, easing: 'linear' });
     return Promise.all([
-      cena('olhos', [0, nada], [200, 'translate(-8px, 2px)'], [480, 'translate(-8px, 2px)'], [640, 'translate(8px, 2px)'], [900, 'translate(8px, 2px)'], [1050, nada], [t, nada]),
-      cena('sobrancelhas', [0, nada], [1300, nada], [1420, 'translateY(-11px)'], [1540, nada], [1660, 'translateY(-11px)'], [1800, nada], [9900, nada], [10050, 'translateY(-9px)'], [10500, 'translateY(-9px)'], [t, nada]),
-      cena('capa', [0, nada, 0], [899, nada, 0], [900, nada, 1], [2561, nada, 1], [2562, nada, 0], [t, nada, 0]),
-      ...['abaE', 'abaD'].map((n) => cena(n, [0, fechada], [900, fechada], [1180, 'scale(1.05, 1)'], [1300, nada], [t, nada])),
-      cena('frente', [0, nada, 1], [1850, nada, 1], [2000, 'scale(1.06, .88)', 1], [2160, fino, 1], [2270, largo, 1], [2380, fino, 1], [2480, largo, 1], [2560, fino, 1], [2561, fino, 0], [7699, fino, 0], [7700, fino, 1], [7800, largo, 1], [7910, fino, 1], [8020, largo, 1], [8160, 'scale(1.08, .88)', 1], [8300, nada, 1], [t, nada, 1]),
-      cena('caido', [0, 'translateY(-90px)', 0], [2600, 'translateY(-90px)', 0], [2601, 'translateY(-90px) rotate(-6deg)', 1], [2850, nada, 1], [2950, 'translateY(-14px) rotate(2deg)', 1], [3060, nada, 1], [7700, nada, 1], [7701, nada, 0], [t, nada, 0]),
-      cena('vampiro', [0, em(390, 310, 0, 0.3), 0], [2560, em(390, 310, 0, 0.3), 0], [2561, em(390, 310, 0, 0.3), 1], [3000, em(400, 190, 0, 1.05), 1], [3500, em(480, 110, 14), 1], [3950, em(420, 70, -10), 1], [4350, em(320, 150, -16), 1], [4600, em(272, 175, -30), 1], [4900, em(258, 112, -180), 1], [5150, em(258, 112, -172), 1], [5500, em(258, 112, -186), 1], [5900, em(258, 112, -175), 1], [6300, em(258, 112, -184), 1], [6620, em(258, 112, -180), 1], [6900, em(290, 215, -350), 1], [7200, em(370, 190, -360, 1.05), 1], [7650, em(390, 310, -360, 0.35), 1], [7651, em(390, 310, -360, 0.35), 0], [t, em(390, 310), 0]),
-      asas('E', 1, []), asas('D', -1, [[5350, 0, 0.42], [5500, 10], [5650, -18], [5800, 14], [5950, -18], [6100, 14], [6300, 0, 0.42]]),
-      cena('alegre', [0, nada, 0], [5200, nada, 0], [5260, nada, 1], [6500, nada, 1], [6560, nada, 0], [t, nada, 0]),
+      // Primeiro ele fala, olhando para os lados; a capa só fecha depois, para não esconder a boca nem atropelar a leitura.
+      cena('olhos', [0, nada], [200, 'translate(-8px, 2px)'], [700, 'translate(-8px, 2px)'], [900, 'translate(8px, 2px)'], [1400, 'translate(8px, 2px)'], [1600, nada], [t, nada]),
+      cena('sobrancelhas', [0, nada], [1900, nada], [2020, 'translateY(-11px)'], [2140, nada], [2260, 'translateY(-11px)'], [2400, nada], [10500, nada], [10650, 'translateY(-9px)'], [11100, 'translateY(-9px)'], [t, nada]),
+      cena('capa', [0, nada, 0], [1499, nada, 0], [1500, nada, 1], [3161, nada, 1], [3162, nada, 0], [t, nada, 0]),
+      ...['abaE', 'abaD'].map((n) => cena(n, [0, fechada], [1500, fechada], [1780, 'scale(1.05, 1)'], [1900, nada], [t, nada])),
+      cena('frente', [0, nada, 1], [2450, nada, 1], [2600, 'scale(1.06, .88)', 1], [2760, fino, 1], [2870, largo, 1], [2980, fino, 1], [3080, largo, 1], [3160, fino, 1], [3161, fino, 0], [8299, fino, 0], [8300, fino, 1], [8400, largo, 1], [8510, fino, 1], [8620, largo, 1], [8760, 'scale(1.08, .88)', 1], [8900, nada, 1], [t, nada, 1]),
+      cena('caido', [0, 'translateY(-90px)', 0], [3200, 'translateY(-90px)', 0], [3201, 'translateY(-90px) rotate(-6deg)', 1], [3450, nada, 1], [3550, 'translateY(-14px) rotate(2deg)', 1], [3660, nada, 1], [8300, nada, 1], [8301, nada, 0], [t, nada, 0]),
+      cena('vampiro', [0, em(390, 310, 0, 0.3), 0], [3160, em(390, 310, 0, 0.3), 0], [3161, em(390, 310, 0, 0.3), 1], [3600, em(400, 190, 0, 1.05), 1], [4100, em(480, 110, 14), 1], [4550, em(420, 70, -10), 1], [4950, em(320, 150, -16), 1], [5200, em(272, 175, -30), 1], [5500, em(258, 112, -180), 1], [5750, em(258, 112, -172), 1], [6100, em(258, 112, -186), 1], [6500, em(258, 112, -175), 1], [6900, em(258, 112, -184), 1], [7220, em(258, 112, -180), 1], [7500, em(290, 215, -350), 1], [7800, em(370, 190, -360, 1.05), 1], [8250, em(390, 310, -360, 0.35), 1], [8251, em(390, 310, -360, 0.35), 0], [t, em(390, 310), 0]),
+      asas('E', 1, []), asas('D', -1, [[5950, 0, 0.42], [6100, 10], [6250, -18], [6400, 14], [6550, -18], [6700, 14], [6900, 0, 0.42]]),
+      cena('alegre', [0, nada, 0], [5800, nada, 0], [5860, nada, 1], [7100, nada, 1], [7160, nada, 0], [t, nada, 0]),
       // De cabeça para baixo, as orelhas caem para o outro lado.
-      ...[['pontaE', 1], ['pontaD', -1]].map(([n, s]) => cena(n, [0, nada], ...[[3000, -12], [3500, 14], [3950, -8], [4600, 10], [4900, 60], [5080, 128], [5250, 104], [5400, 116], [6620, 116], [6900, 20], [7050, -14], [7250, 0], [t, 0]].map(([ms, a]) => [ms, `rotate(${s * a}deg)`]))),
-      mover('lua', [0, -4, 3, -2, 1, 0].map((a) => ({ transform: `rotate(${a}deg)` })), 1500, { delay: 4850, composite: 'add' }),
-      puf(2230), puf(7450),
-      cena('tonto', [0, nada, 0], [7699, nada, 0], [7700, nada, 1], [9950, nada, 1], [10000, nada, 0], [t, nada, 0]),
-      ...['giroE', 'giroD'].map((n) => gira(n, [0, 360], 750, { delay: 7700, iterations: 3, easing: 'linear' })), estrela(0), estrela(1), estrela(2),
-      cena('cabeca', [0, nada], [8300, nada], [8600, 'translate(-7px, 3px) rotate(-7deg)'], [9000, 'translate(7px, 3px) rotate(7deg)'], [9400, 'translate(-5px, 2px) rotate(-5deg)'], [9750, 'translateY(4px) rotate(3deg)'], [9850, 'rotate(-7deg)'], [9950, 'rotate(7deg)'], [10050, 'rotate(-6deg)'], [10150, 'rotate(5deg)'], [10300, nada], [t, nada]),
-      orelhas([0, 14, -5, 10, 0], 700, { delay: 9850 }), orelhas([0, 24, -6, 0], 600, { delay: 8000 }),
+      ...[['pontaE', 1], ['pontaD', -1]].map(([n, s]) => cena(n, [0, nada], ...[[3600, -12], [4100, 14], [4550, -8], [5200, 10], [5500, 60], [5680, 128], [5850, 104], [6000, 116], [7220, 116], [7500, 20], [7650, -14], [7850, 0], [t, 0]].map(([ms, a]) => [ms, `rotate(${s * a}deg)`]))),
+      mover('lua', [0, -4, 3, -2, 1, 0].map((a) => ({ transform: `rotate(${a}deg)` })), 1500, { delay: 5450, composite: 'add' }),
+      puf(2830), puf(8050),
+      cena('tonto', [0, nada, 0], [8299, nada, 0], [8300, nada, 1], [10550, nada, 1], [10600, nada, 0], [t, nada, 0]),
+      ...['giroE', 'giroD'].map((n) => gira(n, [0, 360], 750, { delay: 8300, iterations: 3, easing: 'linear' })), estrela(0), estrela(1), estrela(2),
+      cena('cabeca', [0, nada], [8900, nada], [9200, 'translate(-7px, 3px) rotate(-7deg)'], [9600, 'translate(7px, 3px) rotate(7deg)'], [10000, 'translate(-5px, 2px) rotate(-5deg)'], [10350, 'translateY(4px) rotate(3deg)'], [10450, 'rotate(-7deg)'], [10550, 'rotate(7deg)'], [10650, 'rotate(-6deg)'], [10750, 'rotate(5deg)'], [10900, nada], [t, nada]),
+      orelhas([0, 14, -5, 10, 0], 700, { delay: 10450 }), orelhas([0, 24, -6, 0], 600, { delay: 8600 }),
     ]);
   },
   pular: () => Promise.all([mover('tudo', [{ transform: 'none' }, { transform: 'scale(1.05, .92)', offset: 0.18 }, { transform: 'translateY(-46px) scale(.97, 1.04)', offset: 0.5 }, { transform: 'scale(1.06, .93)', offset: 0.8 }, { transform: 'none' }], 700), orelhas([0, -4, 26, -6, 0], 800), gira('peE', [0, 0, -14, 0], 700), gira('peD', [0, 0, 14, 0], 700)]),
