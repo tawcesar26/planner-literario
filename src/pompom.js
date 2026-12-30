@@ -142,7 +142,7 @@ const ATOS = {
     return Promise.all([
       cena('olhos', [0, nada], [200, 'translate(-8px, 2px)'], [480, 'translate(-8px, 2px)'], [640, 'translate(8px, 2px)'], [900, 'translate(8px, 2px)'], [1050, nada], [t, nada]),
       cena('sobrancelhas', [0, nada], [1300, nada], [1420, 'translateY(-11px)'], [1540, nada], [1660, 'translateY(-11px)'], [1800, nada], [9900, nada], [10050, 'translateY(-9px)'], [10500, 'translateY(-9px)'], [t, nada]),
-      cena('capa', [0, nada, 0], [899, nada, 0], [900, nada, 1], [2480, nada, 1], [2481, nada, 0], [t, nada, 0]),
+      cena('capa', [0, nada, 0], [899, nada, 0], [900, nada, 1], [2561, nada, 1], [2562, nada, 0], [t, nada, 0]),
       ...['abaE', 'abaD'].map((n) => cena(n, [0, fechada], [900, fechada], [1180, 'scale(1.05, 1)'], [1300, nada], [t, nada])),
       cena('frente', [0, nada, 1], [1850, nada, 1], [2000, 'scale(1.06, .88)', 1], [2160, fino, 1], [2270, largo, 1], [2380, fino, 1], [2480, largo, 1], [2560, fino, 1], [2561, fino, 0], [7699, fino, 0], [7700, fino, 1], [7800, largo, 1], [7910, fino, 1], [8020, largo, 1], [8160, 'scale(1.08, .88)', 1], [8300, nada, 1], [t, nada, 1]),
       cena('caido', [0, 'translateY(-90px)', 0], [2600, 'translateY(-90px)', 0], [2601, 'translateY(-90px) rotate(-6deg)', 1], [2850, nada, 1], [2950, 'translateY(-14px) rotate(2deg)', 1], [3060, nada, 1], [7700, nada, 1], [7701, nada, 0], [t, nada, 0]),
@@ -152,7 +152,7 @@ const ATOS = {
       // De cabeça para baixo, as orelhas caem para o outro lado.
       ...[['pontaE', 1], ['pontaD', -1]].map(([n, s]) => cena(n, [0, nada], ...[[3000, -12], [3500, 14], [3950, -8], [4600, 10], [4900, 60], [5080, 128], [5250, 104], [5400, 116], [6620, 116], [6900, 20], [7050, -14], [7250, 0], [t, 0]].map(([ms, a]) => [ms, `rotate(${s * a}deg)`]))),
       mover('lua', [0, -4, 3, -2, 1, 0].map((a) => ({ transform: `rotate(${a}deg)` })), 1500, { delay: 4850, composite: 'add' }),
-      puf(2330), puf(7450),
+      puf(2230), puf(7450),
       cena('tonto', [0, nada, 0], [7699, nada, 0], [7700, nada, 1], [9950, nada, 1], [10000, nada, 0], [t, nada, 0]),
       ...['giroE', 'giroD'].map((n) => gira(n, [0, 360], 750, { delay: 7700, iterations: 3, easing: 'linear' })), estrela(0), estrela(1), estrela(2),
       cena('cabeca', [0, nada], [8300, nada], [8600, 'translate(-7px, 3px) rotate(-7deg)'], [9000, 'translate(7px, 3px) rotate(7deg)'], [9400, 'translate(-5px, 2px) rotate(-5deg)'], [9750, 'translateY(4px) rotate(3deg)'], [9850, 'rotate(-7deg)'], [9950, 'rotate(7deg)'], [10050, 'rotate(-6deg)'], [10150, 'rotate(5deg)'], [10300, nada], [t, nada]),
