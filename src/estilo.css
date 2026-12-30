@@ -583,7 +583,14 @@ tbody td { border-top:1px solid var(--borda); }
 .vivo [data-b="pernaE"] { transform-origin:335px 385px; }
 .vivo [data-b="pernaD"] { transform-origin:445px 385px; }
 .vivo [data-b="rabo"] { transform-origin:390px 332px; }
-.vivo :is([data-b="costas"], [data-b="bumbum"], [data-b="bau"], [data-b^="coisa"], [data-b="osso"], [data-b="boca"], [data-b="felizes"], [data-b="sono"], [data-b="morcego"], [data-b="fumaca"], [data-b^="coracao"], .folha) { opacity:0; }
+.vivo [data-b="abaE"] { transform-origin:196px 484px; }
+.vivo [data-b="abaD"] { transform-origin:584px 484px; }
+.vivo [data-b="asaE"] { transform-origin:350px 320px; }
+.vivo [data-b="asaD"] { transform-origin:430px 320px; }
+.vivo [data-b="pontaE"] { transform-origin:312px 88px; }
+.vivo [data-b="pontaD"] { transform-origin:452px 88px; }
+.vivo [data-b="caido"] { transform-origin:390px 486px; }
+.vivo :is([data-b="capa"], [data-b="caido"], [data-b="vampiro"], [data-b="alegre"], [data-b="nuvem"], [data-b^="puf"], [data-b="tonto"], [data-b^="volta"], [data-b="costas"], [data-b="bumbum"], [data-b="bau"], [data-b^="coisa"], [data-b="osso"], [data-b="boca"], [data-b="felizes"], [data-b="sono"], [data-b="morcego"], [data-b="fumaca"], [data-b^="coracao"], .folha) { opacity:0; }
 .vivo [data-b="felizes"] { animation:none; }
 .vivo [data-b="sono"] path { fill:none; stroke:var(--suave); stroke-width:9; stroke-linecap:round; stroke-linejoin:round; }
 .vivo [data-b="fumaca"] path { fill:none; stroke:var(--suave); stroke-width:7; stroke-linecap:round; }

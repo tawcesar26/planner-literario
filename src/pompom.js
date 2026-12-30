@@ -37,20 +37,34 @@ const BUMBUM = `<path fill="#5f2157" ${T} d="M290 300Q390 226 490 300L556 404Q52
 const BAU = `${g('tampa', `<path fill="#7a4423" ${T} d="M256 350V332Q256 312 280 312H500Q524 312 524 332V350Z"/><path fill="#f0a63c" d="M296 316h20v30h-20zM464 316h20v30h-20z"/>`)}<path fill="#3a1410" ${T} d="M262 344H518V372H262Z"/>
   ${[0, 1, 2, 3].map((i) => g(`coisa${i}`, [`<path fill="${CLARO}" ${T} d="${OSSO}" transform="scale(.6)"/>`, `<circle r="25" fill="#ff7d8c" ${T}/><path fill="none" stroke="#fff" stroke-width="5" d="M-21-7Q0 7 21-7"/>`, `<path fill="#6fb6d8" ${T} d="M-14-34H14V2L36 18Q38 34 20 34H4Q-14 26-14 6Z"/><path stroke="#fff" stroke-width="7" d="M-10-22H10"/>`, `<path fill="#3f8f6b" ${T} d="M-26-32H26V32H-26Z"/><path stroke="#f0a63c" stroke-width="6" d="M-12-28V28"/>`][i])).join('')}`;
 const FRENTE_BAU = `<path fill="#9a5a2e" ${T} d="M254 358H526V486H254Z"/><path fill="none" stroke="#7a4423" stroke-width="6" d="M262 400H518M262 442H518"/><path fill="#f0a63c" d="M294 362h22v120h-22zM464 362h22v120h-22z"/>`;
+// Desenhos da cena do morcego: a capa que fecha na frente dele, a fumaça, o livro que cai e ele de asas, com a mesma cabeça em tamanho menor.
+const espelho = (dentro) => `<g transform="matrix(-1 0 0 1 780 0)">${dentro}</g>`;
+const ABA = `<path fill="#5f2157" ${T} d="M262 240Q330 214 402 226L410 484Q372 462 336 484 296 462 256 484 214 464 172 482C206 420 244 330 262 240Z"/><path fill="none" stroke="#8a3377" stroke-width="7" stroke-linecap="round" d="M296 262Q284 360 250 440M346 254Q344 360 332 446"/><ellipse cx="318" cy="234" rx="25" ry="20" fill="${CLARO}" ${T}/>`;
+const CAPA = g('abaD', espelho(ABA)) + g('abaE', ABA);
+const CAIDO = `<path fill="${CLARO}" ${T} d="M290 434H490V470H290Z"/><path fill="none" stroke="#d9a878" stroke-width="4" d="M316 447H486M316 458H486"/><path fill="#5f2a7a" ${T} d="M500 416H304Q270 416 270 451 270 486 304 486H500V466H306Q290 466 290 451 290 436 306 436H500Z"/><path fill="#f0a63c" d="M440 420h16v12h-16zM440 470h16v12h-16z"/>`;
+const ASA = `<path fill="#6d2766" ${T} d="M356 292C300 214 190 150 62 146 88 196 66 250 18 296 84 286 122 312 130 360 172 328 216 338 236 384 272 350 312 346 356 362Z"/><path fill="none" stroke="#a24a92" stroke-width="7" stroke-linecap="round" d="M336 302Q220 226 100 172M332 316Q230 290 138 338M336 332Q280 336 240 364"/>`;
+const olhinhos = (d) => `<ellipse cx="330" cy="188" rx="30" ry="31" fill="#fbd0a7"/><ellipse cx="442" cy="187" rx="27" ry="31" fill="#fbd0a7"/>${d ? `<path fill="none" ${T} d="${d}"/>` : ''}`;
+const VAMPIRO = `<g transform="scale(.48) translate(-388 -230)">${g('asaE', ASA)}${g('asaD', espelho(ASA))}<ellipse cx="360" cy="386" rx="23" ry="17" fill="${CLARO}" ${T}/><ellipse cx="416" cy="386" rx="23" ry="17" fill="${CLARO}" ${T}/><ellipse cx="388" cy="322" rx="64" ry="62" fill="${PELO}" ${T}/><ellipse cx="388" cy="332" rx="38" ry="42" fill="${CLARO}"/>
+  <path fill="#b51c48" ${T} d="M284 244Q388 304 492 244L474 300Q388 334 302 300Z"/>${p('cabeca')}${p('sobE')}${p('sobD')}${p('olhoE')}${p('olhoD')}${g('alegre', olhinhos('M307 199q23-30 46 0M421 199q21-30 42 0'))}${g('pontaE', p('orelhaE'))}${g('pontaD', p('orelhaD'))}${p('medalha')}</g>`;
+const NUVEM = `<path fill="#e4cdec" ${T} d="M-60 78C-112 92-150 52-128 12-168-18-140-78-92-70-78-124-10-134 18-96 62-126 122-94 112-46 158-32 160 30 116 44 112 88 56 108 22 80-4 106-46 102-60 78Z"/><path fill="none" stroke="#b58cc4" stroke-width="8" stroke-linecap="round" d="M-84-20Q-70-50-38-42M20-50Q56-58 66-24M-50 38Q-24 58 4 38M52 40Q78 34 80 10"/>`;
+const ESPIRAL = `<path fill="none" stroke="#2e0d12" stroke-width="6" stroke-linecap="round" d="M0 0a5 5 0 0 1 10 0a10 10 0 0 1-20 0a15 15 0 0 1 30 0a20 20 0 0 1-40 0"/>`;
 export const pompom = (atributos) => `<svg class="vivo" viewBox="0 0 622 500" ${atributos}>
   <defs><radialGradient id="luz"><stop offset="0" stop-color="#ffc56b" stop-opacity=".55"/><stop offset="1" stop-color="#ffc56b" stop-opacity="0"/></radialGradient></defs>
   ${g('lua', p('lua'))}<g transform="translate(52 188)"><path class="estrela" d="${ESTRELA}"/></g><g transform="translate(577 83)"><path class="estrela outra" d="${ESTRELA}"/></g>
   ${g('tudo', `<g class="respira">${p('pilha')}
     <g transform="translate(-50 -14)">${g('fogo', '<circle class="brilho" cx="163" cy="256" r="70" fill="url(#luz)"/><g class="chama"><path fill="#58150c" d="M163 226c3 14 22 26 22 42 0 12-10 18-22 18s-22-6-22-18c0-9 6-13 9-19l4 5c4-8 8-16 9-28z"/><path fill="#f79824" d="M163 238c3 11 16 20 16 31 0 9-7 13-16 13s-16-4-16-13c0-6 3-9 5-13l4 5c4-7 6-14 7-23z"/><path fill="#fedba5" d="M163 254c2 7 9 11 9 18 0 6-4 9-9 9s-9-3-9-9c0-7 7-11 9-18z"/><path fill="#3a1410" d="M160 272q3-4 6 0v14h-6z"/></g>')}${g('fumaca', '<path d="M163 250q-14-14 0-28t0-28"/>')}</g>
-    ${g('bau', BAU + FRENTE_BAU)}${g('costas', COSTAS)}${g('bumbum', BUMBUM)}
+    ${g('bau', BAU + FRENTE_BAU)}${g('caido', CAIDO)}${g('costas', COSTAS)}${g('bumbum', BUMBUM)}
     ${g('frente', `${p('corpo')}${g('cabeca', `${p('cabeca')}${g('boca', '<path fill="#4a0f1c" stroke="#2e0d12" stroke-width="5" stroke-linejoin="round" d="M371 236Q393 243 415 236 413 266 393 267 373 266 371 236Z"/><path fill="#f7787f" d="M379 257Q393 246 407 257 402 265 393 265 384 265 379 257Z"/>')}
       ${g('sobrancelhas', p('sobE') + p('sobD'))}${g('olhos', p('olhoE') + p('olhoD'))}
       <g class="palpebras" data-b="palpebras"><ellipse cx="330" cy="188" rx="30" ry="31"/><ellipse cx="442" cy="187" rx="27" ry="31"/><path d="M306 192q24 18 48 0M420 192q22 18 44 0"/></g>
       <g class="palpebras" data-b="felizes"><ellipse cx="330" cy="188" rx="30" ry="31"/><ellipse cx="442" cy="187" rx="27" ry="31"/><path d="M307 199q23-30 46 0M421 199q21-30 42 0"/></g>
+      ${g('tonto', `${olhinhos()}<g transform="translate(330 188)">${g('giroE', ESPIRAL)}</g><g transform="translate(442 187)">${g('giroD', ESPIRAL)}</g>`)}
       ${g('orelhaE', p('orelhaE'))}${g('orelhaD', p('orelhaD'))}<g transform="translate(393 250)">${g('osso', `<path fill="${CLARO}" ${T} d="${OSSO}"/>`)}</g>`)}
-    ${p('medalha')}${g('peE', p('peE'))}${g('livro', `${p('livro')}<g transform="translate(-50 -14)"><path class="folha" data-b="folha" d="M443 364Q490 343 538 330L530 318Q486 322 443 347Z"><animate attributeName="d" begin="indefinite" dur="1.5s" repeatCount="2" values="M443 364Q490 343 538 330L530 318Q486 322 443 347Z;M443 364Q484 346 525 337L521 284Q482 290 443 322Z;M443 364Q465 353 487 351L485 286Q464 294 443 314Z;M443 364Q445 359 447 363L447 288Q445 300 443 312Z;M443 364Q421 353 399 351L401 286Q422 294 443 314Z;M443 364Q402 346 361 337L365 284Q404 290 443 322Z;M443 364Q395 343 348 330L356 318Q399 322 443 347Z"/><animate attributeName="opacity" begin="indefinite" dur="3s" values="1;1"/></path></g>`)}${g('peD', p('peD'))}`)}</g>`)}
+    ${p('medalha')}${g('peE', p('peE'))}${g('livro', `${p('livro')}<g transform="translate(-50 -14)"><path class="folha" data-b="folha" d="M443 364Q490 343 538 330L530 318Q486 322 443 347Z"><animate attributeName="d" begin="indefinite" dur="1.5s" repeatCount="2" values="M443 364Q490 343 538 330L530 318Q486 322 443 347Z;M443 364Q484 346 525 337L521 284Q482 290 443 322Z;M443 364Q465 353 487 351L485 286Q464 294 443 314Z;M443 364Q445 359 447 363L447 288Q445 300 443 312Z;M443 364Q421 353 399 351L401 286Q422 294 443 314Z;M443 364Q402 346 361 337L365 284Q404 290 443 322Z;M443 364Q395 343 348 330L356 318Q399 322 443 347Z"/><animate attributeName="opacity" begin="indefinite" dur="3s" values="1;1"/></path></g>`)}${g('peD', p('peD'))}${g('capa', CAPA)}`)}</g>`)}
   ${g('sono', '<path d="M470 40h26l-26 30h26M515-6h34l-34 40h34"/>')}
   ${[[250, 60], [400, 8], [540, 70]].map(([x, y], i) => `<g transform="translate(${x} ${y})">${g(`coracao${i}`, `<path class="coracaozinho" d="${CORACAO}"/>`)}</g>`).join('')}
+  ${g('vampiro', VAMPIRO)}${g('nuvem', NUVEM)}
+  ${[0, 1, 2, 3, 4, 5].map((i) => g(`puf${i}`, `<circle r="26" fill="#e4cdec" ${T}/>`)).join('')}${[0, 1, 2].map((i) => g(`volta${i}`, `<path fill="#fdaf4d" stroke="#2e0d12" stroke-width="5" stroke-linejoin="round" d="${ESTRELA}"/>`)).join('')}
   ${g('morcego', '<g data-b="asas"><path fill="#9a5bb0" stroke="#e9c8f2" stroke-width="4" stroke-linejoin="round" d="M0 8C-14-10-40-26-66-18-54-8-54 4-56 16-44 8-34 12-28 22-20 14-10 16 0 26 10 16 20 14 28 22 34 12 44 8 56 16 54 4 54-8 66-18 40-26 14-10 0 8Z"/></g><path fill="#9a5bb0" stroke="#e9c8f2" stroke-width="4" stroke-linejoin="round" d="M-13-4-12-24-4-14H4L12-24 13-4Q14 24 0 28-14 24-13-4Z"/><circle cx="-5" cy="0" r="3.5" fill="#2e0d12"/><circle cx="5" cy="0" r="3.5" fill="#2e0d12"/>')}
 </svg>`;
 
@@ -66,6 +80,14 @@ const orelhas = (a, tempo, mais) => Promise.all([gira('orelhaE', a, tempo, mais)
 const folhear = () => parte('folha')?.querySelectorAll('animate').forEach((a) => a.beginElement());
 const coracoes = (espera = 0) => Promise.all([0, 1, 2].map((i) => mover(`coracao${i}`, [{ opacity: 0, transform: 'translateY(40px) scale(.3)' }, { opacity: 1, transform: 'translateY(0) scale(1)', offset: 0.35 }, { opacity: 0, transform: 'translateY(-60px) scale(.8)' }], 1500, { delay: espera + i * 220 })));
 const falar = (tempo) => mover('boca', [{ opacity: 1, transform: 'scaleY(.15)' }, { opacity: 1, transform: 'scaleY(1)' }], 130, { direction: 'alternate', iterations: 2 * Math.round(tempo / 260) });
+
+// Cenas longas: cada parte segue uma lista de marcos, com o instante (em ms), a posição e, se ela aparece ou some, a opacidade.
+const roteiro = (t) => (n, ...marcos) => mover(n, marcos.map(([ms, transform, opacity]) => ({ offset: ms / t, easing: 'ease-in-out', transform, ...(opacity !== undefined && { opacity }) })), t, { easing: 'linear' });
+// A nuvem cobre a troca de um desenho pelo outro, e as bolinhas de fumaça se espalham.
+const puf = (delay) => Promise.all([
+  mover('nuvem', [[0, 0.2, 0], [0.12, 0.9, 1], [0.3, 1.25, 1], [0.6, 1.4, 1], [1, 1.7, 0]].map(([offset, k, opacity]) => ({ offset, opacity, transform: `translate(390px, 310px) rotate(${k * 14}deg) scale(${k})` })), 950, { delay }),
+  ...[0, 1, 2, 3, 4, 5].map((i) => { const a = (i * 60 - 60) * Math.PI / 180, em = (d, k) => `translate(${390 + Math.cos(a) * d}px, ${300 + Math.sin(a) * d * 0.8}px) scale(${k})`; return mover(`puf${i}`, [{ opacity: 0, transform: em(60, 0.4) }, { opacity: 1, transform: em(150, 1.1), offset: 0.3 }, { opacity: 0, transform: em(250, 0.3) }], 900, { delay: delay + 120, easing: 'ease-out' }); }),
+]);
 
 const ATOS = {
   // Inclina a cabeça, curioso; as orelhas chegam depois.
@@ -90,7 +112,7 @@ const ATOS = {
   vela: () => { const t = 3000; return Promise.all([mover('fogo', [{ opacity: 1 }, { opacity: 0, offset: 0.06 }, { opacity: 0, offset: 0.72 }, { opacity: 1, offset: 0.78 }, { opacity: 1 }], t, { easing: 'linear' }), mover('fumaca', [{ opacity: 0, transform: 'translateY(20px)' }, { opacity: 0.9, transform: 'none', offset: 0.15 }, { opacity: 0, transform: 'translateY(-34px)', offset: 0.6 }, { opacity: 0 }], t), anda('olhos', [[0, 0], [-9, 5, 0.15], [-9, 5, 0.82], [0, 0]], t), gira('cabeca', [0, -5, -5, -5, 0], t), anda('sobrancelhas', [[0, 0], [0, -10, 0.12], [0, -4, 0.7], [0, 0]], t)]); },
   // Levanta, vira de costas, some dentro do baú que estava atrás dele e volta com um osso.
   procurar: () => {
-    const t = 11000, cena = (n, ...marcos) => mover(n, marcos.map(([ms, transform, opacity]) => ({ offset: ms / t, easing: 'ease-in-out', transform, ...(opacity !== undefined && { opacity }) })), t, { easing: 'linear' });
+    const t = 11000, cena = roteiro(t);
     const nada = 'none', fino = 'translateY(-64px) scale(.05, 1)', alto = 'translateY(-74px)', dobra = 'translateY(0) scale(1.06, .62)';
     const joga = (i, lado, inicio) => mover(`coisa${i}`, [0, 0.2, 0.4, 0.6, 0.8, 1].map((k) => ({ opacity: k === 1 ? 0 : 1, transform: `translate(${390 + lado * 235 * k}px, ${340 - 1180 * k * (0.86 - k)}px) rotate(${lado * 420 * k}deg)` })), 1300, { delay: inicio, easing: 'linear' });
     return Promise.all([
@@ -109,10 +131,38 @@ const ATOS = {
       gira('rabo', [-24, 24], 280, { delay: 2800, iterations: 18, direction: 'alternate' }), coracoes(8900), orelhas([0, 12, 0, 12, 0], 1200, { delay: 8900 }), anda('cabeca', [[0, 0], [0, -7], [0, 3], [0, -7], [0, 0]], 1200, { delay: 8900 }),
     ]);
   },
+  // Fecha a capa, vira um morcego, dá uma volta, se pendura na lua e volta tonto de tanto rodar.
+  virar: () => {
+    const t = 10800, cena = roteiro(t), nada = 'none', fino = 'translateY(-34px) scale(.06, 1.04)', largo = 'translateY(-34px) scale(1, 1.04)', fechada = 'scale(.02, 1)';
+    const em = (x, y, graus = 0, k = 1) => `translate(${x}px, ${y}px) rotate(${graus}deg) scale(${k})`;
+    const bate = (l, s, ...m) => cena(`asa${l}`, ...m.map(([ms, graus, k = 1]) => [ms, `rotate(${s * graus}deg) scaleX(${k})`]));
+    const voo = (de, ate) => Array.from({ length: Math.floor((ate - de) / 130) }, (_, i) => [de + i * 130, i % 2 ? -24 : 26]);
+    const asas = (l, s, aceno) => bate(l, s, [0, 0], ...voo(2700, 4800), [4850, 0], [5100, 0, 0.42], ...aceno, [6600, 0, 0.42], ...voo(6700, 7600), [t, 0]);
+    const estrela = (i) => mover(`volta${i}`, Array.from({ length: 13 }, (_, k) => { const a = (i / 3 + k / 12) * 2 * Math.PI; return { opacity: 1, transform: `translate(${390 + Math.cos(a) * 150}px, ${46 + Math.sin(a) * 26}px) scale(${0.85 + Math.sin(a) * 0.25})` }; }), 850, { delay: 8250, iterations: 2, easing: 'linear' });
+    return Promise.all([
+      cena('olhos', [0, nada], [200, 'translate(-8px, 2px)'], [480, 'translate(-8px, 2px)'], [640, 'translate(8px, 2px)'], [900, 'translate(8px, 2px)'], [1050, nada], [t, nada]),
+      cena('sobrancelhas', [0, nada], [1300, nada], [1420, 'translateY(-11px)'], [1540, nada], [1660, 'translateY(-11px)'], [1800, nada], [9900, nada], [10050, 'translateY(-9px)'], [10500, 'translateY(-9px)'], [t, nada]),
+      cena('capa', [0, nada, 0], [899, nada, 0], [900, nada, 1], [2480, nada, 1], [2481, nada, 0], [t, nada, 0]),
+      ...['abaE', 'abaD'].map((n) => cena(n, [0, fechada], [900, fechada], [1180, 'scale(1.05, 1)'], [1300, nada], [t, nada])),
+      cena('frente', [0, nada, 1], [1850, nada, 1], [2000, 'scale(1.06, .88)', 1], [2160, fino, 1], [2270, largo, 1], [2380, fino, 1], [2480, largo, 1], [2560, fino, 1], [2561, fino, 0], [7699, fino, 0], [7700, fino, 1], [7800, largo, 1], [7910, fino, 1], [8020, largo, 1], [8160, 'scale(1.08, .88)', 1], [8300, nada, 1], [t, nada, 1]),
+      cena('caido', [0, 'translateY(-90px)', 0], [2600, 'translateY(-90px)', 0], [2601, 'translateY(-90px) rotate(-6deg)', 1], [2850, nada, 1], [2950, 'translateY(-14px) rotate(2deg)', 1], [3060, nada, 1], [7700, nada, 1], [7701, nada, 0], [t, nada, 0]),
+      cena('vampiro', [0, em(390, 310, 0, 0.3), 0], [2560, em(390, 310, 0, 0.3), 0], [2561, em(390, 310, 0, 0.3), 1], [3000, em(400, 190, 0, 1.05), 1], [3500, em(480, 110, 14), 1], [3950, em(420, 70, -10), 1], [4350, em(320, 150, -16), 1], [4600, em(272, 175, -30), 1], [4900, em(258, 112, -180), 1], [5150, em(258, 112, -172), 1], [5500, em(258, 112, -186), 1], [5900, em(258, 112, -175), 1], [6300, em(258, 112, -184), 1], [6620, em(258, 112, -180), 1], [6900, em(290, 215, -350), 1], [7200, em(370, 190, -360, 1.05), 1], [7650, em(390, 310, -360, 0.35), 1], [7651, em(390, 310, -360, 0.35), 0], [t, em(390, 310), 0]),
+      asas('E', 1, []), asas('D', -1, [[5350, 0, 0.42], [5500, 10], [5650, -18], [5800, 14], [5950, -18], [6100, 14], [6300, 0, 0.42]]),
+      cena('alegre', [0, nada, 0], [5200, nada, 0], [5260, nada, 1], [6500, nada, 1], [6560, nada, 0], [t, nada, 0]),
+      // De cabeça para baixo, as orelhas caem para o outro lado.
+      ...[['pontaE', 1], ['pontaD', -1]].map(([n, s]) => cena(n, [0, nada], ...[[3000, -12], [3500, 14], [3950, -8], [4600, 10], [4900, 60], [5080, 128], [5250, 104], [5400, 116], [6620, 116], [6900, 20], [7050, -14], [7250, 0], [t, 0]].map(([ms, a]) => [ms, `rotate(${s * a}deg)`]))),
+      mover('lua', [0, -4, 3, -2, 1, 0].map((a) => ({ transform: `rotate(${a}deg)` })), 1500, { delay: 4850, composite: 'add' }),
+      puf(2330), puf(7450),
+      cena('tonto', [0, nada, 0], [7699, nada, 0], [7700, nada, 1], [9950, nada, 1], [10000, nada, 0], [t, nada, 0]),
+      ...['giroE', 'giroD'].map((n) => gira(n, [0, 360], 750, { delay: 7700, iterations: 3, easing: 'linear' })), estrela(0), estrela(1), estrela(2),
+      cena('cabeca', [0, nada], [8300, nada], [8600, 'translate(-7px, 3px) rotate(-7deg)'], [9000, 'translate(7px, 3px) rotate(7deg)'], [9400, 'translate(-5px, 2px) rotate(-5deg)'], [9750, 'translateY(4px) rotate(3deg)'], [9850, 'rotate(-7deg)'], [9950, 'rotate(7deg)'], [10050, 'rotate(-6deg)'], [10150, 'rotate(5deg)'], [10300, nada], [t, nada]),
+      orelhas([0, 14, -5, 10, 0], 700, { delay: 9850 }), orelhas([0, 24, -6, 0], 600, { delay: 8000 }),
+    ]);
+  },
   pular: () => Promise.all([mover('tudo', [{ transform: 'none' }, { transform: 'scale(1.05, .92)', offset: 0.18 }, { transform: 'translateY(-46px) scale(.97, 1.04)', offset: 0.5 }, { transform: 'scale(1.06, .93)', offset: 0.8 }, { transform: 'none' }], 700), orelhas([0, -4, 26, -6, 0], 800), gira('peE', [0, 0, -14, 0], 700), gira('peD', [0, 0, 14, 0], 700)]),
 };
 const NOMES = Object.keys(ATOS).filter((n) => n !== 'pular');
-// Combinam com qualquer fala. Os outros contam uma história (o baú, a vela, o morcego) e só aparecem com a fala deles.
+// Combinam com qualquer fala. Os outros contam uma história (o baú, a vela, virar morcego) e só aparecem com a fala deles.
 const DISCRETOS = ['curioso', 'orelhas', 'olhar', 'ler', 'pes'];
 // O gesto das falas sobre as leituras; as outras já dizem qual é o delas.
 const COMBINA = [[/penso em|orgulho|é sua|alcançou|petisco/, 'rir'], [/esperando|espera/, 'cochilar'], [/Falta/, 'ler'], [/charme/, 'olhar'], [/\?/, 'curioso']];
@@ -134,7 +184,7 @@ export async function dizer(fala, toque) {
 }
 // Parado, ele faz uma coisa diferente a cada poucos segundos, sem repetir até passar por todas.
 export const emAto = () => ocupado && raiz?.isConnected;
-/** A cena da fala que está no balão ainda não acabou. A do baú leva 11 segundos; as outras, de 2 a 5. */
+/** A cena da fala que está no balão ainda não acabou. A do baú e a do morcego levam 11 segundos; as outras, de 2 a 5. */
 export const encenando = () => emAto() && daFala;
 const aVista = () => { const v = vivo(), r = v?.getBoundingClientRect(); return !!v && !document.hidden && !v.closest('[inert]') && r.bottom >= 0 && r.top <= innerHeight; };
 /** A fala apareceu sem a cena dela: ao abrir a página ou quando a tela foi redesenhada com outra. */

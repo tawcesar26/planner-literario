@@ -36,7 +36,7 @@ setInterval(() => {
   if (!ehPompom()) return;
   const fala = tela.querySelector('.companhia p')?.textContent;
   if (fala && faltaEncenar(fala)) { proxima = Date.now() + INTERVALO; return dizer(fala); }
-  // O tempo da próxima fala conta do fim da cena, para a do baú não ser atropelada.
+  // O tempo da próxima fala conta do fim da cena, para as mais longas não serem atropeladas.
   if (encenando()) proxima = Math.max(proxima, Date.now() + DESCANSO);
   const hora = Date.now() > proxima && !estado.config.fala && !ui.editarHome && !document.hidden && !calmo.matches && !document.querySelector('dialog[open]') && !tela.querySelector('.companhia:is(:hover, :focus-within)');
   // Com uma fala fixa, escolhida pela pessoa, ele pode fazer de tudo.
