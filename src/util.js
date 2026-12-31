@@ -40,8 +40,23 @@ export const dias = (l) => Math.round((Date.parse(l.termino) - Date.parse(l.inic
 export const hora = () => new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
 export const hojeISO = () => { const h = new Date(); return `${h.getFullYear()}-${String(h.getMonth() + 1).padStart(2, '0')}-${String(h.getDate()).padStart(2, '0')}`; };
 export const semAcento = (t) => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+// As perguntas do app, no lugar das janelas do navegador, que têm a cara do aparelho e mostram o endereço do site.
+const certeza = $('#certeza');
+// O gesto de voltar é um não.
+addEventListener('popstate', () => certeza.close());
+function perguntar(titulo, corpo, botoes) {
+  if (certeza.open) return Promise.resolve(false);
+  certeza.innerHTML = `<form method="dialog"><div class="janela-topo"><h2 id="certeza-titulo">${esc(titulo)}</h2><button class="fechar" value="" aria-label="Fechar">×</button></div>${corpo}<div class="janela-pe">${botoes}</div></form>`;
+  certeza.returnValue = ''; certeza.showModal();
+  return new Promise((ok) => { certeza.addEventListener('close', () => ok(certeza.returnValue === 'sim'), { once: true }); });
+}
+/** Pergunta antes de algo que não tem volta. A resposta só é `true` se a pessoa tocar no botão da ação. */
+export const confirmar = (titulo, texto, botao, desistir = 'Cancelar') => perguntar(titulo, `<p class="suave" id="certeza-texto">${esc(texto)}</p>`, `<button class="botao claro" value="" autofocus>${esc(desistir)}</button><button class="botao" value="sim">${esc(botao)}</button>`);
 export async function copiar(t, aviso) {
-  try { await navigator.clipboard.writeText(t); avisar(aviso); } catch { prompt('Copie o link:', t); }
+  try { await navigator.clipboard.writeText(t); avisar(aviso); } catch {
+    perguntar('Copie o link', `<p class="suave" id="certeza-texto">Não consegui copiar sozinho. Selecione e copie o endereço abaixo.</p><input readonly value="${esc(t)}" aria-label="Endereço">`, '<button class="botao" value="" autofocus>Fechar</button>');
+    $('#certeza input').select();
+  }
 }
 let relogioAviso;
 // Só onde há mouse ou teclado: no toque, o foco posto pelo código faz o iPhone abrir de novo a lista, a cor ou o teclado.

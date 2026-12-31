@@ -6,7 +6,7 @@ import { perfilNoTopo } from '../blocos.js';
 import { metaMaior, numeros } from '../calculos.js';
 import { desenhar, redesenhar } from '../navegacao.js';
 import { desfazerAjuste } from '../pagina.js';
-import { $, avisar, opcionais } from '../util.js';
+import { $, avisar, confirmar, opcionais } from '../util.js';
 import { capaEnviada, guardarCapa, idDaCapa, refDaCapa } from './capas.js';
 import { anosSemMeta, anosValidos, citacoes as citacoesValidas, homeValida, imagensDoPerfil, listasValidas, mesesProprios, mesesValidos, nomeDoCacto, opcoes, perfilValido } from './conferencia.js';
 import { NOME_DO_CACTO, estado, ui } from './estado.js';
@@ -250,7 +250,7 @@ export const Banco = (() => {
 
   /* ---------- saída ---------- */
   async function sair() {
-    if (conta && !confirm(falta() ? 'Há mudanças que ainda não foram salvas no banco e serão perdidas. Sair mesmo assim?' : 'Sair neste aparelho? Seus dados continuam guardados.')) return;
+    if (conta && !await (falta() ? confirmar('Sair sem salvar?', 'Há mudanças que ainda não foram salvas no banco e serão perdidas.', 'Sair mesmo assim') : confirmar('Sair neste aparelho?', 'Seus dados continuam guardados.', 'Sair'))) return;
     saindo = true; pararDeOuvir();
     await signOut(auth);
     // replaceState não redesenha a tela, o que gravaria de novo as cores de quem saiu.

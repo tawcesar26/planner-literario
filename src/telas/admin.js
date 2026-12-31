@@ -3,7 +3,7 @@ import { Banco } from '../dados/banco.js';
 import { Pessoas, REVISAR } from '../dados/pessoas.js';
 import { desenhar } from '../navegacao.js';
 import { barras, cabeca, ICONES, indicador, vazio } from '../pecas.js';
-import { avisar, copiar, decimal, esc, livros, plural } from '../util.js';
+import { avisar, confirmar, copiar, decimal, esc, livros, plural } from '../util.js';
 
 export const Admin = (() => {
   const SECOES = { visao: 'Visão geral', pessoas: 'Pessoas', dados: 'Dados' };
@@ -102,7 +102,7 @@ export const Admin = (() => {
   });
 
   const mandar = (f, aviso) => gravar(f).then(() => avisar(aviso), (e) => avisar(motivo(e)));
-  function acao({ faz, id }) {
+  async function acao({ faz, id }) {
     const u = achar(id);
     if (faz === 'secao') { v.secao = id; v.aberto = null; desenhar(); scrollTo(0, 0); }
     else if (faz === 'pessoa') { v.secao = 'pessoas'; v.aberto = id; desenhar(); scrollTo(0, 0); }
@@ -113,8 +113,8 @@ export const Admin = (() => {
     else if (faz === 'nome') abrirJanela('Mudar nome', formulario(campoNome(u.nome), 'Salvar', id));
     else if (faz === 'suspender') {
       const suspender = u.situacao !== 'suspenso';
-      if (!suspender || confirm(`Suspender ${u.nome}? A pessoa perde o acesso agora, até você reativar.`)) mandar(() => Pessoas.mudar(id, { situacao: suspender ? 'suspenso' : 'ativo' }), suspender ? `${u.nome} está sem acesso.` : `${u.nome} pode entrar de novo.`);
-    } else if (faz === 'excluir' && confirm(`Excluir ${u.nome}? A pessoa perde o acesso agora.`)) mandar(() => Pessoas.excluir(id), `${u.nome} não tem mais acesso.`);
+      if (!suspender || await confirmar(`Suspender ${u.nome}?`, 'A pessoa perde o acesso agora, até você reativar.', 'Suspender')) mandar(() => Pessoas.mudar(id, { situacao: suspender ? 'suspenso' : 'ativo' }), suspender ? `${u.nome} está sem acesso.` : `${u.nome} pode entrar de novo.`);
+    } else if (faz === 'excluir' && await confirmar(`Excluir ${u.nome}?`, 'A pessoa perde o acesso agora.', 'Excluir')) mandar(() => Pessoas.excluir(id), `${u.nome} não tem mais acesso.`);
   }
   return { tela, acao };
 })();

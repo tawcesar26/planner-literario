@@ -857,6 +857,10 @@ img.capa { background:var(--faixa); }
 .erro:empty { min-height:0; }
 .janela-pe { display:flex; justify-content:flex-end; gap:10px; margin-top:8px; }
 /* Salvar fica sempre à vista, mesmo com o formulário maior que a tela. */
+#certeza .janela-topo { margin-bottom:6px; }
+#certeza .suave { margin:0; }
+#certeza input { margin-top:14px; }
+#certeza .janela-pe { margin-top:22px; }
 .janela-pe.fixo { position:sticky; z-index:2; bottom:-28px; flex-wrap:wrap; margin:16px -28px -28px; padding:12px 28px 20px; background:var(--papel); border-top:1px solid var(--borda); }
 .janela-pe .erro { flex:1 0 100%; min-height:0; margin:0; }
 .janela-pe .erro:empty { margin-bottom:-10px; }

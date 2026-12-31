@@ -6,7 +6,7 @@ import { Banco } from './dados/banco.js';
 import { desenhar, rota } from './navegacao.js';
 import { capa, notaTexto, parteLida } from './pecas.js';
 import { andar, mudarLeitura } from './telas/livro.js';
-import { $, anoDe, avisar, dataComAno, esc, focar, form, guardarLeitura, hojeISO, interrompida, janela, livros, mesDe, retomar } from './util.js';
+import { $, anoDe, avisar, confirmar, dataComAno, esc, focar, form, guardarLeitura, hojeISO, interrompida, janela, livros, mesDe, retomar } from './util.js';
 
 // Reduz a imagem até caber em um documento do banco (ver firestore.rules). A capa vira JPEG; o mascote mantém a transparência.
 export async function reduzir(origem, lado, transparente) {
@@ -117,9 +117,10 @@ $('#form-escolher').addEventListener('submit', (e) => {
 // O que está preenchido agora, sem contar a busca: se mudou desde a abertura, fechar pede confirmação.
 let aoAbrir = '';
 const preenchido = () => JSON.stringify([[...new FormData(form)].filter(([k]) => !['achar', 'arquivo'].includes(k)), ui.capa]);
-const podeFechar = () => preenchido() === aoAbrir || confirm('Fechar sem salvar? O que você preencheu será perdido.');
-export const fechar = () => { if (janela.open && podeFechar()) janela.close(); };
-janela.addEventListener('cancel', (e) => { if (e.target === janela && !podeFechar()) e.preventDefault(); });
+const mudou = () => preenchido() !== aoAbrir;
+const descartar = async () => { if (await confirmar('Fechar sem salvar?', 'O que você preencheu será perdido.', 'Descartar', 'Continuar editando')) janela.close(); };
+export const fechar = () => { if (janela.open) { if (mudou()) descartar(); else janela.close(); } };
+janela.addEventListener('cancel', (e) => { if (e.target === janela && mudou()) { e.preventDefault(); descartar(); } });
 export function abrir(id, situacao, para) {
   const l = estado.livros.find((x) => x.id === id);
   ui.editando = l ? id : null; ui.capa = l?.capa || '';

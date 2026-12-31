@@ -2,7 +2,7 @@
 import { logo } from './aparencia.js';
 import { Banco } from './dados/banco.js';
 import { cabeca, ICONES } from './pecas.js';
-import { $, avisar, copiar, dataCurta, esc, hojeISO } from './util.js';
+import { $, avisar, confirmar, copiar, dataCurta, esc, hojeISO } from './util.js';
 
 export const Conta = (() => {
   const ERROS = {
@@ -74,7 +74,7 @@ export const Conta = (() => {
     else if (faz === 'exportar') exportar();
     else if (faz === 'ativarPlanner') Banco.ativarPlanner().catch((e) => { console.error(e); avisar('Não consegui ativar. Tente de novo.'); });
     else if (faz === 'restaurar') { Banco.restaurarLivro(id); avisar('Livro de volta à estante.'); }
-    else if (faz === 'apagar') { if (confirm('Apagar este livro de vez? Não dá para desfazer.')) Banco.apagarLivro(id); }
+    else if (faz === 'apagar') confirmar('Apagar este livro de vez?', 'Não dá para desfazer.', 'Apagar').then((sim) => { if (sim) Banco.apagarLivro(id); });
   }
   return { entrada, secao, menu, acao };
 })();
