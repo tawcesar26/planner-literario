@@ -1,7 +1,7 @@
 // Entrada, tela Conta e o menu da conta no topo.
 import { logo } from './aparencia.js';
 import { Banco } from './dados/banco.js';
-import { cabeca } from './pecas.js';
+import { cabeca, ICONES } from './pecas.js';
 import { $, avisar, copiar, dataCurta, esc, hojeISO } from './util.js';
 
 export const Conta = (() => {
@@ -38,11 +38,13 @@ export const Conta = (() => {
 
   // Só redesenha quando muda, para uma novidade de outro aparelho não fechar o menu aberto.
   let menuAtual = '';
+  const ir = (tela, nome, soCelular) => `<a ${soCelular ? 'class="so-celular" ' : ''}href="#/${tela}">${ICONES[tela]}${nome}</a>`;
   function menu() {
     const c = Banco.conta(), m = $('#menu-conta');
     m.hidden = !c;
-    const html = c ? `<summary><i class="avatar" aria-hidden="true">${esc(c.nome[0].toUpperCase())}</i><span>Mais</span></summary>
-      <div><p><strong>${esc(c.nome)}</strong><small>${esc(c.email)}</small></p>${c.temPlanner ? '<a class="so-celular" href="#/listas">Listas</a><a class="so-celular" href="#/conquistas">Conquistas</a><a href="#/metas">Metas</a><a href="#/personalizar">Personalizar</a><a href="#/conta">Conta</a>' : ''}${c.temPlanner && c.papel === 'admin' ? '<a href="#/admin">Administração</a>' : ''}
+    const avatar = c && `<i class="avatar" aria-hidden="true">${esc(c.nome[0].toUpperCase())}</i>`;
+    const html = c ? `<summary>${avatar}<span>Mais</span></summary>
+      <div><span class="puxador"></span><p>${avatar}<strong>${esc(c.nome)}</strong><small>${esc(c.email)}</small></p>${c.temPlanner ? ir('listas', 'Listas', true) + ir('conquistas', 'Conquistas', true) + ir('metas', 'Metas') + ir('personalizar', 'Personalizar') + ir('conta', 'Conta') : ''}${c.temPlanner && c.papel === 'admin' ? ir('admin', 'Administração') : ''}
         <button type="button" data-acao="conta" data-faz="sair">Sair</button></div>` : '';
     if (html !== menuAtual) m.innerHTML = menuAtual = html;
   }

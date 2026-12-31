@@ -365,10 +365,24 @@ let falhas = 0;
         await ir(p, '#/estante'); await ac(p, 'aba', 'lidos'); await ve(p, 'Livro m7').catch(() => ac(p, 'passo', '-1')); await ve(p, 'Livro m7'); assert.equal(new Set(await topos('.grupo')).size, 1); assert.equal((await topos('.grupo')).length, 3);
         await por(`usuarios/${u}/livros/q1`, { ...base, titulo: 'Livro q1', inicio: '', termino: '', quando: String(A + 2) }); await ac(p, 'aba', 'quero'); await ve(p, `Para ${A + 2}`); assert.equal(new Set(await topos('.grupo')).size, 2);
       });
-      await teste('celular: com o balão Mais aberto, tocar fora só fecha', async () => {
+      await teste('celular: com o painel Mais aberto, tocar fora só fecha', async () => {
         const mais = p.locator('#menu-conta'), fechado = () => p.waitForSelector('#menu-conta:not([open])'); await ir(p, '#/estante'); await ac(p, 'aba', 'lidos'); await ve(p, 'Livro m7');
         await mais.locator('summary').click(); assert(await mais.locator('a').first().isVisible()); const c = await caixa('#estante-livros .livro >> nth=0'); await p.mouse.click(c.x + 20, c.y + 20); await fechado(); assert.equal(await p.evaluate(() => location.hash), '#/estante');
-        await mais.locator('summary').click(); await p.mouse.click(350, 780); await fechado(); await mais.locator('summary').click(); await mais.locator('a[href="#/personalizar"]').click(); await ve(p, 'Personalizar'); await fechado(); await mais.locator('summary').click(); await p.goBack(); await fechado();
+        await mais.locator('summary').click(); await p.click('#menu-conta .puxador'); await fechado(); await mais.locator('summary').click(); await mais.locator('a[href="#/personalizar"]').click(); await ve(p, 'Personalizar'); await fechado(); await mais.locator('summary').click(); await p.goBack(); await fechado();
+      });
+      await teste('celular: o Voltar só fecha o painel Mais, e a tela escolhida nele não deixa passo sobrando', async () => {
+        const mais = p.locator('#menu-conta summary'), onde = () => p.evaluate(() => [location.hash, document.querySelector('#menu-conta').open, !!history.state?.mais]), fica = (h) => p.waitForFunction((h) => location.hash === h && !document.querySelector('#menu-conta').open && !history.state?.mais, h);
+        await ir(p, '#/painel'); await p.click('.menu a[href="#/estante"]'); await mais.click(); await p.waitForFunction(() => history.state?.mais); await p.goBack(); await fica('#/estante');
+        await mais.click(); await p.waitForFunction(() => history.state?.mais); await p.click('#menu-conta a[href="#/metas"]'); await fica('#/metas'); await p.goBack(); await fica('#/estante');
+        await mais.click(); await p.waitForFunction(() => history.state?.mais); await p.keyboard.press('Escape'); await fica('#/estante'); await p.goBack(); await fica('#/painel'); assert.deepEqual(await onde(), ['#/painel', false, false]);
+      });
+      await teste('celular: a aba aberta sobe a tela, e a Estante volta ao mesmo ano e ponto', async () => {
+        const y = () => p.evaluate(() => scrollY), aba = (h) => p.click(`.menu a[href="#/${h}"]`), ano = () => p.textContent('.periodo h1');
+        await p.setViewportSize({ width: 390, height: 420 }); await ir(p, '#/estante'); await ac(p, 'aba', 'lidos'); while (!(await ano()).includes(String(A))) await ac(p, 'passo', '-1'); await ve(p, 'Livro m7'); await p.evaluate(() => scrollTo(0, 100)); assert.equal(await y(), 100); await aba('estante'); await p.waitForFunction(() => scrollY === 0);
+        await p.evaluate(() => scrollTo(0, 100)); await aba('painel'); await p.waitForFunction(() => scrollY === 0); await aba('estante'); await p.waitForFunction(() => scrollY === 100);
+        assert((await ano()).includes(String(A)), 'a Estante voltou ao ano atual');
+        const alturas = await p.evaluate(() => [...document.querySelectorAll('.menu a:not(.so-computador) span, #menu-conta summary span')].map((e) => Math.round(e.getBoundingClientRect().bottom))); assert.equal(new Set(alturas).size, 1, `nomes do menu desalinhados: ${alturas}`);
+        await p.setViewportSize({ width: 390, height: 800 });
       });
       await teste('celular: botões do livro em uma linha, e o lápis continua se chamando Editar', async () => {
         await p.setViewportSize({ width: 360, height: 800 }); await ir(p, '#/livro/m3'); await ve(p, 'Ler de novo'); assert.equal(new Set(await topos('.sobre-o-livro .linha > .botao')).size, 1); assert(!await p.isVisible('.marca')); const editar = p.getByRole('button', { name: 'Editar', exact: true }); assert.equal((await editar.boundingBox()).width, 44); await p.setViewportSize({ width: 1100, height: 800 }); assert((await editar.boundingBox()).width > 70, 'Editar espremido no computador'); await p.setViewportSize({ width: 360, height: 800 });

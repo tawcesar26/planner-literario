@@ -811,6 +811,7 @@ dialog.pequena { width:min(420px, 100% - 24px); }
 dialog { overscroll-behavior:contain; }
 /* No toque, a página de trás não rola com uma janela aberta. */
 @media (pointer:coarse) { html:has(dialog[open]) { overflow:hidden; } }
+@media (pointer:coarse) and (max-width:960px) { html:has(.menu-conta[open]) { overflow:hidden; } }
 dialog::backdrop { background:rgb(30 15 25 / .45); }
 .janela-topo { display:flex; justify-content:space-between; align-items:center; margin-bottom:18px; }
 .janela-topo h2 { margin:0; font-size:24px; }
@@ -861,7 +862,7 @@ img.capa { background:var(--faixa); }
 .janela-pe .erro:empty { margin-bottom:-10px; }
 dialog:has(.janela-pe.fixo) { scroll-padding-bottom:110px; }
 
-[data-cantos="retos"] :is(.previa .perfil-capa, .perfil-capas button, .perfil-capas span, .cartao, .faixa, .capa, .bloco, .botao, .alternar, .alternar button, .alternar span, .etiqueta, .companhia p, .modelos button, .mascotes button, .enviar, .temas button, .temas i, .filtro, .filtros select, .ferramentas button, .calendario span, .menu-periodo, .menu-meses button, input, select, textarea), [data-cantos="retos"] dialog { border-radius:3px; }
+[data-cantos="retos"] :is(.previa .perfil-capa, .perfil-capas button, .perfil-capas span, .cartao, .faixa, .capa, .bloco, .botao, .alternar, .alternar button, .alternar span, .etiqueta, .companhia p, .modelos button, .mascotes button, .enviar, .temas button, .temas i, .filtro, .filtros select, .ferramentas button, .calendario span, .menu-periodo, .menu-meses button, .menu-conta a, input, select, textarea), [data-cantos="retos"] dialog { border-radius:3px; }
 /* ---------- conta, favorito e primeiros passos ---------- */
 .menu-conta { position:relative; }
 .menu-conta summary { display:block; list-style:none; cursor:pointer; border-radius:50%; }
@@ -873,6 +874,7 @@ dialog:has(.janela-pe.fixo) { scroll-padding-bottom:110px; }
 .menu-conta :is(a, button) { display:flex; align-items:center; min-height:44px; padding:0 12px; border-radius:12px; color:var(--tinta); font-weight:500; text-decoration:none; }
 .menu-conta :is(a, button):hover { background:var(--faixa); }
 .sem-planner .menu-conta { margin-left:auto; }
+.menu-conta :is(.puxador, a .icone, p .avatar) { display:none; }
 .coracao { position:absolute; top:8px; right:8px; display:grid; place-items:center; width:26px; height:26px; border-radius:50%; background:var(--papel); color:var(--cor); font-size:14px; line-height:1; }
 .favorito { justify-self:start; cursor:pointer; }
 .campos > .favorito { display:flex; align-items:center; gap:8px; min-height:44px; }
@@ -912,6 +914,9 @@ dialog:has(.janela-pe.fixo) { scroll-padding-bottom:110px; }
   .menu { position:fixed; z-index:5; inset:auto 0 0; gap:0; background:var(--papel); border-top:1px solid var(--borda); padding:6px 6px calc(6px + env(safe-area-inset-bottom)); }
   .menu a { flex:1; display:grid; justify-items:center; gap:2px; font-size:12px; padding:6px 2px; border:0; }
   .menu .icone { display:block; width:24px; height:24px; }
+  /* A aba aberta ganha um fundo atrás do ícone: em muitos temas, a cor dela e a das outras têm quase a mesma claridade. */
+  .menu a[aria-current] { font-weight:700; }
+  .menu a[aria-current] .icone { box-sizing:content-box; margin:-3px 0; padding:3px 18px; border-radius:99px; background:var(--faixa); }
   /* No menu de baixo só cabem quatro: no celular, Listas e Conquistas ficam em Mais. */
   .menu .so-computador { display:none; }
   .menu-conta .so-celular { display:flex; }
@@ -919,14 +924,28 @@ dialog:has(.janela-pe.fixo) { scroll-padding-bottom:110px; }
   .menu a:nth-child(2) { margin-right:68px; }
   /* A conta ocupa a última vaga do menu, com a mesma largura das outras: metade da sobra de cada lado do botão. */
   .menu { padding-right:calc(6px + (100% - 80px) / 4); }
-  body:not(.sem-planner) .menu-conta { position:fixed; z-index:6; right:6px; bottom:env(safe-area-inset-bottom); width:calc((100% - 80px) / 4); }
+  body:not(.sem-planner) .menu-conta { position:fixed; z-index:6; right:6px; bottom:calc(2px + env(safe-area-inset-bottom)); width:calc((100% - 80px) / 4); }
   body:not(.sem-planner) .menu-conta summary { display:grid; justify-items:center; align-content:center; gap:2px; height:64px; border-radius:12px; font-size:12px; font-weight:500; color:var(--suave); }
   body:not(.sem-planner) .menu-conta summary span { position:static; width:auto; height:auto; clip-path:none; }
-  body:not(.sem-planner) .menu-conta .avatar { width:24px; height:24px; font-size:13px; }
-  body:not(.sem-planner) .menu-conta > div { top:auto; bottom:calc(100% + 10px); right:6px; }
+  body:not(.sem-planner) .menu-conta summary .avatar { width:24px; height:24px; font-size:13px; }
+  /* Mais abre um painel que sobe da borda de baixo, como as janelas grandes. Sair fica no alto, longe do polegar. */
+  body:not(.sem-planner) .menu-conta > div { position:fixed; inset:auto 0 0; width:auto; max-width:560px; max-height:calc(100dvh - 20px - env(safe-area-inset-top)); margin-inline:auto; padding:26px 18px calc(20px + env(safe-area-inset-bottom)); grid-template-columns:repeat(6, minmax(0,1fr)); gap:10px; border:0; border-radius:24px 24px 0 0; overflow-y:auto; overscroll-behavior:contain; }
+  body:not(.sem-planner) .puxador { display:block; position:absolute; inset:0 0 auto; height:26px; }
+  .puxador::before { content:''; position:absolute; top:10px; left:50%; width:40px; height:4px; margin-left:-20px; border-radius:99px; background:var(--borda); }
+  body:not(.sem-planner) .menu-conta p { grid-column:1/-1; grid-template-columns:auto minmax(0,1fr); align-items:center; gap:0 12px; margin:0; padding:0 56px 6px 0; border:0; }
+  body:not(.sem-planner) .menu-conta p .avatar { display:grid; grid-row:span 2; }
+  .menu-conta p strong { align-self:end; font:600 19px/1.2 var(--titulo); }
+  .menu-conta p small { align-self:start; }
+  .menu-conta a { grid-column:span 2; flex-direction:column; justify-content:center; gap:7px; min-height:84px; padding:8px 4px; border-radius:18px; background:var(--fundo); font-size:14px; font-weight:600; text-align:center; }
+  .menu-conta a.so-celular { grid-column:span 3; background:var(--faixa); }
+  .menu-conta a[href="#/admin"] { grid-column:1/-1; flex-direction:row; min-height:52px; }
+  .menu-conta a .icone { display:block; width:26px; height:26px; color:var(--cor); }
+  body:not(.sem-planner) .menu-conta [data-faz="sair"] { position:absolute; top:26px; right:14px; padding:0 10px; color:var(--cor); font-size:14px; font-weight:600; }
   /* Com o balão aberto, a página escurece atrás dele, como nas janelas; tocar fora só fecha. */
   body:not(.sem-planner) .menu-conta[open]::before { content:''; position:fixed; inset:0; background:rgb(30 15 25 / .45); }
-  body:is([data-rota="listas"], [data-rota="lista"], [data-rota="personalizar"], [data-rota="metas"], [data-rota="conquistas"], [data-rota="conta"], [data-rota="importar"], [data-rota="admin"]) .menu-conta summary { color:var(--cor); }  .topo > .botao { position:fixed; z-index:6; left:50%; bottom:calc(9px + env(safe-area-inset-bottom)); width:52px; height:52px; margin-left:-26px; padding:0; border-radius:50%; }
+  body:is([data-rota="listas"], [data-rota="lista"], [data-rota="personalizar"], [data-rota="metas"], [data-rota="conquistas"], [data-rota="conta"], [data-rota="importar"], [data-rota="admin"]) .menu-conta summary { color:var(--cor); font-weight:700; }
+  body:is([data-rota="listas"], [data-rota="lista"], [data-rota="personalizar"], [data-rota="metas"], [data-rota="conquistas"], [data-rota="conta"], [data-rota="importar"], [data-rota="admin"]):not(.sem-planner) .menu-conta summary .avatar { width:60px; height:30px; margin:-3px 0; border-radius:99px; }
+  .topo > .botao { position:fixed; z-index:6; left:50%; bottom:calc(9px + env(safe-area-inset-bottom)); width:52px; height:52px; margin-left:-26px; padding:0; border-radius:50%; }
   .topo > .botao span { display:none; }
   .topo > .botao .icone { width:28px; height:28px; stroke-width:2.4; }
   main { padding-bottom:calc(92px + env(safe-area-inset-bottom)); }
@@ -1200,11 +1219,15 @@ dialog:has(.janela-pe.fixo) { scroll-padding-bottom:110px; }
   .menu { padding-block:0 env(safe-area-inset-bottom); }
   .menu a { display:flex; justify-content:center; align-items:center; gap:8px; min-height:46px; }
   .topo > .botao { bottom:calc(3px + env(safe-area-inset-bottom)); width:44px; height:44px; min-height:44px; margin-left:-22px; }
+  body:not(.sem-planner) .menu-conta { bottom:env(safe-area-inset-bottom); }
   body:not(.sem-planner) .menu-conta summary { display:flex; justify-content:center; align-items:center; gap:8px; height:46px; min-height:46px; }
+  .menu-conta a { flex-direction:row; min-height:52px; }
   .aviso { bottom:calc(58px + env(safe-area-inset-bottom)); }
 }
 /* Celular de 360px: a capa cede um pouco, e os botões do livro continuam em uma linha. */
 @media (max-width:374px) {
+  .menu a[aria-current] .icone { padding-inline:12px; }
+  body:not(.sem-planner) .menu-conta summary .avatar { max-width:48px; }
   .sobre-o-livro > .capa { width:96px; }
   .sobre-o-livro .filtro { left:46px; }
   .sobre-o-livro .botao { padding-inline:10px; }
@@ -1231,6 +1254,8 @@ dialog:has(.janela-pe.fixo) { scroll-padding-bottom:110px; }
   .notas { flex-wrap:wrap; }
   .companhia { gap:14px; }
   .menu a, body:not(.sem-planner) .menu-conta summary { font-size:11px; }
+  body:not(.sem-planner) .menu-conta { bottom:calc(1px + env(safe-area-inset-bottom)); }
+  .menu-conta a { font-size:13px; }
   .companhia img.inteiro { width:76px; }
   .companhia .vivo { width:92px; }
   .companhia:has(.vivo) { min-height:173px; }

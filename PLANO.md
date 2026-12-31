@@ -45,7 +45,8 @@ Inspirada na ideia do KOReader: cada pessoa escolhe o que aparece.
 - A cor de destaque fica para ações, seleção e gráficos; os fundos são neutros.
 - Cada ação tem um lugar só: "Novo livro" fica no menu, e a tela vazia repete o convite.
 - Livro sem imagem ganha uma capa com a inicial do título; gênero, formato e datas ficam na tabela e no formulário.
-- No celular, a navegação fica embaixo, com ícones, Novo livro no meio e a conta na ponta, e a tabela vira lista.
+- No celular, a navegação fica embaixo, com ícones, Novo livro no meio e Mais na ponta, e a tabela vira lista. A aba aberta tem um fundo atrás do ícone; tocar nela sobe a tela, e a Estante volta ao ano e ao ponto em que estava.
+- Mais abre um painel que sobe da borda de baixo, com Listas e Conquistas em destaque. O Voltar do aparelho, um toque fora ou puxar para baixo só fecham o painel.
 
 ## Regras
 
