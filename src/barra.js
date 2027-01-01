@@ -13,10 +13,15 @@ $('.menu').addEventListener('click', (e) => {
 
 // O painel aberto ocupa um passo do histórico: o Voltar do aparelho só fecha o painel, sem trocar de tela.
 const noPasso = () => !!history.state?.mais;
+if (noPasso()) history.replaceState(null, ''); // a página foi recarregada com o painel aberto, e ele volta fechado
 conta.addEventListener('toggle', () => { if (!conta.open) { if (noPasso()) history.back(); } else if (celular.matches && !noPasso()) history.pushState({ mais: true }, ''); });
 addEventListener('popstate', () => { if (!noPasso()) fecharConta(); });
 // A tela escolhida fica no lugar desse passo; senão, o Voltar pararia nele sem mostrar nada de novo.
-conta.addEventListener('click', (e) => { const a = e.target.closest('a'); if (a && noPasso()) { e.preventDefault(); if (a.hash !== location.hash) location.replace(a.hash); } });
+// A marca sai antes da troca: o Safari a levaria para a tela nova, e fechar o painel voltaria dela na mesma hora.
+conta.addEventListener('click', (e) => {
+  const a = e.target.closest('a'); if (!a || !noPasso()) return;
+  e.preventDefault(); if (a.hash !== location.hash) { history.replaceState(null, ''); location.replace(a.hash); }
+});
 
 // Puxar o painel para baixo também fecha. Segurar o gesto impede o navegador de recarregar a página.
 let de = null;

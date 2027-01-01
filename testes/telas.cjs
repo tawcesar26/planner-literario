@@ -14,6 +14,12 @@ Object.assign(antigos[10], { titulo: '=1984', inicio: '2026-09-09', termino: '20
 const planilha = (p) => { pedidos.push(p); return p.acao === 'sal' ? { ok: true, sal: SAL } : p.acao === 'entrar' ? (p.usuario === 'emilia' && p.prova === PROVA ? { ok: true, acesso: 'zz', usuario: 'emilia', nome: 'Emilia', papel: 'leitor' } : { ok: false, erro: 'senha' }) : p.acesso !== 'zz' ? { ok: false, erro: 'acesso' } : p.acao === 'ler' ? { ok: true, livros: antigos, metas: { 2025: 40, 2026: 50 }, citacoes: [{ texto: 'Frase <b>antiga</b>', fonte: 'Alguém' }], listas: { generos: ['Romance', 'Terror'], formatos: ['Físico'] }, endereco: '',
   config: { nome: 'Meu cantinho', mascote: 'Leitora', mascoteImagem: '', fala: 'Oi', tema: 'noite', cores: 'papel:#ffeedd,errada:1', fonte: 'moderna', cantos: 'retos', coresMeses: Array(12).fill('#112233').join(','), semMeta: '2022,2023', home: '[["meta","meia"],["inventado","meia"],["pessoa","oculta"]]' } } : { ok: true }; };
 let falhas = 0;
+/** Imita o Safari, que mantém a marca do passo do histórico quando o endereço é trocado no lugar. O Chrome a apaga. */
+const comoSafari = (p) => p.evaluate(() => {
+  const { get } = Object.getOwnPropertyDescriptor(History.prototype, 'state'); let presa = null;
+  navigation.addEventListener('navigate', (e) => { presa = e.navigationType === 'replace' && e.hashChange ? get.call(history) : null; });
+  Object.defineProperty(History.prototype, 'state', { configurable: true, get() { return get.call(this) ?? presa; } });
+});
 (async () => {
   const b = await chromium.launch({ args: ['--disable-features=LocalNetworkAccessChecks,BlockInsecurePrivateNetworkRequests,PrivateNetworkAccessSendPreflights'] });
   const abrir = async (email, verif = true, extra = {}) => {
@@ -380,6 +386,11 @@ let falhas = 0;
         await mais.click(); await p.waitForFunction(() => history.state?.mais); await p.click('#menu-conta a[href="#/metas"]'); await fica('#/metas'); await p.goBack(); await fica('#/estante');
         await mais.click(); await p.waitForFunction(() => history.state?.mais); await p.keyboard.press('Escape'); await fica('#/estante');
         await mais.click(); await p.waitForFunction(() => history.state?.mais); await faz(p, 'sair'); await ve(p, 'Sair neste aparelho?', '#certeza[open]'); await p.goBack(); await p.waitForSelector('#certeza', { state: 'hidden' }); await fica('#/estante'); await p.goBack(); await fica('#/painel'); assert.deepEqual(await onde(), ['#/painel', false, false]);
+      });
+      await teste('celular: no Safari, as telas do painel Mais abrem e ficam abertas', async () => {
+        const q = await abrir('cel@x.com', true, { viewport: { width: 390, height: 800 } }); await ve(q, 'Olá', '#tela').catch(() => {}); await comoSafari(q); await ir(q, '#/estante');
+        for (const h of ['listas', 'conquistas', 'metas', 'personalizar', 'conta']) { await q.click('#menu-conta summary'); await q.waitForFunction(() => history.state?.mais); await q.click(`#menu-conta a[href="#/${h}"]`); await q.waitForFunction(() => !document.querySelector('#menu-conta').open); await q.waitForTimeout(250); assert.equal(await q.evaluate(() => location.hash), `#/${h}`); assert(!await q.evaluate(() => history.state?.mais)); }
+        await q.goBack(); await q.waitForFunction(() => location.hash === '#/personalizar'); assert.deepEqual(q.erros, []); await q.c.close();
       });
       await teste('celular: a aba aberta sobe a tela, e a Estante volta ao mesmo ano e ponto', async () => {
         const y = () => p.evaluate(() => scrollY), aba = (h) => p.click(`.menu a[href="#/${h}"]`), ano = () => p.textContent('.periodo h1');
