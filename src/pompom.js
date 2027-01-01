@@ -168,7 +168,7 @@ const DISCRETOS = ['curioso', 'orelhas', 'olhar', 'ler', 'pes'];
 // O gesto das falas sobre as leituras; as outras já dizem qual é o delas.
 const COMBINA = [[/penso em|orgulho|é sua|alcançou|petisco/, 'rir'], [/esperando|espera/, 'cochilar'], [/Falta/, 'ler'], [/charme/, 'olhar'], [/\?/, 'curioso']];
 const calmo = matchMedia('(prefers-reduced-motion: reduce)');
-const vivo = () => document.querySelector('.companhia .vivo');
+const vivo = () => document.querySelector(':is(.companhia, .castelo) .vivo');
 async function agir(nome, comFala = false) {
   raiz = vivo();
   if (!raiz || calmo.matches) return;
@@ -183,6 +183,8 @@ export async function dizer(fala, toque) {
   if (toque) await agir('pular', true);
   await Promise.all([agir(ato, true), ato === 'rir' || calmo.matches || !raiz ? null : falar(Math.min(1800, 500 + fala.length * 16))]);
 }
+/** Um gesto escolhido por quem chama, como os da leitura no castelo. */
+export const fazer = (nome) => agir(nome);
 // Parado, ele faz uma coisa diferente a cada poucos segundos, sem repetir até passar por todas.
 export const emAto = () => ocupado && raiz?.isConnected;
 /** A cena da fala que está no balão ainda não acabou. A do baú e a do morcego levam 11 segundos; as outras, de 2 a 5. */

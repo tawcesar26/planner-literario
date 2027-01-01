@@ -1,11 +1,11 @@
 // Prepara livros vindos de fora (planilha ou cópia exportada) para o formato do banco, grava e confere.
-import { collection, doc, getDocsFromServer, serverTimestamp, setDoc, Timestamp, writeBatch } from 'firebase/firestore';
+import { arrayUnion, collection, doc, getDocsFromServer, serverTimestamp, setDoc, Timestamp, writeBatch } from 'firebase/firestore';
 import { CANTOS, CORES, corValida, FONTES, TEMAS } from '../aparencia.js';
 import { reduzir } from '../formulario.js';
 import { Banco } from './banco.js';
 import { opcionais } from '../util.js';
 import { capaEnviada, idDaCapa } from './capas.js';
-import { anosSemMeta, anosValidos, citacoes, homeValida, imagensDoPerfil, listasValidas, mesesProprios, mesesValidos, nomeDoCacto, opcoes, perfilValido, texto } from './conferencia.js';
+import { anosSemMeta, anosValidos, citacoes, homeValida, imagensDoPerfil, listasValidas, mesesProprios, mesesValidos, nomeDoCacto, opcoes, perfilValido, temposValidos, texto } from './conferencia.js';
 import { NOME_DO_CACTO, estado } from './estado.js';
 import { auth, db } from './firebase.js';
 import { casarCapas } from './so-capas.js';
@@ -26,7 +26,7 @@ const jaTem = (id) => { const l = Banco.guardados().get(id) || {}; return Object
 const temValor = (l) => Object.fromEntries([...PROPRIOS, 'pagina'].filter((k) => l[k]).map((k) => [k, l[k]]));
 /** Livros prontos para gravar, imagens das capas e o que não deu para trazer. */
 async function prepararLivros(origem, capas = {}, comQuero = false) {
-  const p = { livros: new Map(), capas: {}, fora: [], ajustes: null, avisos: { datas: 0, capas: 0 } };
+  const p = { livros: new Map(), capas: {}, fora: [], ajustes: null, tempos: [], avisos: { datas: 0, capas: 0 } };
   for (const l of origem) {
     const titulo = texto(l.titulo, 500), termino = DATA.test(l.termino) ? l.termino : '';
     let inicio = DATA.test(l.inicio) ? l.inicio : termino;
@@ -114,6 +114,8 @@ export async function daCopia(t) {
     if (!p.livros.size) throw new Error('Não há nada para completar: os livros deste arquivo não estão na estante ou já estão preenchidos.');
     return p;
   }
+  // O tempo de leitura vem com os livros. O que já está aqui não se repete.
+  p.tempos = temposValidos(d.tempos).filter((t) => p.livros.has(t.livro) && !estado.tempos.some((x) => x.id === t.id));
   const padrao = Banco.padrao(), a = d.ajustes;
   if (a) {
     const doTipo = (parte) => Object.fromEntries(Object.entries(padrao[parte]).map(([k, v]) => [k, typeof a[parte]?.[k] === typeof v && Array.isArray(a[parte][k]) === Array.isArray(v) ? a[parte][k] : v]));
@@ -157,6 +159,7 @@ export async function gravar(p, { ajustes, tirar }, andou) {
     grupos.slice(i, i + 20).flat().forEach((f) => f(lote));
     await lote.commit(); andou(Math.min(i + 20, grupos.length), grupos.length);
   }
+  await Promise.all([...new Set((p.tempos || []).map((t) => t.dia.slice(0, 4)))].map((ano) => setDoc(doc(db, ...minha('ajustes', `tempos${ano}`)), { itens: arrayUnion(...p.tempos.filter((t) => t.dia.startsWith(ano))), atualizadoEm: agora() }, { merge: true })));
   if (ajustes && p.ajustes) await Promise.all(Object.entries(p.imagensPerfil).map(([id, dados]) => setDoc(doc(db, ...minha('capas', id)), { imagem: dados, atualizadoEm: agora() })));
   if (ajustes && p.ajustes) await Promise.all(Object.entries(p.ajustes).map(([k, v]) => setDoc(doc(db, ...minha('ajustes', k)), { ...v, atualizadoEm: agora() })));
 }
@@ -167,6 +170,7 @@ export async function conferir(p, { ajustes }) {
   const [livros, capas, partes] = await Promise.all(['livros', 'capas', 'ajustes'].map(async (c) => new Map((await getDocsFromServer(collection(db, ...minha(c)))).docs.map((d) => { const { atualizadoEm, ...dados } = d.data(); return [d.id, dados]; }))));
   return [
     ...[...p.livros].filter(([id, l]) => !igual(l, livros.get(id)) || (p.capas[idDaCapa(l.capa)] && capas.get(idDaCapa(l.capa))?.imagem !== p.capas[idDaCapa(l.capa)])).map(([, l]) => l.titulo),
+    ...(p.tempos?.some((t) => !partes.get(`tempos${t.dia.slice(0, 4)}`)?.itens.some((x) => igual(x, t))) ? ['Tempo de leitura'] : []),
     ...(ajustes && p.ajustes && Object.entries(p.imagensPerfil).some(([id, dados]) => capas.get(id)?.imagem !== dados) ? ['Imagens do perfil'] : []),
     ...(ajustes && p.ajustes ? Object.keys(p.ajustes).filter((k) => !igual(p.ajustes[k], partes.get(k))).map((k) => `Ajustes: ${k}`) : []),
   ];

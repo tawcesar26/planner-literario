@@ -13,7 +13,9 @@ export const ICONES = {
   lapis: icone('<path d="M4 20l1-4.500L16.500 4a2 2 0 0 1 3 0l.5.5a2 2 0 0 1 0 3L8.500 19zM14 6.500l3.500 3.500"/>'),
   alca: icone('<path d="M9 6h.01M15 6h.01M9 12h.01M15 12h.01M9 18h.01M15 18h.01"/>'),
   tabela: icone('<path d="M4 6h16M4 12h16M4 18h16"/>'),
+  ajustes: icone('<path d="M4 8h9M19 8h1M4 16h1M11 16h9"/><circle cx="16" cy="8" r="2.800"/><circle cx="8" cy="16" r="2.800"/>'),
   // Do painel Mais, no celular.
+  leitura: icone('<path d="M7 3.500h10M7 20.500h10M8.500 3.500c0 5 7 5.500 7 8.500s-7 3.500-7 8.500M15.500 3.500c0 5-7 5.500-7 8.500s7 3.500 7 8.500"/>'),
   listas: icone('<path d="M9 6h11M9 12h11M9 18h11M4.500 6h.01M4.500 12h.01M4.500 18h.01"/>'), conquistas: icone('<circle cx="12" cy="9" r="5.500"/><path d="m8.500 13.500-1.500 7 5-2.500 5 2.500-1.500-7"/>'),
   metas: icone('<circle cx="12" cy="12" r="8.500"/><circle cx="12" cy="12" r="4.500"/><path d="M12 12h.01"/>'), personalizar: icone('<path d="M4 20c3 0 4-1 4-3a2.500 2.500 0 0 1 5 0c0 2.500-3 4-9 3zM11.500 14 20 4.500"/>'),
   conta: icone('<circle cx="12" cy="8" r="4"/><path d="M4.500 20c1-4 4-5.500 7.500-5.500s6.500 1.500 7.500 5.500"/>'), admin: icone('<path d="M12 3.500 5 6v5.500c0 4.500 3 7.500 7 9 4-1.500 7-4.500 7-9V6zM9 12l2 2 4-4"/>'),

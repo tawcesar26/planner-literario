@@ -17,6 +17,7 @@ import { Admin } from './telas/admin.js';
 import { editarPerfil, janela as janelaPerfil } from './perfil.js';
 import { editarLista, escolherLivros, excluirLista, janela as janelaLista, moverNaLista, novaLista, ordenarLista, porEmListas } from './telas/listas.js';
 import { abrirConquista, abrirFases, janela as janelaConquista, verFase } from './telas/conquistas.js';
+import { acao as acaoLeitura, lerAgora, puxarConversa, somarNoFim } from './telas/leitura.js';
 import { mostrarMetas } from './telas/metas.js';
 import { Importar } from './telas/importar.js';
 import { $, avisar, focar, janela, tela } from './util.js';
@@ -37,7 +38,7 @@ let proxima = Date.now() + INTERVALO;
 // O clique deixa o foco e o cursor no desenho, e o toque também: isso não pode segurar a fala, senão ela para de trocar.
 const comCursor = matchMedia('(hover: hover)'), lendoBalao = () => tela.querySelector(`.companhia :focus-visible${comCursor.matches ? ', .companhia p:hover' : ''}`);
 setInterval(() => {
-  if (!ehPompom()) return;
+  if (!ehPompom() || tela.querySelector('.castelo')) return;
   const fala = tela.querySelector('.companhia p')?.textContent;
   if (fala && faltaEncenar(fala)) { proxima = Date.now() + INTERVALO; return dizer(fala); }
   // O tempo da próxima fala conta do fim da cena, para as mais longas não serem atropeladas.
@@ -49,7 +50,7 @@ setInterval(() => {
 const ACOES = {
   editarPerfil,
   achar, maisAchados, usarAchado: (d) => usarAchado(ui.achados[d.id]),
-  novo: (d) => abrir(null, d.id), editar: (d) => abrir(d.id), livro: (d) => abrirLivro(d.id), voltar, andar: (d) => passo(Number(d.id)), medir: (d) => medir(d.id), buscarTotal: (_, b) => buscarTotal(b), favoritar: (d) => favoritar(d.id), reler: (d) => reler(d.id), voltarLeitura: (d) => voltarLeitura(Number(d.id)), apagarLeitura: (d) => apagarLeitura(Number(d.id)), fechar: () => { fechar(); fim.close(); escolha.close(); progresso.close(); janelaPerfil.close(); janelaLista.close(); janelaConquista.close(); }, atualizar: (d) => atualizar(d.id), somarPagina: (d) => somarPagina(Number(d.id)), terminei: (d) => terminar(d.id), comecar: (d) => { comecar(d.id); tela.focus({ preventScroll: true }); },
+  novo: (d) => abrir(null, d.id), editar: (d) => abrir(d.id), livro: (d) => abrirLivro(d.id), voltar, andar: (d) => passo(Number(d.id)), medir: (d) => medir(d.id), buscarTotal: (_, b) => buscarTotal(b), favoritar: (d) => favoritar(d.id), reler: (d) => reler(d.id), voltarLeitura: (d) => voltarLeitura(Number(d.id)), apagarLeitura: (d) => apagarLeitura(Number(d.id)), fechar: () => { ['#qual-livro', '#fim-leitura'].forEach((d) => $(d).close()); fechar(); fim.close(); escolha.close(); progresso.close(); janelaPerfil.close(); janelaLista.close(); janelaConquista.close(); }, atualizar: (d) => atualizar(d.id), somarPagina: (d) => somarPagina(Number(d.id)), terminei: (d) => terminar(d.id), comecar: (d) => { comecar(d.id); tela.focus({ preventScroll: true }); },
   escolherPlano: (d) => escolher(Number(d.id)),
   novaLista, ordenarLista, editarLista: (d) => editarLista(d.id), livrosDaLista: (d) => escolherLivros(d.id), porEmListas: (d) => porEmListas(d.id), excluirLista: (d) => excluirLista(d.id), moverNaLista: (d) => moverNaLista(d.id, Number(d.faz)),
   conquista: (d) => abrirConquista(d.id), fasesDoCacto: abrirFases, verFase: (d) => verFase(Number(d.id)),
@@ -82,7 +83,7 @@ const ACOES = {
   fonte: (d) => { estado.config.fonte = d.id; desenhar(); },
   cantos: (d) => { estado.config.cantos = d.id; desenhar(); },
   mascote: (d) => { estado.config.mascote = estado.config.mascotes[d.id][1]; desenhar(); },
-  conversar: () => falar(true),
+  conversar: () => falar(true), puxarConversa, leitura: acaoLeitura, lerAgora: (d) => lerAgora(d.id), somarNoFim: (d) => somarNoFim(Number(d.id)),
   outra: () => { ui.pulo++; desenhar(); },
   removerCitacao: (d) => { estado.citacoes.splice(Number(d.id), 1); desenhar(); },
   editarHome, desfazerAjuste,

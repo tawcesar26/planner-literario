@@ -49,7 +49,7 @@ Deixam de existir: senhas, links de convite, bloqueio por tentativas e a chave a
 | `acessos/{email}` | nome, papel (leitor ou administrador), tem planner, situação, criado em | A própria pessoa e o administrador | Administrador |
 | `usuarios/{uid}/livros/{id}` | título, autor, início, término, gênero, formato, nota, favorito, link da capa, atualizado em, excluído em | Só a própria pessoa | Só a própria pessoa |
 | `usuarios/{uid}/capas/{id da imagem}` | imagem enviada | Só a própria pessoa | Só a própria pessoa |
-| `usuarios/{uid}/ajustes/{parte}` | cinco documentos: `aparencia`, `metas`, `listas` (gêneros e formatos), `citacoes`, `minhasListas` (listas de livros, com os ids na ordem) | Só a própria pessoa | Só a própria pessoa |
+| `usuarios/{uid}/ajustes/{parte}` | `aparencia`, `metas`, `listas` (gêneros e formatos), `citacoes`, `minhasListas` (listas de livros, com os ids na ordem) e um `tempos2027` por ano (o que o cronômetro da Leitura marcou) | Só a própria pessoa | Só a própria pessoa |
 | `resumos/{email}` | total de livros, concluídos por ano, itens a revisar, último acesso | A própria pessoa e o administrador | Só a própria pessoa |
 
 - O resumo é gravado pelo navegador de cada pessoa, ao abrir o site e quando os livros mudam. São só contagens, e a administração descarta o que não for número.

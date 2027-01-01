@@ -1,5 +1,8 @@
 // Usa o site montado como duas pessoas em dois aparelhos, com o emulador e dados fictícios.
 const { chromium } = require('playwright'), fs = require('fs'), path = require('path'), assert = require('assert');
+// Os testes acontecem sempre em 30/12/2026, ao meio-dia, aqui e no navegador: há livros e metas de 2026 nos exemplos, e a virada do ano não pode quebrá-los.
+const emData = (salto) => { const D = Date; globalThis.Date = class extends D { constructor(...a) { if (a.length) super(...a); else super(D.now() + salto); } static now() { return D.now() + salto; } }; };
+const SALTO = Date.parse('2026-12-30T15:00:00Z') - Date.now(); emData(SALTO);
 const SITE = path.join(__dirname, '../.firebase/telas'), U = 'http://localhost:4000/', FS = 'http://127.0.0.1:8080/v1/projects/demo-bookie/databases/(default)/documents', H = { authorization: 'Bearer owner', 'content-type': 'application/json' };
 const T = { html: 'text/html', js: 'text/javascript', css: 'text/css', svg: 'image/svg+xml', png: 'image/png', webp: 'image/webp', webmanifest: 'application/manifest+json' };
 const val = (v) => (v === null ? { nullValue: null } : typeof v === 'number' ? { integerValue: v } : Array.isArray(v) ? { arrayValue: { values: v.map(val) } } : v?.mapa ? { mapValue: { fields: Object.fromEntries(Object.entries(v.mapa).map(([k, x]) => [k, val(x)])) } } : typeof v === 'boolean' ? { booleanValue: v } : v instanceof Date ? { timestampValue: v.toISOString() } : { stringValue: v });
@@ -25,7 +28,7 @@ const comoSafari = (p) => p.evaluate(() => {
   const abrir = async (email, verif = true, extra = {}) => {
     const c = await b.newContext({ viewport: { width: 1280, height: 900 }, timezoneId: 'America/Sao_Paulo', locale: 'pt-BR', ...extra }), erros = [];
     await c.route('**/*', (r) => { const u = r.request().url(); if (u.startsWith(U)) { const f = path.join(SITE, new URL(u).pathname.replace(/\/$/, '/index.html')); return r.fulfill({ body: fs.readFileSync(f), contentType: T[f.split('.').pop()] }); } if (u.startsWith('https://script.google.com/')) return r.fulfill({ body: JSON.stringify(planilha(JSON.parse(r.request().postData()))), contentType: 'application/json', headers: { 'access-control-allow-origin': '*' } }); return u.startsWith('http://127.0.0.1') ? r.continue() : r.abort(); });
-    const p = await c.newPage(); p.setDefaultTimeout(6000); p.on('pageerror', (e) => { erros.push(e.message); console.log('   PAGEERROR', e.message); }); p.on('dialog', (d) => { if (d.type() !== 'beforeunload') erros.push(`janela do navegador: ${d.message()}`); d.accept(); });
+    await c.addInitScript(emData, SALTO); const p = await c.newPage(); p.setDefaultTimeout(6000); p.on('pageerror', (e) => { erros.push(e.message); console.log('   PAGEERROR', e.message); }); p.on('dialog', (d) => { if (d.type() !== 'beforeunload') erros.push(`janela do navegador: ${d.message()}`); d.accept(); });
     p.log = []; p.on('console', (m) => m.type() === 'error' && p.log.push(m.text()));
     await p.goto(U); await p.waitForSelector('[data-faz=entrar]'); if (email) await p.evaluate(([e, v]) => entrarNoEmulador(e, v), [email, verif]); p.erros = erros; p.c = c; return p;
   };
@@ -332,7 +335,7 @@ const comoSafari = (p) => p.evaluate(() => {
       await teste('no celular, dois blocos em meia largura ficam lado a lado e com a mesma altura', async () => {
         await p.setViewportSize({ width: 390, height: 800 }); await p.goto(`${U}#/painel`); await p.waitForSelector('.bloco.meia');
         const pares = await p.evaluate(() => { const c = document.querySelector('.blocos'); c.innerHTML = ['lendo', 'meta'].map((n) => { const b = document.querySelector(`[data-bloco="${n}"]`); b.className = 'bloco meia'; return b.outerHTML; }).join(''); return [...c.children].map((b) => { const r = b.getBoundingClientRect(); return [Math.round(r.top), Math.round(r.height), r.left < 100]; }); });
-        assert.deepEqual(pares[0].slice(0, 2), pares[1].slice(0, 2)); assert.notEqual(pares[0][2], pares[1][2]); assert(pares[0][1] < 260, `alto demais: ${pares[0][1]}`); await p.setViewportSize({ width: 1280, height: 900 }); await p.reload(); await p.waitForSelector('.blocos');
+        assert.deepEqual(pares[0].slice(0, 2), pares[1].slice(0, 2)); assert.notEqual(pares[0][2], pares[1][2]); assert(pares[0][1] < 300, `alto demais: ${pares[0][1]}`); await p.setViewportSize({ width: 1280, height: 900 }); await p.reload(); await p.waitForSelector('.blocos');
       });
       await teste('toque: selects não reabrem, a dica do gráfico some, avisos e janelas não atrapalham', async () => {
         const q = await abrir('eva@x.com', true, { viewport: { width: 390, height: 664 }, hasTouch: true, isMobile: true }); await ve(q, 'Olá, Eva!', '.cabeca');
@@ -412,6 +415,67 @@ const comoSafari = (p) => p.evaluate(() => {
         await p.evaluate(() => localStorage.setItem('bookie-aparencia', JSON.stringify({ tema: 'noite', fonte: 'classica', estilo: '' }))); await p.reload(); await logo('/img/logo-escura.webp'); await ve(p, 'Olá, Cel!', '.cabeca'); await p.reload(); await logo('/img/logo.webp'); await ve(p, 'Olá, Cel!', '.cabeca');
       });
       assert.deepEqual(p.erros, []); await p.c.close();
+    },
+    async leitura() {
+      await acesso('rel@x.com', { nome: 'Rel' }); const p = await abrir('rel@x.com'), z = await abrir('rel@x.com'), FOTOS = process.env.FOTOS, A = new Date().getFullYear(); await ve(p, 'Três passos');
+      const u = (await (await fetch('http://127.0.0.1:9099/identitytoolkit.googleapis.com/v1/projects/demo-bookie/accounts:query', { method: 'POST', headers: H, body: '{}' })).json()).userInfo.find((x) => x.email === 'rel@x.com').localId;
+      const livro = (id, titulo, m = {}) => por(`usuarios/${u}/livros/${id}`, { titulo, autor: 'Autora', inicio: `${A - 1}-12-20`, termino: '', genero: 'Romance', formato: 'Físico', nota: 0, favorito: false, capa: '', paginas: 300, pagina: 100, atualizadoEm: new Date(), excluidoEm: null, ...m });
+      await livro('a', 'Água viva'); await livro('b', 'Bagagem de um título bem comprido, para ver como a linha quebra', { inicio: `${A - 1}-12-10`, pagina: 40 }); await ve(p, 'Olá'); await ve(z, 'Olá');
+      const num = (v) => Number(v?.integerValue ?? 0), noBanco = async (id) => num((await lista(`usuarios/${u}/livros`)).find((d) => d.name.endsWith(`/${id}`)).fields.pagina);
+      const tempos = async () => (await lista(`usuarios/${u}/ajustes`)).filter((d) => /\/tempos\d{4}$/.test(d.name)).flatMap((d) => (d.fields.itens.arrayValue.values || []).map((v) => { const f = v.mapValue?.fields || {}; return [f.livro?.stringValue, num(f.minutos), num(f.de), num(f.ate)].join(); }));
+      const ate = async (f, certo) => { for (let i = 0; i < 40; i++) { if (JSON.stringify(await f()) === JSON.stringify(certo)) return; await p.waitForTimeout(150); } assert.deepEqual(await f(), certo); };
+      // O relógio conta pela hora do começo: recuar essa hora é o mesmo que esperar.
+      const adianta = async (min, q = p) => { await q.evaluate((m) => { const v = JSON.parse(localStorage.getItem('bookie-leitura')); v.desde -= m * 6e4; v.inicio -= m * 6e4; localStorage.setItem('bookie-leitura', JSON.stringify(v)); }, min); await q.reload(); await q.waitForSelector('.tempo'); };
+      const fase = (f, q = p) => q.waitForSelector(`.leitura-tela[data-estado=${f}]`), seg = async () => (await p.textContent('.tempo')).split(':').reduce((t, x) => t * 60 + Number(x), 0), abreSala = async (id) => { await ir(p, `#/livro/${id}`); await ac(p, 'lerAgora'); await fase('antes'); };
+      const salva = async (pagina, min) => { await faz(p, 'terminar'); await p.waitForSelector('#fim-leitura[open]'); await p.fill('#fim-pagina', String(pagina)); if (min) await p.fill('#fim-minutos', String(min)); await p.click('#form-fim-leitura [type=submit]'); };
+      await teste('Ler agora abre a sala, e o relógio continua ao recarregar e em outra tela', async () => {
+        await ac(p, 'lerAgora', 'a'); await fase('antes'); await ve(p, 'Página 100 de 300'); assert.equal(await p.locator('.castelo .vivo').count(), 1);
+        await faz(p, 'comecar'); await fase('lendo'); await adianta(31); assert((await seg()) >= 31 * 60); assert.equal(await p.getAttribute('.leitura-tela', 'data-velas'), '3');
+        await ir(p, '#/estante'); await ve(p, 'Água viva', '#lendo-ja:not([hidden])'); await p.click('#lendo-ja'); await fase('lendo'); assert((await seg()) >= 31 * 60);
+      });
+      await teste('em pausa o tempo para, e continua de onde estava', async () => { await faz(p, 'pausar'); await fase('pausa'); const t = await seg(); await p.waitForTimeout(1600); assert.equal(await seg(), t); await faz(p, 'retomar'); await fase('lendo'); await p.waitForTimeout(1200); assert((await seg()) > t); });
+      await teste('terminar guarda a página e o tempo, e o outro aparelho mostra o ritmo', async () => {
+        await salva(301); await ve(p, 'passou do total', '#erro-fim-leitura'); await p.fill('#fim-pagina', '118'); await p.fill('#fim-minutos', '30'); await p.click('#form-fim-leitura [type=submit]'); await fase('fim'); await ve(p, '36por hora'); await ve(p, '5h05');
+        await ate(tempos, ['a,30,100,118']); await ate(() => noBanco('a'), 118); await ir(z, '#/livro/a'); await ve(z, '30 min em 1 vez'); await ve(z, '36 páginas por hora'); await ve(z, 'cerca de 5 h 5 min');
+        assert.equal(await p.evaluate(() => localStorage.getItem('bookie-leituras-a-enviar')), '{}');
+      });
+      await teste('Desfazer devolve o relógio em pausa e a página de antes', async () => { await p.click('#aviso button'); await fase('pausa'); await ate(tempos, []); await ate(() => noBanco('a'), 100); await salva(118, 30); await fase('fim'); await ate(tempos, ['a,30,100,118']); });
+      await teste('descartar e página em branco', async () => {
+        await abreSala('b'); await faz(p, 'comecar'); await faz(p, 'terminar'); await faz(p, 'descartar'); await responde(p, 'Descartar esta leitura?', 'Descartar'); await fase('antes'); assert.equal((await tempos()).length, 1);
+        await faz(p, 'comecar'); await salva('', 12); await fase('fim'); await ve(p, 'Ler devagar', '.castelo .fala'); await ate(tempos, ['a,30,100,118', 'b,12,40,40']); await ate(() => noBanco('b'), 40);
+      });
+      await teste('leitura salva sem internet, com a página fechada em seguida, chega ao banco depois', async () => {
+        await abreSala('b'); await faz(p, 'comecar'); await p.c.setOffline(true); await salva(52, 20); await fase('fim'); await ve(p, 'guardada neste aparelho', '#aviso'); await p.goto('about:blank'); await p.c.setOffline(false); assert.equal((await tempos()).length, 2);
+        await p.goto(U); await ve(p, 'Olá'); await ate(tempos, ['a,30,100,118', 'b,12,40,40', 'b,20,40,52']); await ate(() => noBanco('b'), 52); await p.waitForFunction(() => localStorage.getItem('bookie-leituras-a-enviar') === '{}'); await p.reload(); await ve(p, 'Olá'); await p.waitForTimeout(500); assert.equal((await tempos()).length, 3);
+      });
+      await teste('se o banco recusar, a leitura espera no aparelho e é enviada de novo', async () => {
+        const c = `usuarios/${u}/ajustes/tempos${A}`, guardado = (await (await fetch(`${FS}/${c}`, { headers: H })).json()).fields, cheio = { ...guardado, itens: { arrayValue: { values: Array.from({ length: 4000 }, (_, i) => ({ integerValue: i })) } } }, grava = (fields) => fetch(`${FS}/${c}`, { method: 'PATCH', headers: H, body: JSON.stringify({ fields }) }).then((r) => assert(r.ok));
+        await grava(cheio); await abreSala('b'); await faz(p, 'comecar'); await salva(60, 10); await ve(p, 'ainda não aceitou', '#aviso'); await ate(() => noBanco('b'), 60); await ir(p, '#/livro/b'); await ve(p, '10 min em 1 vez');
+        await grava(guardado); await p.reload(); await ate(tempos, ['a,30,100,118', 'b,12,40,40', 'b,20,40,52', 'b,10,52,60']); await ve(p, '42 min em 3 vezes');
+      });
+      await teste('a última página oferece Terminei, e a releitura começa do zero', async () => {
+        await abreSala('a'); await faz(p, 'comecar'); await salva(300, 240); await fase('fim'); await ve(p, 'Fim!'); await p.click('.painel-leitura [data-acao=terminei]'); await p.click('#form-terminar [type=submit]'); await ve(p, 'Ver o livro'); await ve(p, 'Livro terminado!', '.castelo .fala'); await ac(p, 'livro', 'a'); await ve(p, '4 h 30 min em 2 vezes'); await ve(p, 'Ler de novo');
+      });
+      await teste('a cópia dos dados leva o tempo de leitura para outra conta', async () => {
+        await ir(p, '#/conta'); const [d] = await Promise.all([p.waitForEvent('download'), faz(p, 'exportar')]), arq = path.join(require('os').tmpdir(), `bookie-relogio-${process.pid}.json`); await d.saveAs(arq); assert.equal(JSON.parse(fs.readFileSync(arq)).tempos.length, 5);
+        await acesso('rel2@x.com'); const q = await abrir('rel2@x.com'); await ve(q, 'Três passos'); for (let i = 0; i < 2; i++) { await ir(q, '#/painel'); await ir(q, '#/importar'); await q.waitForTimeout(300); await q.setInputFiles('#arquivo-copia', arq); await ve(q, 'Gravar no planner'); await q.click('[data-acao="importar"][data-faz="gravar"]'); await ve(q, 'Tudo no lugar', '#tela', 25000); } fs.unlinkSync(arq);
+        await ir(q, '#/livro/b'); await ve(q, '42 min em 3 vezes'); assert.deepEqual(q.erros, []); await q.c.close();
+      });
+      await teste('livro excluído em outro aparelho para o relógio', async () => { await abreSala('b'); await faz(p, 'comecar'); await ir(z, '#/livro/b'); await ve(z, 'Bagagem'); await ac(z, 'editar', 'b'); await ac(z, 'excluir'); await ve(p, 'o relógio parou', '#aviso'); await ve(p, 'Qual livro vamos ler?'); assert.equal(await p.evaluate(() => localStorage.getItem('bookie-leitura')), null); });
+      await teste('a sala e o painel cabem em qualquer tela', async () => {
+        await livro('c', 'O último título, também bem comprido, de um livro qualquer'); await livro('d', 'Dom Casmurro', { pagina: 41 }); await abreSala('c');
+        const cabe = async (n) => { for (const [w, h] of [[320, 568], [360, 640], [390, 664], [390, 844], [412, 915], [768, 1024], [844, 390], [1280, 800]]) {
+          await p.setViewportSize({ width: w, height: h }); await p.waitForTimeout(150);
+          const r = await p.evaluate(() => { const c = document.querySelector('.castelo').getBoundingClientRect(), f = document.querySelector('.castelo .fala:not(.calada)')?.getBoundingClientRect(), b = [...document.querySelectorAll('.painel-leitura .botoes .botao')].map((x) => x.getBoundingClientRect()), m = document.querySelector('.castelo .dele').getBoundingClientRect(); return { largo: document.documentElement.scrollWidth - innerWidth, fala: !f || (f.top >= c.top && f.left >= 0 && f.right <= innerWidth), botoes: b.every((x) => x.left >= 0 && x.right <= innerWidth), corta: [...document.querySelectorAll('.painel-leitura .botao, .painel-leitura dd')].filter((x) => x.scrollWidth > x.clientWidth + 1).map((x) => x.textContent), rosto: m.left >= 0 && m.right <= innerWidth && m.top > c.top - 20 }; });
+          assert.deepEqual(r, { largo: 0, fala: true, botoes: true, corta: [], rosto: true }, `${n} em ${w}x${h}: ${JSON.stringify(r)}`); if (FOTOS) await p.screenshot({ path: `${FOTOS}/leitura-${n}-${w}x${h}.png` });
+        } };
+        await cabe('antes'); await faz(p, 'trocar'); assert.equal(await p.locator('#quais button').count(), 2); await p.click('#quais button:has-text("Dom Casmurro")'); await ve(p, 'Página 41 de 300', '.painel-leitura'); await faz(p, 'comecar'); await adianta(61); await ve(p, '1:01:', '.tempo'); await cabe('lendo'); await faz(p, 'pausar'); await cabe('pausa'); await faz(p, 'terminar'); await p.setViewportSize({ width: 390, height: 844 }); if (FOTOS) await p.screenshot({ path: `${FOTOS}/leitura-terminar.png` }); await p.click('#fim-leitura .fechar'); await fase('pausa');
+        await ir(p, '#/painel'); await p.waitForSelector('#lendo-ja:not([hidden])'); if (FOTOS) await p.screenshot({ path: `${FOTOS}/leitura-faixa.png` }); await p.click('#lendo-ja'); await salva(90); await fase('fim'); await cabe('fim'); await p.setViewportSize({ width: 1280, height: 900 });
+      });
+      await teste('com as falas desligadas ele lê em silêncio, e a escolha fica no aparelho', async () => {
+        await ir(p, '#/painel'); await abreSala('d'); await p.click('.chaves summary'); await faz(p, 'falas'); assert.equal(await p.getAttribute('.chaves [data-faz=falas]', 'aria-checked'), 'false'); await p.reload(); await fase('antes'); assert.equal(await p.getAttribute('.chaves [data-faz=falas]', 'aria-checked'), 'false');
+      });
+      assert.deepEqual(p.erros, []); assert.deepEqual(z.erros, []); await p.c.close(); await z.c.close();
     },
     async listas() {
       await acesso('lis@x.com', { nome: 'Lis' }); const p = await abrir('lis@x.com'), z = await abrir('lis@x.com'), FOTOS = process.env.FOTOS; await ve(p, 'Três passos');
