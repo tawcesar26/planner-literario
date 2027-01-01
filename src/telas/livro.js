@@ -4,8 +4,6 @@ import { Busca } from '../busca.js';
 import { estado, guardarVisao, ui } from '../dados/estado.js';
 import { Banco } from '../dados/banco.js';
 import { terminar } from '../formulario.js';
-import { duracao } from '../cronometro.js';
-import { falta, tempoDe } from './leitura.js';
 import { desenhar } from '../navegacao.js';
 import { barraLeitura, capa, estrelas, ICONES, notaTexto, parteLida } from '../pecas.js';
 import { $, anoDe, avisar, dataComAno, dias, esc, focar, guardarLeitura, hojeISO, interrompida, plural, tela } from '../util.js';
@@ -19,11 +17,6 @@ export const voltar = () => { if (ui.volta?.id === location.hash.split('/')[2]) 
 const dado = (rotulo, valor) => (valor ? `<div><dt>${rotulo}</dt><dd>${valor}</dd></div>` : '');
 const paginas = (n) => plural(n.toLocaleString('pt-BR'), 'página', 'páginas');
 const meta = (l) => `<div><dt><label for="meta-livro">${l.inicio ? 'Livro da meta de' : 'Quando quer ler'}</label></dt><dd><select class="ano" id="meta-livro" data-livro="${esc(l.id)}">${anosDaMeta(!l.inicio, l.quando, anoDe(l.termino))}</select></dd></div>`;
-// O que o cronômetro da Leitura já marcou deste livro.
-function doRelogio(l) {
-  const { min, vezes, ritmo } = tempoDe(l), resta = !l.termino && falta(l);
-  return min ? `${dado('Tempo lendo', `${duracao(min)} em ${plural(vezes, 'vez', 'vezes')}`)}${dado('Ritmo', ritmo && `${plural(ritmo, 'página', 'páginas')} por hora`)}${dado('Para terminar', resta && `cerca de ${duracao(resta)}`)}` : '';
-}
 // A porcentagem é só um jeito de digitar: o que fica guardado é sempre a página.
 function progresso(l) {
   const campo = (k, rotulo) => `<input type="number" inputmode="numeric" min="${k === 'pagina' ? 0 : 1}" max="20000" data-progresso="${k}" aria-label="${rotulo}" value="${l[k] || (k === 'pagina' ? 0 : '')}" ${k === 'paginas' ? 'placeholder="total"' : ''}>`;
@@ -34,7 +27,7 @@ function progresso(l) {
     : l.paginas ? `<span>Já li</span><input type="number" inputmode="numeric" min="0" max="100" data-progresso="porcento" aria-label="Porcentagem lida" value="${parteLida(l)}"><span>%</span><span class="passos-pagina">${passo(-5, 'Voltar 5%')}${passo(5, 'Avançar 5%')}</span>`
       : `<span>Páginas do livro</span>${campo('paginas', 'Total de páginas')}`}</div>
     ${l.paginas ? barraLeitura(l) : `<p class="dica">${pct ? 'Preencha quantas páginas o livro tem, só uma vez, para usar a porcentagem.' : 'Preencha o total de páginas para ver quanto falta.'}</p><button class="ligacao" type="button" data-acao="buscarTotal">Buscar o total na internet</button>`}
-    <dl class="dados">${doRelogio(l)}${dado('Início', dataComAno(l.inicio))}${dado('Lendo há', plural(Math.max(1, dias({ inicio: l.inicio, termino: hojeISO() })), 'dia', 'dias'))}${dado('Página', pct && l.paginas && `${l.pagina || 0} de ${l.paginas}`)}${dado('Faltam', l.paginas && l.pagina ? paginas(l.paginas - l.pagina) : '')}${meta(l)}</dl></section>`;
+    <dl class="dados">${dado('Início', dataComAno(l.inicio))}${dado('Lendo há', plural(Math.max(1, dias({ inicio: l.inicio, termino: hojeISO() })), 'dia', 'dias'))}${dado('Página', pct && l.paginas && `${l.pagina || 0} de ${l.paginas}`)}${dado('Faltam', l.paginas && l.pagina ? paginas(l.paginas - l.pagina) : '')}${meta(l)}</dl></section>`;
 }
 function historico(l) {
   if (!l.leituras?.length) return '';
@@ -55,7 +48,7 @@ export function livro() {
   <header class="sobre-o-livro">${capa(l)}<div><span class="sobre">${l.termino ? 'Lido' : l.inicio ? 'Lendo' : 'Quero ler'}</span><h1>${esc(l.titulo)}</h1>${l.autor ? `<p class="suave">${esc(l.autor)}</p>` : ''}
     ${etiquetas.length ? `<p class="etiquetas">${etiquetas.map((e) => `<span class="etiqueta">${esc(e)}</span>`).join('')}</p>` : ''}${l.termino ? `<p>${estrelas(l.nota)}</p>` : ''}
     <div class="linha">${principal}<button class="botao claro vira-lapis" type="button" data-acao="editar" data-id="${esc(l.id)}">${ICONES.lapis}<span>Editar</span></button><button class="filtro" type="button" data-acao="favoritar" data-id="${esc(l.id)}" aria-pressed="${!!l.favorito}"><span aria-hidden="true">♥</span><span class="nome">Favorito</span></button></div></div></header>
-  <div class="livro-partes">${l.inicio && !l.termino ? progresso(l) : `<section class="cartao"><h2>${l.termino ? 'Leitura' : 'Sobre o livro'}</h2><dl class="dados">${doRelogio(l)}${dado('Início', dataComAno(l.inicio))}${dado('Término', dataComAno(l.termino))}${dado('Tempo de leitura', l.termino && plural(dias(l), 'dia', 'dias'))}${dado('Tamanho', l.paginas && paginas(l.paginas))}${meta(l)}</dl></section>`}
+  <div class="livro-partes">${l.inicio && !l.termino ? progresso(l) : `<section class="cartao"><h2>${l.termino ? 'Leitura' : 'Sobre o livro'}</h2><dl class="dados">${dado('Início', dataComAno(l.inicio))}${dado('Término', dataComAno(l.termino))}${dado('Tempo de leitura', l.termino && plural(dias(l), 'dia', 'dias'))}${dado('Tamanho', l.paginas && paginas(l.paginas))}${meta(l)}</dl></section>`}
     <section class="cartao"><h2><label for="anotacoes">Minhas anotações</label></h2><textarea id="anotacoes" data-livro="${esc(l.id)}" rows="6" maxlength="5000" placeholder="${l.termino ? 'O que ficou desta leitura?' : 'O que você quer lembrar?'}">${esc(l.anotacoes)}</textarea><p class="dica" id="situacao-anotacoes" role="status">Salva sozinho enquanto você escreve.</p></section>${historico(l)}${emListas(l)}</div>`;
 }
 

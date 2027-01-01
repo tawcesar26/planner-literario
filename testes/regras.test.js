@@ -30,7 +30,6 @@ const ajustes = {
   listas: (m = {}) => ({ generos: ['Romance'], formatos: ['Físico'], atualizadoEm: agora(), ...m }),
   citacoes: (m = {}) => ({ itens: [{ texto: 'Uma frase', fonte: 'Alguém' }], atualizadoEm: agora(), ...m }),
   minhasListas: (m = {}) => ({ itens: [{ id: 'a1', nome: 'Top 10', descricao: '', livros: ['l1', 'l2'] }], atualizadoEm: agora(), ...m }),
-  tempos2027: (m = {}) => ({ itens: [{ id: 't1', livro: 'l1', dia: '2027-01-02', minutos: 34, de: 96, ate: 114 }], atualizadoEm: agora(), ...m }),
 };
 const resumo = (m = {}) => ({ livros: 331, lendo: 2, media: 4.2, porAno: { 2026: 40 }, revisar: { autor: 1 }, ultimoAcesso: agora(), ...m });
 const acesso = (m = {}) => ({ nome: 'Nova', papel: 'leitor', temPlanner: true, situacao: 'ativo', criadoEm: agora(), ...m });
@@ -181,18 +180,17 @@ describe('capas e ajustes', () => {
     for (const x of [`data:image/jpeg;base64,${'A'.repeat(60000)}`, 'data:image/svg+xml;base64,AAAA', 'data:text/html;base64,AAAA', 'https://exemplo.com/a.jpg', '']) await assertFails(capa(x));
     await assertFails(capa(PNG, { extra: 1 }));
   });
-  test('aceita as seis partes, e nenhuma outra', async () => {
+  test('aceita as cinco partes, e nenhuma outra', async () => {
     for (const [parte, d] of Object.entries(ajustes)) await assertSucceeds(ajuste(parte, d()));
     await assertSucceeds(ajuste('aparencia', ajustes.aparencia({ mascote: 'Meu mascote', mascoteImagem: PNG })));
-    for (const parte of ['outra', 'tempos', 'tempos27', 'tempos20270', 'xtempos2027']) await assertFails(ajuste(parte, ajustes.tempos2027()));
+    await assertFails(ajuste('outra', ajustes.metas()));
   });
   test('recusa ajustes inválidos', async () => {
-    const { aparencia, metas, listas, citacoes, minhasListas, tempos2027 } = ajustes;
+    const { aparencia, metas, listas, citacoes, minhasListas } = ajustes;
     for (const [p, d] of [
       ['aparencia', aparencia({ nome: 'x'.repeat(41) })], ['aparencia', aparencia({ mascoteImagem: 'https://exemplo.com/a.png' })], ['aparencia', aparencia({ coresMeses: [] })], ['aparencia', aparencia({ home: 'x' })], ['aparencia', sem(aparencia(), 'tema')],
       ['metas', metas({ anos: [] })], ['metas', metas({ extra: 1 })], ['metas', metas({ atualizadoEm: ANTES })], ['listas', listas({ generos: [] })], ['listas', listas({ formatos: 'Físico' })], ['citacoes', citacoes({ itens: Array(1001).fill({ texto: 'a', fonte: '' }) })], ['citacoes', metas()],
       ['minhasListas', minhasListas({ itens: Array(201).fill({}) })], ['minhasListas', minhasListas({ itens: {} })], ['minhasListas', minhasListas({ extra: 1 })], ['minhasListas', minhasListas({ atualizadoEm: ANTES })],
-      ['tempos2027', tempos2027({ itens: Array(4001).fill(1) })], ['tempos2027', tempos2027({ itens: {} })], ['tempos2027', tempos2027({ extra: 1 })], ['tempos2027', tempos2027({ atualizadoEm: ANTES })],
     ]) await assertFails(ajuste(p, d));
   });
 });

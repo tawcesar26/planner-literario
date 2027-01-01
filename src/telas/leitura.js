@@ -8,40 +8,36 @@ import { Banco } from '../dados/banco.js';
 import { desenhar } from '../navegacao.js';
 import { capa, ICONES } from '../pecas.js';
 import { dizer, emAto, fazer } from '../pompom.js';
-import { $, avisar, confirmar, diaISO, esc, hojeISO, tela } from '../util.js';
+import { $, avisar, esc, tela } from '../util.js';
 
-const PREFERE = 'bookie-castelo', jeito = { falas: true, acesa: true };
+const PREFERE = 'bookie-castelo', jeito = { falas: true, acesa: true, pompom: 0 }; // pompom: os minutos de companhia dele, que dizem em que página do próprio livro ele está
 try { Object.assign(jeito, JSON.parse(localStorage.getItem(PREFERE))); } catch { /* sem preferência guardada */ }
+// A primeira versão anotava o tempo de cada leitura. Hoje nada disso é guardado.
+try { localStorage.removeItem('bookie-leituras-a-enviar'); } catch { /* bloqueado */ }
 let escolhido = null, resumo = null, fala = '', some = 0, proxima = 0, velasAntes = 0, deleAntes = null, proximoGesto = 0;
 const achar = (id) => estado.livros.find((l) => l.id === id);
-const minutos = () => lidoMs() / 6e4, guardados = (f = () => true) => estado.tempos.filter(f).reduce((s, t) => s + t.minutos, 0);
-const dele = () => paginaDele(guardados() + minutos()), velas = (min) => Math.min(6, Math.floor(min / 10));
+const minutos = () => lidoMs() / 6e4, dele = () => paginaDele(jeito.pompom + minutos()), velas = (min) => Math.min(6, Math.floor(min / 10));
+const guardarJeito = () => { try { localStorage.setItem(PREFERE, JSON.stringify(jeito)); } catch { /* vale até fechar */ } };
 export const fase = () => (emLeitura() ? (contando() ? 'lendo' : 'pausa') : resumo ? 'fim' : 'antes');
-/** Tempo, vezes e ritmo da leitura atual de um livro, ou da última. Uma releitura começa do zero. */
-export function tempoDe(l) {
-  const ts = l?.inicio ? estado.tempos.filter((t) => t.livro === l.id && t.dia >= l.inicio && (!l.termino || t.dia <= l.termino)) : [], min = ts.reduce((s, t) => s + t.minutos, 0), com = ts.filter((t) => t.ate > t.de), pags = com.reduce((s, t) => s + t.ate - t.de, 0);
-  return { min, vezes: ts.length, ritmo: pags ? Math.round(pags / (com.reduce((s, t) => s + t.minutos, 0) / 60)) : 0 };
-}
-export const falta = (l) => { const ritmo = l && !l.termino ? tempoDe(l).ritmo : 0; return ritmo && l.paginas > l.pagina ? Math.max(5, Math.round((l.paginas - l.pagina) / ritmo * 12) * 5) : 0; };
-
 /* ---------- a tela ---------- */
-const curta = (min) => (min < 60 ? `${min} min` : `${Math.floor(min / 60)}h${min % 60 ? String(min % 60).padStart(2, '0') : ''}`);
 const livroDaVez = () => achar(emLeitura()?.livro) || lendo().find((l) => l.id === escolhido) || lendo()[0];
+/** Páginas marcadas depois desta leitura, se a pessoa marcou. */
+const lidas = () => { const x = achar(resumo.livro); return x && !x.termino ? Math.max(0, (x.pagina || 0) - resumo.de) : 0; };
 function painel() {
   const l = livroDaVez(), f = fase();
   if (f === 'fim') {
-    const { min, pags, livro } = resumo, x = achar(livro), resta = falta(x), lido = !!x?.termino, ultima = x && !lido && x.paginas && x.pagina >= x.paginas;
-    const inicio = (c) => `<button class="botao ${c}" type="button" data-acao="leitura" data-faz="inicio">Voltar ao Início</button>`, terminei = (c) => `<button class="${c}" type="button" data-acao="terminei" data-id="${esc(livro)}">Terminei este livro</button>`;
-    return `<h2>${duracao(min)} de leitura</h2><dl class="saldo">${[[pags || '–', pags === 1 ? 'página' : 'páginas'], [tempoDe(x).ritmo || '–', 'por hora'], [resta ? curta(resta) : lido || ultima ? 'Fim!' : '–', lido || ultima ? 'última página' : 'para terminar']].map(([v, r]) => `<div><dd>${v}</dd><dt>${r}</dt></div>`).join('')}</dl>
-      ${!x || lido ? `<div class="botoes">${inicio('')}${x ? `<button class="botao claro" type="button" data-acao="livro" data-id="${esc(livro)}">Ver o livro</button>` : ''}</div>` : ultima ? `<div class="botoes">${terminei('botao')}</div>${inicio('claro')}`
-    : `<div class="botoes">${inicio('')}<button class="botao claro" type="button" data-acao="leitura" data-faz="mais">Ler mais</button></div>${terminei('ligacao')}`}`;
+    const { min, de, livro } = resumo, x = achar(livro), pags = lidas(), lido = !!x?.termino, ultima = x && !lido && x.paginas && x.pagina >= x.paginas;
+    const botao = (c, faz, nome) => `<button class="${c}" type="button" data-acao="leitura" data-faz="${faz}">${nome}</button>`, comLivro = (c, acao, nome) => `<button class="${c}" type="button" data-acao="${acao}" data-id="${esc(livro)}">${nome}</button>`;
+    const inicio = (c) => botao(c, 'inicio', 'Voltar ao Início'), mais = botao('ligacao', 'mais', 'Continuar lendo');
+    const [um, dois, resto] = !x ? [inicio('botao'), '', ''] : lido ? [inicio('botao'), comLivro('botao claro', 'livro', 'Ver o livro'), ''] : ultima ? [comLivro('botao', 'terminei', 'Terminei o livro'), inicio('botao claro'), '']
+      : pags ? [inicio('botao'), comLivro('botao claro', 'terminei', 'Terminei o livro'), mais] : [comLivro('botao', 'atualizar', 'Marcar a página'), inicio('botao claro'), mais];
+    return `<h2>${duracao(min)} de leitura</h2><p class="qual"><b>${esc(x?.titulo)}</b>${pags ? `<small>${de ? `da página ${de} à ${x.pagina}` : `até a página ${x.pagina}`}</small>` : de ? `<small>desde a página ${de}</small>` : ''}</p><div class="botoes">${um}${dois}</div>${resto}`;
   }
   if (f === 'antes') {
     if (!l) return '<h2>Qual livro vamos ler?</h2><p class="suave">Você não está lendo nenhum livro agora.</p><div class="botoes"><button class="botao" type="button" data-acao="novo">Começar um livro</button></div>';
-    const hoje = guardados((t) => t.dia === hojeISO());
     return `<div class="da-vez">${capa(l)}<div><strong>${esc(l.titulo)}</strong><small>${l.paginas ? `Página ${l.pagina || 0} de ${l.paginas}` : esc(l.autor)}</small></div>${lendo().length > 1 ? '<button class="ligacao" type="button" data-acao="leitura" data-faz="trocar">Trocar</button>' : ''}</div>
       <div class="botoes"><button class="botao" type="button" data-acao="leitura" data-faz="comecar">Começar a ler</button></div>
-      <p class="suave">${hoje ? `Hoje você já leu ${duracao(hoje)}.` : 'O tempo continua contando com a tela apagada.'}</p>`;
+      <p class="suave">O tempo continua contando com a tela apagada.</p>`;
   }
   const d = dele();
   return `<p class="sobre">${f === 'pausa' ? 'Em pausa' : 'Lendo'}</p><strong class="tempo" role="timer" aria-label="Tempo de leitura">${noRelogio(lidoMs())}</strong>
@@ -54,11 +50,11 @@ const chave = (k, nome, sobre) => `<button type="button" role="switch" data-acao
 /** O livro foi excluído, aqui ou em outro aparelho, ou a conta é outra: não há mais o que contar. */
 function semLivro() {
   if (!emLeitura() || Banco.fase() !== 'pronto' || achar(emLeitura().livro)) return false;
-  encerrar(); if (fim.open) fim.close(); fala = ''; avisar('O livro desta leitura não está na estante, e o relógio parou.'); return true;
+  encerrar(); fala = ''; avisar('O livro desta leitura não está na estante, e o relógio parou.'); return true;
 }
 export function leitura() {
-  semLivro(); const f = fase(); if (f === 'fim' && achar(resumo.livro)?.termino) falar(quando('terminou'), true);
-  if (!fala) falar(f === 'antes' ? aoChegar(guardados()) : f === 'pausa' ? quando('pausa') : '', true);
+  semLivro(); const f = fase(); if (f === 'fim') falar(achar(resumo.livro)?.termino ? quando('terminou') : aoTerminar(lidas(), resumo.dele), true);
+  if (!fala) falar(f === 'antes' ? aoChegar(jeito.pompom) : f === 'pausa' ? quando('pausa') : '', true);
   velasAntes = velas(f === 'fim' ? resumo.min : minutos()); deleAntes = dele();
   return `<h1 class="oculto">Leitura</h1><div class="leitura-tela" data-estado="${f}" data-velas="${velasAntes}"><section class="castelo" aria-label="Sala do castelo">${castelo()}
     <p class="fala ${fala ? '' : 'calada'}" aria-live="polite">${esc(fala)}</p>
@@ -90,44 +86,28 @@ async function manterAcesa() {
   if (quer && !trava) { try { trava = await navigator.wakeLock?.request('screen'); trava?.addEventListener('release', () => { trava = null; }); } catch { trava = null; } } else if (!quer && trava) trava.release();
 }
 document.addEventListener('visibilitychange', manterAcesa);
-const fim = $('#fim-leitura'), formFim = $('#form-fim-leitura'), qual = $('#qual-livro');
+const qual = $('#qual-livro');
 const FAZ = {
   comecar: () => { const l = livroDaVez(); comecar(l.id, l.pagina || 0); resumo = null; proxima = minutos() + 3; falar(quando('comeco')); mostrar(); scrollTo(0, 0); },
   pausar: () => { pausar(); mostrar(); falar(quando('pausa')); }, retomar: () => { retomar(); mostrar(); falar(quando('volta')); },
+  // Nada fica guardado: o tempo aparece na tela e some. Só o Pompom lembra em que página do livro dele parou.
   terminar: () => {
-    pausar(); mostrar(); const l = livroDaVez(), min = Math.min(1440, Math.max(1, Math.round(minutos())));
-    $('#fim-leitura-livro').textContent = l.titulo; formFim.pagina.value = l.pagina || emLeitura().de; formFim.total.value = l.paginas || ''; formFim.minutos.value = min; $('#erro-fim-leitura').textContent = ''; fim.showModal(); if (!matchMedia('(pointer:coarse)').matches) formFim.pagina.select();
+    pausar(); const min = Math.max(1, Math.round(minutos())), antes = paginaDele(jeito.pompom), d = dele(), { pompom } = jeito, { livro, de } = emLeitura();
+    jeito.pompom += minutos(); guardarJeito(); resumo = { min, livro, de, pompom, dele: Math.max(1, d.nome === antes.nome ? d.pagina - antes.pagina : d.pagina), relogio: encerrar() };
+    mostrar(); falar(aoTerminar(0));
   },
-  descartar: async () => { if (!await confirmar('Descartar esta leitura?', 'O tempo não será guardado. A página do livro fica como estava.', 'Descartar')) return; fim.close(); encerrar(); fala = ''; resumo = null; desenhar(); },
-  mais: () => { escolhido = resumo.livro; FAZ.comecar(); },
+  // Terminou sem querer, ou resolveu ler mais: o relógio segue de onde parou.
+  mais: () => { jeito.pompom = resumo.pompom; guardarJeito(); voltarAo(resumo.relogio); resumo = null; retomar(); mostrar(); falar(quando('volta')); },
   inicio: () => { resumo = null; fala = ''; location.hash = '#/painel'; },
   trocar: () => { $('#quais').innerHTML = lendo().map((l) => `<button type="button" data-acao="leitura" data-faz="escolher" data-id="${esc(l.id)}" aria-pressed="${l.id === livroDaVez().id}">${capa(l)}<span><strong>${esc(l.titulo)}</strong><small>${l.paginas ? `Página ${l.pagina || 0} de ${l.paginas}` : esc(l.autor)}</small></span></button>`).join(''); qual.showModal(); },
   escolher: (d) => { escolhido = d.id; qual.close(); mostrar(); },
   falas: () => trocarJeito('falas', 'Pompom vai comentar a leitura de vez em quando.', 'Pompom vai ler em silêncio. Toque nele se quiser conversar.'),
   acesa: () => trocarJeito('acesa', 'A tela fica acesa enquanto você lê.', 'A tela pode apagar. O tempo continua contando.'),
 };
-function trocarJeito(k, sim, nao) { jeito[k] = !jeito[k]; try { localStorage.setItem(PREFERE, JSON.stringify(jeito)); } catch { /* vale até fechar */ } tela.querySelector(`[data-faz="${k}"]`).setAttribute('aria-checked', jeito[k]); manterAcesa(); avisar(jeito[k] ? sim : nao); }
+function trocarJeito(k, sim, nao) { jeito[k] = !jeito[k]; guardarJeito(); tela.querySelector(`[data-faz="${k}"]`).setAttribute('aria-checked', jeito[k]); manterAcesa(); avisar(jeito[k] ? sim : nao); }
 export const acao = (d) => { FAZ[d.faz](d); manterAcesa(); };
 /** Abre a sala já com o livro escolhido. Com uma leitura em andamento, volta para ela. */
 export function lerAgora(id) { if (!emLeitura()) { escolhido = id; resumo = null; fala = ''; } location.hash = '#/leitura'; }
-export const somarNoFim = (n) => { const c = formFim.pagina; c.value = Math.max(0, Math.min((Number(c.value) || 0) + n, Number(formFim.total.value) || 20000)); };
-formFim.addEventListener('submit', (e) => {
-  e.preventDefault(); const l = achar(emLeitura()?.livro); if (!l) { fim.close(); return; }
-  // Página em branco quer dizer que a pessoa só quer guardar o tempo.
-  const ate = formFim.pagina.value === '' ? emLeitura().de : Math.round(Number(formFim.pagina.value)), total = Math.round(Number(formFim.total.value)) || 0, min = Math.round(Number(formFim.minutos.value));
-  if (!formFim.checkValidity() || (total && ate > total)) { $('#erro-fim-leitura').textContent = total && ate > total ? 'A página passou do total do livro.' : 'Confira os números.'; return; }
-  const antes = paginaDele(guardados()), era = { pagina: l.pagina, paginas: l.paginas }, relogioDele = encerrar(), { de } = relogioDele; fim.close();
-  // Uma leitura que passa da meia-noite conta no dia em que começou.
-  const t = { id: crypto.randomUUID(), livro: l.id, dia: diaISO(new Date(relogioDele.inicio)), minutos: min, de, ate };
-  l.pagina = ate; if (total) l.paginas = total;
-  Banco.salvarTempo(t); Banco.salvarLivro(l); const depois = paginaDele(guardados()); resumo = { livro: l.id, min, pags: Math.max(0, ate - de) };
-  mostrar(); falar(aoTerminar(resumo.pags, Math.max(1, depois.nome === antes.nome ? depois.pagina - antes.pagina : depois.pagina)));
-  avisar(navigator.onLine ? 'Leitura salva.' : 'Sem internet. A leitura está guardada neste aparelho.', ['Desfazer', () => {
-    Banco.apagarTempo(t); const x = achar(l.id); if (x && !x.termino) { Object.assign(x, era); Banco.salvarLivro(x); }
-    resumo = null; fala = ''; voltarAo(relogioDele); if (location.hash === '#/leitura') desenhar(); else location.hash = '#/leitura';
-  }]);
-});
-
 /* ---------- a cada segundo ---------- */
 // Em outra tela, um aviso pequeno lembra que o tempo está correndo e leva de volta.
 function pilula() {

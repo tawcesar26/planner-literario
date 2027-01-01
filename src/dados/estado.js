@@ -19,7 +19,6 @@ export const estado = {
   citacoes: [],
   listas: [], // listas de livros criadas pela pessoa: { id, nome, descricao, livros: [ids, na ordem] }
   livros: [],
-  tempos: [], // leituras marcadas no cronômetro: { id, livro, dia, minutos, de, ate }
 };
 // Jeito de ver a estante (capas ou lista, tamanho das capas): fica guardado só neste aparelho.
 // O jeito de digitar o progresso (página ou porcentagem) e os detalhes abertos em Novo livro também.

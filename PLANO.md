@@ -17,8 +17,8 @@ Site pessoal para registrar e acompanhar livros lidos, inspirado na planilha "PL
 |---|---|---|
 | Início | `#/painel` | Página montada com blocos escolhidos por quem usa |
 | Estante | `#/estante` | Abas Lidos, Lendo e Quero ler. Lidos mostra o ano todo (abre assim) ou um mês, do mais recente ao mais antigo; setas e um menu único trocam mês e ano. Filtros, ordem, capas em três tamanhos ou lista (a escolha fica no aparelho). Busca por título, autor ou gênero em todos os anos |
-| Leitura | `#/leitura` | O cronômetro, na sala do castelo do Conde Pompom. Começar, pausar, terminar e dizer até que página leu. Ele lê o próprio livro junto e comenta a história |
-| Página do livro | `#/livro/id` | Capa, dados, nota, progresso (página atual e total), tempo lendo, ritmo e anotações, que são salvas sozinhas. Tocar num livro abre esta página; o formulário fica em Editar |
+| Leitura | `#/leitura` | O cronômetro, na sala do castelo do Conde Pompom. Começar, pausar e terminar; no fim, aparece o tempo e um botão para marcar a página. Ele lê o próprio livro junto e comenta a história |
+| Página do livro | `#/livro/id` | Capa, dados, nota, progresso (página atual e total) e anotações, que são salvas sozinhas. Tocar num livro abre esta página; o formulário fica em Editar |
 | Estatísticas | `#/estatisticas` | Um ano ou todos: ritmo ou livros por ano, notas, formatos, autores e favoritos |
 | Conquistas | `#/conquistas` | Do ano: o cacto da meta e as medalhas de Livros no ano, com filtro de ano (abre sempre no atual). O cacto se mexe de um jeito em cada fase e se chama Caco, até a pessoa trocar o nome em Personalizar. De sempre: Livros lidos, Autores diferentes e Metas alcançadas. Tocar em um cartão mostra o livro e o dia de cada medalha. Tocar no cacto mostra as 11 fases dele, todas se mexendo. Tudo é contado a partir dos livros; só o nome do cacto é guardado |
 | Personalizar | `#/personalizar` | Três seções: Página inicial, Mascote e citações, Aparência. Abre pelo menu da conta, abaixo de Metas e listas |
@@ -61,9 +61,8 @@ Inspirada na ideia do KOReader: cada pessoa escolhe o que aparece.
 - Nota de 0,5 a 5, com meia estrela, opcional. Livro sem nota não entra na média.
 - Gênero e formato são opcionais: a planilha original só passou a prevê-los em 2027.
 - Cada mês tem uma cor, que começa com a da planilha original e pode ser trocada em Personalizar.
-- O cronômetro da Leitura conta pela hora em que começou, e não por batidas: continua certo com a tela apagada, em outra tela ou com o site fechado. O relógio em andamento fica só no aparelho (`bookie-leitura`); ao salvar, a leitura vai para a conta (`tempos`), com livro, dia em que começou, minutos e páginas. Enquanto o banco não confirma, ela espera no aparelho e é enviada de novo na próxima abertura.
-- Tempo lendo, ritmo e quanto falta contam só a leitura atual do livro; uma releitura começa do zero.
-- O Pompom avança uma página a cada dois minutos lidos pela pessoa, somando tudo: a página dele é calculada, não guardada. Os livros e as falas ficam em `src/companhia.js`. Uma vela se acende a cada dez minutos.
+- O cronômetro da Leitura conta pela hora em que começou, e não por batidas: continua certo com a tela apagada, em outra tela ou com o site fechado. O relógio em andamento fica só no aparelho (`bookie-leitura`) e some ao terminar: **o tempo lido não é registrado**, nem na conta nem no aparelho. É só para a pessoa acompanhar na hora.
+- O Pompom avança uma página a cada dois minutos lidos pela pessoa, somando tudo; só isso fica guardado, no aparelho (`bookie-castelo`). Os livros e as falas ficam em `src/companhia.js`. Uma vela se acende a cada dez minutos.
 - Todos os totais são calculados a partir dos livros; nada é digitado à mão.
 
 ## Dados de um livro

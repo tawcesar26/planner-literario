@@ -1,6 +1,6 @@
 // Conta e dados no Firestore. Quem confere as permissões são as regras (firestore.rules), não este arquivo.
 import { GoogleAuthProvider, onAuthStateChanged, signInWithPopup, signOut } from 'firebase/auth';
-import { arrayRemove, arrayUnion, collection, doc, getDocsFromServer, onSnapshot, serverTimestamp, setDoc, updateDoc, writeBatch } from 'firebase/firestore';
+import { collection, doc, getDocsFromServer, onSnapshot, serverTimestamp, setDoc, updateDoc, writeBatch } from 'firebase/firestore';
 import { CANTOS, CORES, corValida, FONTES, TEMAS } from '../aparencia.js';
 import { perfilNoTopo } from '../blocos.js';
 import { metaMaior, numeros } from '../calculos.js';
@@ -8,7 +8,7 @@ import { desenhar, redesenhar } from '../navegacao.js';
 import { desfazerAjuste } from '../pagina.js';
 import { $, avisar, confirmar, opcionais } from '../util.js';
 import { capaEnviada, guardarCapa, idDaCapa, refDaCapa } from './capas.js';
-import { anosSemMeta, anosValidos, citacoes as citacoesValidas, homeValida, imagensDoPerfil, listasValidas, mesesProprios, mesesValidos, nomeDoCacto, opcoes, perfilValido, temposValidos } from './conferencia.js';
+import { anosSemMeta, anosValidos, citacoes as citacoesValidas, homeValida, imagensDoPerfil, listasValidas, mesesProprios, mesesValidos, nomeDoCacto, opcoes, perfilValido } from './conferencia.js';
 import { NOME_DO_CACTO, estado, ui } from './estado.js';
 import { auth, db } from './firebase.js';
 
@@ -124,12 +124,12 @@ export const Banco = (() => {
   function receberAjustes(s) {
     const r = rascunho();
     noBanco = Object.fromEntries(s.docs.map((d) => { const { atualizadoEm, ...dados } = d.data(); return [d.id, dados]; }));
-    aplicar(juntar(PADRAO, noBanco)); ultima = partes(); estado.tempos = temposValidos([...Object.keys(noBanco).filter((k) => /^tempos\d{4}$/.test(k)).flatMap((k) => noBanco[k].itens), ...aEnviar()]);
+    aplicar(juntar(PADRAO, noBanco)); ultima = partes();
     if (r) aplicar(juntar(ultima, r));
   }
   // Compara só o que tem valor, em ordem fixa: a confirmação do que acabou de ser salvo aqui não é novidade.
   const limpo = (k, v) => (v && typeof v === 'object' && !Array.isArray(v) ? Object.fromEntries(Object.keys(v).sort().filter((c) => v[c] || v[c] === false).map((c) => [c, v[c]])) : v);
-  const retrato = () => JSON.stringify([estado.livros, partes(), estado.tempos, lixeira().map((l) => l.id)], limpo);
+  const retrato = () => JSON.stringify([estado.livros, partes(), lixeira().map((l) => l.id)], limpo);
   const lixeira = () => [...brutos.values()].filter((l) => l.excluidoEm).sort((a, b) => b.excluidoEm.toMillis() - a.excluidoEm.toMillis());
   const chegou = () => recebido.livros && recebido.ajustes;
   const sincronizado = () => chegou() && !recebido.livros.fromCache && !recebido.ajustes.fromCache;
@@ -137,7 +137,7 @@ export const Banco = (() => {
   function mostrar(mudou) {
     if (!chegou()) return;
     if (fase === 'pronto') { if (mudou) { redesenhar(); anotar(); } else situar(); return; }
-    if (sincronizado()) { mudarFase('pronto'); anotar(); reenviar(); } else if (fase !== 'semContato' && !navigator.onLine) mudarFase('semContato');
+    if (sincronizado()) { mudarFase('pronto'); anotar(); } else if (fase !== 'semContato' && !navigator.onLine) mudarFase('semContato');
   }
 
   /* ---------- gravação ---------- */
@@ -163,26 +163,6 @@ export const Banco = (() => {
     const lote = writeBatch(db).delete(meu('livros', id)), imagem = idDaCapa(brutos.get(id)?.capa);
     if (imagem) lote.delete(refDaCapa(imagem));
     enviar(lote);
-  }
-  /* O que o relógio da Leitura marcou fica em ajustes, um documento por ano, e também neste aparelho até o banco confirmar:
-     quem termina de ler costuma apagar a tela logo em seguida, às vezes antes de o envio sair. */
-  const ESPERA = 'bookie-leituras-a-enviar';
-  const naEspera = () => { try { return JSON.parse(localStorage.getItem(ESPERA)) || {}; } catch { return {}; } };
-  const aEnviar = (uid = conta?.uid) => temposValidos(naEspera()[uid]);
-  function esperar(lista, uid = conta.uid) { try { const { [uid]: _, ...resto } = naEspera(); localStorage.setItem(ESPERA, JSON.stringify(lista.length ? { ...resto, [uid]: lista } : resto)); } catch { /* sem espaço: vale só o envio */ } }
-  function porNosTempos(lote, lista, mudar) { for (const ano of new Set(lista.map((t) => t.dia.slice(0, 4)))) lote.set(meu('ajustes', `tempos${ano}`), { itens: mudar(...lista.filter((t) => t.dia.startsWith(ano))), atualizadoEm: agora() }, { merge: true }); return lote; }
-  function enviarTempos(lista) {
-    const { uid } = conta, ids = new Set(lista.map((t) => t.id));
-    porNosTempos(writeBatch(db), lista, arrayUnion).commit().then(() => esperar(aEnviar(uid).filter((t) => !ids.has(t.id)), uid), (e) => { console.error(e); avisar('O banco ainda não aceitou esta leitura. Ela ficou guardada neste aparelho e será enviada de novo.'); }).finally(situar);
-  }
-  function salvarTempo(t) { esperar([...aEnviar(), t]); estado.tempos = temposValidos([...estado.tempos, t]); enviarTempos([t]); }
-  function apagarTempo(t) { esperar(aEnviar().filter((x) => x.id !== t.id)); estado.tempos = estado.tempos.filter((x) => x.id !== t.id); enviar(porNosTempos(writeBatch(db), [t], arrayRemove)); }
-  /** Na abertura, manda o que não chegou da outra vez. A página do livro vai junto, se ninguém mexeu nela depois. */
-  function reenviar() {
-    const lista = aEnviar(); if (!lista.length) return;
-    enviarTempos(lista);
-    lista.forEach((t) => { const l = estado.livros.find((x) => x.id === t.livro); if (l?.inicio && !l.termino && (l.pagina || 0) === t.de && t.ate > t.de) { l.pagina = t.ate; salvarLivro(l); } });
-    desenhar();
   }
   // Personalizar, metas, listas e os blocos do Início vão para o banco a cada mudança. O valor de antes fica guardado para Desfazer.
   let mudancas = [];
@@ -242,7 +222,7 @@ export const Banco = (() => {
     return {
       site: 'Bookie', versao: 1, exportadoEm: new Date().toISOString(),
       livros: [...brutos.values()].map((l) => ({ ...l, atualizadoEm: dia(l.atualizadoEm), excluidoEm: dia(l.excluidoEm) })),
-      capas: Object.fromEntries(capas.docs.map((d) => [d.id, d.data().imagem])), ajustes: ultima, tempos: estado.tempos,
+      capas: Object.fromEntries(capas.docs.map((d) => [d.id, d.data().imagem])), ajustes: ultima,
     };
   }
 
@@ -284,7 +264,7 @@ export const Banco = (() => {
   return {
     abrir, entrar, sair, fase: () => fase, motivo: () => motivo, negado: () => negado, conta: () => conta, resumo, salvou: (parte) => !!noBanco[parte], guardados: () => brutos, padrao: () => structuredClone(PADRAO),
     ativarPlanner: () => updateDoc(doc(db, 'acessos', conta.email), { temPlanner: true }),
-    salvarLivro, salvarTempo, apagarTempo, guardarPerfil, apagarLivro, excluirLivro: (id) => marcarExcluido(id, agora()), restaurarLivro: (id) => marcarExcluido(id, null),
+    salvarLivro, guardarPerfil, apagarLivro, excluirLivro: (id) => marcarExcluido(id, agora()), restaurarLivro: (id) => marcarExcluido(id, null),
     lixeira,
     // observar roda a cada mudança de tela e grava o que mudou nos ajustes.
     observar, aumentarMeta, desfazer, podeDesfazer: () => !!mudancas.length, esquecerMudancas: () => { mudancas = []; }, exportar,

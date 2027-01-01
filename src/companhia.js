@@ -1,5 +1,4 @@
-// O que o Conde Pompom lê e diz enquanto lê junto. Ele avança uma página a cada dois minutos de leitura da pessoa, somando todas as vezes:
-// por isso a página dele não precisa ser guardada, e ele sempre continua de onde parou.
+// O que o Conde Pompom lê e diz enquanto lê junto. Ele avança uma página a cada dois minutos de leitura da pessoa, somando todas as vezes.
 import { gestoDe } from './dialogos.js';
 
 // Cada livro: nome, páginas e o que ele comenta ao chegar em cada uma (página, gesto, fala).
@@ -103,7 +102,7 @@ const AO_LER = {
 const DAS_VELAS = ['Dez minutos! Acendi a primeira vela.', 'Vinte minutos. A sala está ficando bonita.', 'Meia hora juntos. Até meu livro esquentou.', 'Quarenta minutos. Eu nem vi passar, e você?', 'Cinquenta minutos! Falta uma vela para a hora cheia.', 'Uma hora! Todas as velas acesas. Beba uma água, eu seguro a página.'];
 const DIZ = {
   comeco: ['rir', 'Abri o meu também. Boa leitura para nós dois!'], pausa: ['cochilar', 'Pode ir. Eu guardo a sua página com a pata.'], volta: ['rir', 'Voltou! Eu tinha parado bem no meio da frase.'],
-  primeira: ['vela', 'Acendi a lareira e guardei um lugar para você. Vamos ler?'], devagar: ['rir', 'Ler devagar também é ler. Adorei a companhia.'], terminou: ['rir', 'Livro terminado! Que orgulho. Vou contar para o Horácio.'],
+  primeira: ['vela', 'Acendi a lareira e guardei um lugar para você. Vamos ler?'], devagar: ['rir', 'Ler devagar também é ler. Adorei a companhia.'], fim: ['rir', 'Que leitura boa! Já marcou a sua página? A minha eu marquei.'], terminou: ['rir', 'Livro terminado! Que orgulho. Vou contar para o Horácio.'],
 };
 LIVROS.forEach(([, , ls]) => ls.forEach(([, g, t]) => gestoDe.set(t, g)));
 Object.entries(AO_LER).forEach(([g, ls]) => ls.forEach((t) => gestoDe.set(t, g)));
@@ -120,6 +119,6 @@ export const daHistoria = (antes, agora) => agora.falas.findLast(([p]) => p <= a
 export const daVela = (n) => DAS_VELAS[n - 1];
 export const quando = (k) => DIZ[k][1];
 export const aoChegar = (minutos) => { const d = paginaDele(minutos); return minutos ? `Parei na página ${d.pagina} de ${d.nome}. Vamos continuar?` : quando('primeira'); };
-export const aoTerminar = (suas, dele) => (suas > 0 ? `${suas === 1 ? 'Uma página' : `${suas} páginas`}! Eu li ${dele}. ${suas >= dele ? 'Você ganhou, mas eu tenho patas.' : 'Ganhei por pouco.'}` : quando('devagar'));
+export const aoTerminar = (suas, dele) => (suas > 0 ? `${suas === 1 ? 'Uma página' : `${suas} páginas`}! Eu li ${dele}. ${suas >= dele ? 'Você ganhou, mas eu tenho patas.' : 'Ganhei por pouco.'}` : quando('fim'));
 let ditas = [];
 export function soltas() { const todas = Object.values(AO_LER).flat(); let sobra = todas.filter((t) => !ditas.includes(t)); if (!sobra.length) { ditas = []; sobra = todas; } const t = sobra[Math.floor(Math.random() * sobra.length)]; ditas.push(t); return t; }

@@ -149,17 +149,6 @@ try { const a = JSON.parse(localStorage.getItem('bookie-aparencia')); if (a) { O
   <div class="janela-topo"><h2 id="qual-livro-titulo">Qual livro vamos ler?</h2><button class="fechar" type="button" data-acao="fechar" aria-label="Fechar">×</button></div>
   <div class="quais" id="quais"></div>
 </dialog>
-<dialog id="fim-leitura" class="pequena" aria-labelledby="fim-leitura-titulo">
-  <form id="form-fim-leitura" novalidate>
-    <div class="janela-topo"><h2 id="fim-leitura-titulo">Até onde você leu?</h2><button class="fechar" type="button" data-acao="fechar" aria-label="Voltar à leitura">×</button></div>
-    <p class="suave" id="fim-leitura-livro"></p>
-    <div class="onde depois"><label for="fim-pagina">Página</label><input type="number" id="fim-pagina" name="pagina" inputmode="numeric" min="0" max="20000"><span>de</span><input type="number" name="total" inputmode="numeric" min="1" max="20000" aria-label="Total de páginas" placeholder="total"><span class="passos-pagina"><button class="botao claro" type="button" data-acao="somarNoFim" data-id="-10" aria-label="Voltar 10 páginas">−10</button><button class="botao claro" type="button" data-acao="somarNoFim" data-id="10" aria-label="Avançar 10 páginas">+10</button></span></div>
-    <div class="onde quanto-tempo"><label for="fim-minutos">Tempo</label><input type="number" id="fim-minutos" name="minutos" inputmode="numeric" min="1" max="1440" required><span>min</span></div>
-    <p class="dica">Esqueceu o relógio ligado? É só corrigir o tempo.</p>
-    <p class="erro" id="erro-fim-leitura" role="alert"></p>
-    <div class="janela-pe"><button class="botao perigo" type="button" data-acao="leitura" data-faz="descartar">Descartar</button><button class="botao" type="submit">Salvar leitura</button></div>
-  </form>
-</dialog>
 <a class="lendo-ja" id="lendo-ja" href="#/leitura" hidden><i></i><b></b><span></span></a>
 <div id="aviso" class="aviso" role="status"></div>
 <div id="dica-grafico" class="flutuante" hidden></div>

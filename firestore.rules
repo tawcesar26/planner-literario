@@ -107,10 +107,6 @@ service cloud.firestore {
         || (parte == 'minhasListas'
           && campos(['itens', 'atualizadoEm'])
           && novo().itens is list && novo().itens.size() <= 200)
-        // O tempo de leitura marcado pelo relógio, uma parte por ano: tempos2027.
-        || (parte.matches('^tempos[12][0-9]{3}$')
-          && campos(['itens', 'atualizadoEm'])
-          && novo().itens is list && novo().itens.size() <= 4000)
       );
     }
 

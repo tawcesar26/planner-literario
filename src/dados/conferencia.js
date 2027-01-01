@@ -14,13 +14,6 @@ export const listasValidas = (lista) => {
   return lista.filter((l) => ID.test(l?.id) && texto(l.nome, 80) && !vistas.has(l.id) && vistas.add(l.id)).slice(0, 200)
     .map((l) => ({ id: l.id, nome: texto(l.nome, 80), descricao: texto(l.descricao, 300), livros: [...new Set(Array.isArray(l.livros) ? l.livros.filter((x) => ID.test(x)) : [])].slice(0, 1000) }));
 };
-const inteiro = (v, de, ate) => Number.isInteger(v) && v >= de && v <= ate;
-/** O que o relógio da Leitura marcou, em ordem de dia e sem repetir. */
-export const temposValidos = (lista) => {
-  const vistos = new Set();
-  return (Array.isArray(lista) ? lista : []).filter((t) => ID.test(t?.id) && ID.test(t.livro) && /^[12]\d{3}-\d{2}-\d{2}$/.test(t.dia) && inteiro(t.minutos, 1, 1440) && inteiro(t.de, 0, 20000) && inteiro(t.ate, 0, 20000) && !vistos.has(t.id) && vistos.add(t.id))
-    .map(({ id, livro, dia, minutos, de, ate }) => ({ id, livro, dia, minutos, de, ate })).sort((a, b) => a.dia.localeCompare(b.dia));
-};
 export const anosValidos = (metas) => Object.fromEntries(Object.entries(metas).map(([a, n]) => [a, Math.min(999, Math.round(Number(n)))]).filter(([a, n]) => /^\d{4}$/.test(a) && n > 0).slice(0, 200));
 /** Anos marcados como sem meta, menos os que têm uma. */
 export const anosSemMeta = (lista, anos) => [...new Set(lista.map(Number))].filter((a) => Number.isInteger(a) && a > 999 && a < 10000 && !anos[a]).slice(0, 200).sort();
